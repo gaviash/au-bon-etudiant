@@ -690,3 +690,19 @@ a.vente:hover{transform:translateY(-2px);box-shadow:var(--ombre-douce)}
 }
 
 .qui .i{display:none;width:22px;height:22px}
+
+/* Téléphone : « Rendre mon talon » visible sans défiler */
+@media (max-width:640px){
+  .tete.compacte{margin-bottom:6px}
+  .tete.compacte p{display:none}
+  .tete.compacte+h2.sec{margin-top:16px}
+  .a-reunir .billet .corps{padding:16px 18px}
+  .a-reunir .billet h3{margin:8px 0 0;font-size:24px}
+  .a-reunir .billet .b-champs{display:none}
+  .a-reunir .billet .talon{padding:12px 18px;gap:8px}
+  .a-reunir .billet .composteur{width:64px;height:64px;padding:6px;font-size:0}
+  .a-reunir .billet .composteur img{width:38px}
+  .a-reunir .consigne{flex-direction:column;align-items:stretch;gap:10px;margin-top:14px;padding:14px 16px}
+  .a-reunir .consigne .actions{order:-1}
+  .a-reunir .consigne .actions .bouton:first-child{flex:1}
+}
