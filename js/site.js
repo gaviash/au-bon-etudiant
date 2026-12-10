@@ -43,26 +43,15 @@
   });
 
   // Index des métiers (données de démonstration)
-  const metiers = [
-    ['beaute', 'scissors', 'Coiffure', 'Coupe, couleur, balayage', 'CAP, BP, écoles privées', 'Gratuit à 15 €', 'coiffure'],
-    ['beaute', 'sparkles', 'Esthétique', 'Soin visage, manucure, épilation', 'CAP, BTS esthétique', 'Gratuit à 12 €', 'esthetique'],
-    ['beaute', 'hand-heart', 'Massage bien-être', 'Massage relaxant, sportif', 'Écoles de praticiens', 'Gratuit à 20 €', 'massage'],
-    ['sante', 'person-standing', 'Kinésithérapie', 'Bilan, rééducation simple', 'IFMK, 3e à 5e année', 'Gratuit', 'sante', true],
-    ['sante', 'smile', 'Soins dentaires', 'Détartrage, contrôle', 'Faculté, centre de soins universitaire', 'Tarif réduit', 'sante', true],
-    ['sante', 'stethoscope', 'Ostéopathie', 'Consultation en clinique pédagogique', 'Écoles agréées, 5e année', 'Gratuit à 15 €', 'sante', true],
-    ['numerique', 'code-xml', 'Développement web', 'Site vitrine, appli, automatisation', 'BUT, licences, écoles', '20 à 80 €', 'web'],
-    ['numerique', 'pen-tool', 'Graphisme', 'Logo, affiche, identité', 'DN MADE, écoles d’art', '10 à 50 €', 'graphisme'],
-    ['numerique', 'camera', 'Photographie', 'Portrait, événement, produit', 'Écoles de photo', 'Gratuit à 30 €', 'photo'],
-    ['conseil', 'scale', 'Droit', 'Relecture de bail, démarches', 'Masters, cliniques juridiques', 'Gratuit à 10 €', 'droit', true],
-    ['conseil', 'calculator', 'Comptabilité', 'Budget, déclaration, devis', 'BTS, DCG', 'Gratuit à 15 €', 'compta'],
-    ['conseil', 'languages', 'Langues', 'Traduction, conversation', 'Licences LLCE, LEA', '5 à 20 €', 'langues'],
-    ['conseil', 'book-open', 'Cours particuliers', 'Maths, physique, prépa bac', 'Licences, écoles d’ingénieurs', '8 à 18 €', 'cours'],
-    ['maison', 'chef-hat', 'Cuisine', 'Repas pour 10, cours à domicile', 'Écoles hôtelières', '10 à 40 €', 'cuisine'],
-    ['maison', 'dumbbell', 'Coaching sportif', 'Séance individuelle', 'STAPS, BPJEPS', 'Gratuit à 12 €', 'sport'],
-    ['maison', 'wrench', 'Réparation', 'Vélo, petit électroménager', 'CAP, bac pro', '5 à 25 €', 'reparation']
+  const metiers = [ // icône, nom, filtre du guichet, encadré
+    ['scissors', 'Coiffure', 'coiffure'], ['sparkles', 'Esthétique', 'esthetique'], ['hand-heart', 'Massage bien-être', 'massage'],
+    ['stethoscope', 'Santé encadrée', 'sante', true], ['code-xml', 'Développement web', 'web'], ['pen-tool', 'Graphisme', 'graphisme'],
+    ['camera', 'Photographie', 'photo'], ['scale', 'Droit', 'droit', true], ['calculator', 'Comptabilité', 'compta'],
+    ['languages', 'Langues', 'langues'], ['book-open', 'Cours particuliers', 'cours'], ['chef-hat', 'Cuisine', 'cuisine'],
+    ['dumbbell', 'Coaching sportif', 'sport'], ['wrench', 'Réparation', 'reparation']
   ];
   // Une pastille par métier, vers le guichet filtré
-  $('#index-metiers').innerHTML = metiers.map(([, ic, nom, , , , slug, enc]) => `
+  $('#index-metiers').innerHTML = metiers.map(([ic, nom, slug, enc]) => `
     <li class="metier"><a href="client.html#client/guichet?metier=${slug}"><span class="ico"><svg class="i"><use href="#i-${ic}"/></svg></span><span class="nom">${nom}</span>${enc ? '<span class="encadre">Encadré</span>' : ''}</a></li>`).join('');
 
   // Guillochage de la carte cadeau : lignes ondulées façon billet

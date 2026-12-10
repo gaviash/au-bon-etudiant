@@ -63,8 +63,8 @@ legend,.champ>span{font-size:13px;font-weight:600;color:var(--encre-2);margin-bo
 .retour .i{width:16px;height:16px}
 @media (max-width:860px){
   .page{grid-template-columns:1fr}
-  .champ-rouge{padding:22px 20px 30px;gap:20px}
-  .champ-rouge h1{font-size:34px}
+  .champ-rouge{padding:14px 20px 16px;gap:6px}
+  .champ-rouge h1{font-size:24px}
   .accueil-billet{max-width:360px}
   .chien-fond{width:180px}
   .cote-form{padding-top:28px;place-items:start center}
@@ -105,8 +105,8 @@ legend,.champ>span{font-size:13px;font-weight:600;color:var(--encre-2);margin-bo
         <label class="champ" id="champ-prenom" hidden><span>Prénom</span><input id="prenom" name="prenom" autocomplete="given-name" value="Léa"></label>
         <label class="champ"><span>Adresse e-mail</span><input id="email" name="email" type="email" autocomplete="email" inputmode="email" value="lea.martin@exemple.fr" aria-describedby="erreur-email"></label>
         <p class="erreur" id="erreur-email" role="alert" hidden></p>
-        <button class="bouton" type="submit" id="envoyer">Recevoir mon lien de connexion</button>
         <p class="note">Démo : aucun e-mail n’est envoyé, rien n’est enregistré.</p>
+        <button class="bouton" type="submit" id="envoyer">Recevoir mon lien de connexion</button>
       </form>
       <div class="envoye" id="envoye" hidden tabindex="-1">
         <span class="rond"><svg class="i"><use href="#i-send"/></svg></span>
@@ -129,7 +129,7 @@ legend,.champ>span{font-size:13px;font-weight:600;color:var(--encre-2);margin-bo
     $('#envoye').hidden = true; $('#formulaire').hidden = false;
     tabs.forEach((t, i) => { const on = (i === 1) === ins; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
     $('#champ-prenom').hidden = !ins;
-    $('#titre').textContent = ins ? 'Bienvenue au guichet.' : 'Bon retour parmi nous.';
+    $('#titre').textContent = ins ? 'Bienvenue.' : 'Bon retour parmi nous.';
     $('#sous-titre').textContent = ins ? 'Deux minutes pour créer votre compte. Étudiant·e, vous vérifierez ensuite votre statut.' : 'Pas de mot de passe : on vous envoie un lien de connexion par e-mail.';
     $('#envoyer').textContent = ins ? 'Créer mon compte' : 'Recevoir mon lien de connexion';
   }

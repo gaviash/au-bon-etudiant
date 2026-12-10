@@ -128,11 +128,9 @@ h1{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(46
 .t-billet .tb-c em{font-style:normal;color:var(--brume)}
 .t-billet .tb-t{display:grid;place-items:center;align-content:center;border-left:2px dashed rgba(255,255,255,.55);border-radius:0 12px 12px 0;font-size:10px;color:var(--brume)}
 .t-billet .tb-t b{font-size:13px;color:var(--blanc)}
-.mini-billet.composte .mb-corps,.mini-billet.composte .mb-talon{background:var(--sang)}
 .t-billet.separe .tb-c{background:var(--sang);transform:translateX(-4px) rotate(-1deg)}
 .t-billet.separe .tb-t{background:var(--sang);transform:translateX(4px) rotate(1.5deg)}
 .t-bouton{display:grid;place-items:center;min-height:38px;border-radius:12px;background:var(--rouge);color:var(--blanc);font-weight:700;font-size:13px}
-.avis-mini p{margin-top:6px;font-family:var(--serif);font-style:italic;font-size:17px;line-height:1.3;color:var(--encre)}
 
 /* ---------- Métiers ---------- */
 .metiers{background:var(--blanc);padding-block:110px}
@@ -271,6 +269,7 @@ details p{padding:0 4px 24px;max-width:62ch}
   .champs .bouton{margin:6px}
   .onglets button{font-size:14px;padding:10px 6px}
   .etapes{grid-template-columns:1fr}
+  .etapes::before{display:none}
   .garde,.deux-voies{grid-template-columns:1fr}
   .constellation{aspect-ratio:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:none}
   .constellation .chien{position:static;transform:none;width:58%;margin:0 auto 10px;flex-basis:100%;max-width:240px;animation:none}
@@ -297,3 +296,4 @@ details p{padding:0 4px 24px;max-width:62ch}
   .tel.t1{left:auto;rotate:-2deg}
   .tel.t2{display:none}
 }
+.cta-section{margin-top:40px}

@@ -536,10 +536,6 @@ a.vente:hover{transform:translateY(-2px);box-shadow:var(--ombre-douce)}
 .v-qui>span:last-child{display:grid;min-width:0}
 .v-qui b{font-size:16px;line-height:1.25}
 .v-qui>span:last-child>span{font-size:13px;color:var(--encre-2)}
-.v-meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--encre-2)}
-.v-meta span{display:inline-flex;align-items:center;gap:5px}
-.v-meta .i{width:15px;height:15px}
-.v-meta .enc{color:var(--sang);font-weight:600}
 .v-souche{position:relative;border-left:2px dashed var(--brume);display:grid;place-items:center;align-content:center;gap:2px;text-align:center;padding:12px 6px;background:var(--voile);color:var(--sang)}
 .v-souche::before,.v-souche::after{content:"";position:absolute;left:-9px;width:16px;height:16px;border-radius:50%;background:var(--fond)}
 .v-souche::before{top:-9px}.v-souche::after{bottom:-9px}
@@ -583,17 +579,13 @@ a.vente:hover{transform:translateY(-2px);box-shadow:var(--ombre-douce)}
 
 /* Carnet de Clara */
 .souches{display:grid;margin-top:8px}
-.souches li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ligne)}
+.souches li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ligne)}
 .souches li:last-child{border-bottom:0}
 .souches div{display:grid;min-width:0}
-.s-num{font-size:13px;font-weight:700;color:var(--sang);letter-spacing:.04em;padding:6px 10px;border-radius:8px;border:1.5px dashed var(--brume)}
 .lien-carte{text-decoration:none;display:flex;gap:12px;align-items:center}
 .lien-carte>span{display:grid;flex:1}
 .ligne-chiffres{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
 .ligne-chiffres .discret{padding-bottom:6px}
-.pile-talons{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
-.pile-talons i{height:30px;border-radius:5px;background:var(--fond);border:1.5px dashed #C9B3B9}
-.pile-talons i.on{background:var(--rouge);border:0}
 .real.signe{position:relative}
 .r-num{font-size:12px;font-weight:700;color:var(--sang);letter-spacing:.04em}
 .signature-mini{justify-self:end;font-family:var(--serif);font-style:italic;font-size:20px;color:var(--sang);transform:rotate(-4deg)}
@@ -631,7 +623,6 @@ a.vente:hover{transform:translateY(-2px);box-shadow:var(--ombre-douce)}
   .options .segment{min-width:0;flex:1 0 100%}
   .options .segment button{min-width:0}
   .souches li{grid-template-columns:minmax(0,1fr)}
-  .s-num{justify-self:start}
 }
 
 .semaine .c,.semaine .h{height:62px}
@@ -706,3 +697,5 @@ ul.souches.carte{margin-top:0;padding-block:4px}
 .souches a.ligne{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 6px;margin-inline:-6px;border-radius:10px;color:inherit;text-decoration:none}
 .souches a.ligne:hover{background:var(--fond)}
 .souches a.ligne div{display:grid;min-width:0}
+.mot summary{cursor:pointer;font-weight:600;min-height:28px;display:flex;align-items:center}
+.mot[open] summary{margin-bottom:10px}
