@@ -119,6 +119,8 @@
   const COURT = { accueil: 'Billets', guichet: 'Guichet', talons: 'Talons', messages: 'Messages', agenda: 'Agenda', vente: 'Vendre', portefeuille: 'Points' };
   const COURT_ETU = { accueil: 'Carnet' };
   const MOI = { client: ['LM', 'Léa Martin', 'Paris 11e'], etudiant: ['CL', 'Clara Lefèvre', 'Kiné · 3e année'] };
+  // Un étudiant qui vient de s'inscrire (« Camille ») remplace Clara dans l'en-tête et le compte
+  const moi = role => { const nv = role === 'etudiant' && state.verif.nouveau; return nv ? [esc(nv.slice(0, 2).toUpperCase()), esc(nv), 'Statut à vérifier'] : MOI[role]; };
 
   // ---------- Le billet ----------
   const PALIERS = ['Émis', 'Confirmé', 'Composté', 'Talons réunis'];
@@ -335,7 +337,7 @@
     if (!b) return `<div class="vide">${ic('ticket')}<b>Aucun billet émis</b><p>Choisissez un billet au guichet.</p><a class="bouton petit" href="#client/guichet">Aller au guichet</a></div>`;
     const s = parId(b.sid);
     return `<div class="emission"><div class="fente" aria-hidden="true"></div><div class="imprime">${billetClient(b, false)}</div>
-      <h1>Billet N° ${b.num} ${b.statut === 'confirme' ? 'confirmé' : 'émis'}.</h1><p>${b.statut === 'confirme' ? `${s.court} a confirmé votre billet pour ${b.date.toLowerCase()}, ${b.heure}.` : `${s.court} reçoit votre demande pour ${b.date.toLowerCase()}, ${b.heure}. Dès qu’elle confirme, votre billet passe au rouge.`}${s.prix ? ` Vos ${eur(s.prix)} restent conservés jusqu’à la réunion des talons.` : ''}</p>
+      <h1>Billet N° ${b.num} ${{ confirme: 'confirmé', annule: 'annulé' }[b.statut] || 'émis'}.</h1><p>${b.statut === 'annule' ? `${s.court} ne peut pas vous recevoir ${b.date.toLowerCase()}, ${b.heure}. Rien ne vous est débité.` : b.statut === 'confirme' ? `${s.court} a confirmé votre billet pour ${b.date.toLowerCase()}, ${b.heure}.` : `${s.court} reçoit votre demande pour ${b.date.toLowerCase()}, ${b.heure}. Dès qu’elle confirme, votre billet passe au rouge.`}${s.prix && b.statut !== 'annule' ? ` Vos ${eur(s.prix)} restent conservés jusqu’à la réunion des talons.` : ''}</p>
       <div class="puces" style="justify-content:center"><a class="bouton" href="#client/accueil">Voir mes billets</a><a class="bouton second" href="#client/messages?fil=${s.id}">Écrire à ${s.court}</a></div></div>`;
   };
 
@@ -551,7 +553,7 @@
     </div>`; };
 
   // ---------- Mon compte (les deux rôles) ----------
-  const carteMembre = (role) => { const [ini, nom, sous] = MOI[role]; return billet({ cls: 'membre', titre: nom, haut: role === 'client' ? 'Carte de membre' : 'Carte d’émettrice', num: role === 'client' ? 'M-2291' : 'E-0187', talonQui: role === 'client' ? 'Membre depuis' : 'Émettrice depuis', label: 'Carte de membre',
+  const carteMembre = (role) => { const [ini, nom, sous] = moi(role); return billet({ cls: 'membre', titre: nom, haut: role === 'client' ? 'Carte de membre' : 'Carte d’émettrice', num: role === 'client' ? 'M-2291' : 'E-0187', talonQui: role === 'client' ? 'Membre depuis' : 'Émettrice depuis', label: 'Carte de membre',
     champs: role === 'client' ? [['Quartier', 'Paris 11e'], ['Talons', `${state.billets.filter(b => b.statut === 'reuni').length} gardés`], ['Caution', 'Visa ··4242'], ['Statut', 'Vérifiée']] : [['Filière', 'Kiné, 3e année'], ['École', 'IFMK Paris-Est'], ['Tuteur', 'M. Garnier'], ['Statut', 'Vérifiée']],
     talon: `<b class="depuis">${role === 'client' ? 'mars 2026' : 'sept. 2026'}</b>` + composteur(sous) }); };
   const reglage = (id, titre, sous, on, fixe) => { const v = (state.reglages || {})[state.role + id]; return `<label class="interrupteur reglage"><span><b>${titre}</b><span class="discret">${sous}</span></span><input type="checkbox" id="${id}" data-action="reglage" ${(v === undefined ? on : v) || fixe ? 'checked' : ''} ${fixe ? 'disabled' : ''}></label>`; };
@@ -588,15 +590,16 @@
     const cle = V[`${role}/${page}`] ? `${role}/${page}` : `${role}/accueil`;
     if (state.role !== role) state.conv = 0;
     state.role = role;
+    const html = V[cle](new URLSearchParams(qs || '')); // avant l'en-tête : la vue peut enregistrer un nouvel inscrit
     $$('.role button').forEach(b => b.setAttribute('aria-pressed', b.dataset.role === role));
     const actif = { service: 'guichet', emettre: 'guichet', emis: 'accueil', talon: 'talons' }[page] || page;
     $('#liens').innerHTML = NAV[role].map(([k, i, l, n]) => { const c = n && n(); return `<a href="#${role}/${k}" ${k === actif ? 'aria-current="page"' : ''}>${ic(i)}${l}${c ? `<span class="compte num">${c}</span>` : ''}</a>`; }).join('');
     $('#onglets-bas').innerHTML = BAS[role].map(k => { const [, i] = NAV[role].find(x => x[0] === k); return `<a href="#${role}/${k}" ${k === actif ? 'aria-current="page"' : ''}>${ic(i)}${(role === 'etudiant' && COURT_ETU[k]) || COURT[k]}</a>`; }).join('');
-    const [ini, nom, sous] = MOI[role];
+    const [ini, nom, sous] = moi(role);
     $('#moi').innerHTML = `<a class="moi-lien" href="#${role}/compte"><span class="mono">${ini}</span><div><b>${nom}</b><span>${sous}</span></div></a>`;
     const q = $('.barre-mobile .qui'); q.innerHTML = ic('user') + `<span>${nom.split(' ')[0]}</span>`; q.setAttribute('aria-label', `Mon compte (${nom.split(' ')[0]})`); q.href = `#${role}/compte`; if (page === 'compte') q.setAttribute('aria-current', 'page'); else q.removeAttribute('aria-current');
     const focus = document.activeElement && document.activeElement.id;
-    vue.innerHTML = V[cle](new URLSearchParams(qs || ''));
+    vue.innerHTML = html;
     if (cle !== render.derniere) { vue.classList.remove('entre'); void vue.offsetWidth; vue.classList.add('entre'); const h = $('h1', vue); if (h && render.derniere) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
     else if (focus && document.getElementById(focus)) document.getElementById(focus).focus({ preventScroll: true });
     guilloches();
@@ -686,7 +689,7 @@
     toast: b => toast(b.dataset.t),
     identite: () => { state.verif.identite = true; toast('Identité contrôlée (démo)'); render(); },
     reglage: b => { state.reglages = { ...state.reglages, [state.role + b.id]: b.checked }; toast(b.checked ? 'Réglage activé' : 'Réglage désactivé'); },
-    exporter: () => { const blob = new Blob([JSON.stringify({ note: 'Export de démonstration, données fictives', compte: MOI[state.role][1], billets: state.billets, talons: state.billets.filter(x => x.statut === 'reuni').length }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'au-bon-etudiant-mes-donnees-demo.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast('Export de démonstration téléchargé'); },
+    exporter: () => { const blob = new Blob([JSON.stringify({ note: 'Export de démonstration, données fictives', compte: moi(state.role)[1], billets: state.billets, talons: state.billets.filter(x => x.statut === 'reuni').length }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'au-bon-etudiant-mes-donnees-demo.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast('Export de démonstration téléchargé'); },
   };
 
   document.addEventListener('click', e => {
