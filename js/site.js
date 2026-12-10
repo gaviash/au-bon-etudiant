@@ -73,7 +73,9 @@
   $$('.filtre').forEach(f => f.addEventListener('click', () => {
     $$('.filtre').forEach(x => x.setAttribute('aria-pressed', x === f));
     $$('.metier').forEach(m => { m.hidden = f.dataset.famille !== 'tous' && m.dataset.famille !== f.dataset.famille; });
-    if (f.dataset.famille !== 'tous') $$('.metier').forEach(m => m.classList.remove('replie'));
+    const tous = f.dataset.famille === 'tous', ouvert = $('#tout-voir').getAttribute('aria-expanded') === 'true';
+    $$('.metier').forEach((m, i) => m.classList.toggle('replie', tous && !ouvert && i > 5));
+    $('#tout-voir').hidden = !tous;
     $('#nb-metiers').textContent = $$('.metier:not([hidden])').length + ' métiers affichés';
   }));
   $('#tout-voir').addEventListener('click', e => {

@@ -166,7 +166,7 @@
         ${live('Massage sportif avec Clara', 'Kiné, 3e année · Paris 11e · encadrée par son institut', `<a class="bouton petit second" href="#client/messages?fil=s1">${ic('message-square')}Écrire</a><button class="bouton petit second" type="button" data-action="toast" data-t="14 rue Oberkampf, Paris 11e (adresse fictive)">${ic('map-pin')}Voir le lieu</button>`)}
         <div class="carte">
           <h3>À confirmer</h3>
-          <p class="discret" style="margin:6px 0 14px">Coupe et brushing avec Inès, hier à 16:00. Sans réponse, la séance est validée automatiquement dans 22 h.</p>
+          <p class="discret" style="margin:6px 0 14px">Coupe et brushing avec Inès, hier à 16:00. Sans réponse, la séance est validée automatiquement dans 22&nbsp;h.</p>
           <div class="grille g2" style="gap:8px"><button class="bouton petit" type="button" data-action="confirmer" data-id="r3">Elle a eu lieu</button><a class="bouton petit second" href="#client/reservations?o=passees">Signaler</a></div>
         </div>
         <div class="carte">
@@ -213,6 +213,7 @@
   }
 
   V['client/service'] = p => {
+    if (!S.find(x => x.id === p.get('id'))) return `<div class="vide">${ic('search')}<b>Ce service n’existe plus</b><p>Il a peut-être été retiré par l’étudiant.</p><a class="bouton petit" href="#client/explorer">Retour à Explorer</a></div>`;
     const s = parId(p.get('id'));
     const jours = [['Ven', '11'], ['Sam', '12'], ['Lun', '14'], ['Mar', '15'], ['Mer', '16']];
     state.resaTmp = { jour: 0, heure: '', sid: s.id };
@@ -236,6 +237,7 @@
           <h2 class="sec">Choisir un créneau</h2>
           <div class="jours" role="group" aria-label="Jour">${jours.map(([j, n], i) => `<button type="button" class="jour" data-action="jour" data-i="${i}" aria-pressed="${i === 0}" ${i === 3 ? 'disabled aria-label="Mardi 15 : complet"' : ''}><span>${i === 3 ? 'Complet' : j + '.'}</span><b class="num">${n}</b></button>`).join('')}</div>
           <div class="heures" role="group" aria-label="Heure" id="heures">${heures(0)}</div>
+          <button class="bouton plein cta-mobile" type="button" data-action="reserver" id="btn-reserver-m" disabled>Choisir une heure</button>
         </div>
         <div>
           <h2 class="sec">Portfolio vérifié</h2>
@@ -267,7 +269,7 @@
       </aside>
     </div>`;
   };
-  const HEURES = [['10:00', '11:30', '14:00', '16:00'], ['09:30', '11:00'], ['18:00', '19:00'], [], ['17:00', '18:30']];
+  const HEURES = [['11:30', '14:00', '16:00'], ['09:30', '11:00'], ['18:00', '19:00'], [], ['17:00', '18:30']];
   const heures = i => HEURES[i].map(h => `<button type="button" class="heure" data-action="heure" data-h="${h}" aria-pressed="false">${h}</button>`).join('');
 
   V['client/reserver'] = p => {
@@ -304,7 +306,9 @@
   };
 
   V['client/confirmee'] = p => {
-    const s = parId(p.get('id'));
+    const r = state.resas.find(x => x.id === p.get('r'));
+    if (!r) return `<div class="vide">${ic('calendar')}<b>Aucune demande en cours</b><p>Choisissez un service et un créneau pour envoyer une demande.</p><a class="bouton petit" href="#client/explorer">Explorer les services</a></div>`;
+    const s = parId(r.sid); p = new URLSearchParams({ quand: r.quand });
     return `<div class="carte confirmation"><span class="rond">${ic('send')}</span><h2>Demande envoyée à ${s.court}.</h2><p>${s.court} a reçu votre demande pour ${esc(p.get('quand') || 'vendredi 11 déc., 10:00')}. Dès qu’elle accepte, vous recevez une confirmation, puis un rappel la veille.${s.prix ? ` Vos ${eur(s.prix)} restent conservés jusqu’à la validation de la séance.` : ''}</p><div class="puces" style="justify-content:center"><a class="bouton" href="#client/reservations">Voir mes réservations</a><a class="bouton second" href="#client/messages?fil=${s.id}">Écrire à ${s.court}</a></div></div>`;
   };
 
@@ -326,14 +330,16 @@
       if (r.statut === 'confirme') actions = `<a class="bouton petit second" href="#client/messages?fil=${s.id}">${ic('message-square')}Écrire</a><button class="bouton petit second" type="button" data-action="annuler" data-id="${r.id}">Annuler</button>`;
       if (r.statut === 'reserve') actions = `<button class="bouton petit second" type="button" data-action="annuler" data-id="${r.id}">Annuler</button>`;
       if (r.statut === 'aconfirmer') actions = `<button class="bouton petit" type="button" data-action="confirmer" data-id="${r.id}">Elle a eu lieu</button><button class="bouton petit second" type="button" data-action="signaler">Signaler un problème</button>`;
-      if (r.statut === 'termine') actions = r.avis ? `<span class="etoiles" aria-label="Votre note : ${r.avis} sur 5">${ic('star').repeat(r.avis)}</span>` : `<a class="bouton petit" href="#client/avis?id=${r.id}">${ic('star')}Laisser un avis</a>`;
-      return `<div class="carte resa"><span class="quand"><span>${r.jour}</span><b class="num">${r.num}</b></span><div class="corps"><b>${s.titre}</b><span class="discret">${s.nom} · ${r.quand} · ${eur(s.prix)}</span><span class="puces"><span class="tag ${c}">${ic(i)}${l}</span>${r.statut === 'aconfirmer' ? `<span class="minuteur-l">${ic('clock')}Validation automatique dans 22 h</span>` : ''}</span></div><div class="actions">${actions}</div></div>`;
+      if (r.statut === 'termine') actions = r.avis ? `<span class="etoiles" aria-label="Votre note : ${r.avis} sur 5">${ic('star').repeat(r.avis)}</span>${r.photo ? `<a class="bouton petit second" href="#client/avis?id=${r.id}">${ic('eye')}Modifier l’autorisation photo</a>` : ''}` : `<a class="bouton petit" href="#client/avis?id=${r.id}">${ic('star')}Laisser un avis</a>`;
+      return `<div class="carte resa"><span class="quand"><span>${r.jour}</span><b class="num">${r.num}</b></span><div class="corps"><b>${s.titre}</b><span class="discret">${s.nom} · ${r.quand} · ${eur(s.prix)}</span>${r.texte ? `<span class="citation">« ${esc(r.texte)} »</span>` : ''}<span class="puces"><span class="tag ${c}">${ic(i)}${l}</span>${r.statut === 'aconfirmer' ? `<span class="minuteur-l">${ic('clock')}Validation automatique dans 22&nbsp;h</span>` : ''}</span></div><div class="actions">${actions}</div></div>`;
     }).join('') || `<div class="vide">${ic('calendar')}<b>Rien à afficher ici</b><p>Vos séances apparaîtront dans cet onglet.</p></div>`}</div>`;
   };
 
   V['client/avis'] = p => {
-    const r = state.resas.find(x => x.id === p.get('id') && ['termine', 'aconfirmer'].includes(x.statut)) || state.resas.find(x => x.id === 'r3'), s = parId(r.sid);
-    state.consent = state.consent || 'prive';
+    const r = state.resas.find(x => x.id === (p.get('id') || 'r3'));
+    if (!r || !['termine', 'aconfirmer'].includes(r.statut)) return `<div class="vide">${ic('calendar-clock')}<b>Cette séance n’a pas encore eu lieu</b><p>Vous pourrez laisser un avis une fois la séance passée.</p><a class="bouton petit" href="#client/reservations">Mes réservations</a></div>`;
+    const s = parId(r.sid);
+    state.consent = r.photo || 'prive';
     return `
     <a class="fil" href="#client/reservations?o=passees">${ic('arrow-left')}Mes réservations</a>
     <div class="tete"><div><h1>Comment s’est passée <em>la séance avec ${s.court} ?</em></h1><p>${s.titre} · ${r.quand}. Votre avis rejoint son portfolio vérifié.</p></div></div>
@@ -360,7 +366,7 @@
   V['etudiant/messages'] = p => messagerie('etudiant', p);
   function messagerie(role, p) {
     const convs = state.messages[role];
-    if (p && p.get('fil')) { const s = parId(p.get('fil')); const i = convs.findIndex(x => x.nom === s.nom); if (i >= 0) state.conv = i; }
+    if (p && p.get('fil')) { const f = p.get('fil'), s = S.find(x => x.id === f); const i = convs.findIndex(x => x.ini === f || (s && x.nom === s.nom)); if (i >= 0) state.conv = i; }
     const c = convs[state.conv] || convs[0];
     return `
     <div class="tete"><div><h1><em>Messages</em></h1><p>Restez dans l’app : vos échanges servent de preuve en cas de litige.</p></div></div>
@@ -382,7 +388,7 @@
     <div class="tete"><div><h1>Bonjour Clara,<br><em>belle semaine en vue.</em></h1><p>${state.demandes.length ? `${state.demandes.length} demande${state.demandes.length > 1 ? 's' : ''} attend${state.demandes.length > 1 ? 'ent' : ''} votre réponse.` : 'Toutes les demandes ont une réponse.'}</p></div><a class="bouton" href="#etudiant/annonce">${ic('plus')}Publier une annonce</a></div>
     <div class="cote">
       <div class="grille" style="gap:20px">
-        ${live('Massage sportif avec Léa', 'Aujourd’hui 18:30 · salle 3 de l’institut · tuteur : M. Garnier', `<a class="bouton petit second" href="#etudiant/messages">${ic('message-square')}Écrire à Léa</a>${state.etapeLive === 3 ? `<span class="tag nuit">${ic('circle-check')}Séance en cours</span>` : `<button class="bouton petit second" type="button" data-action="commencer">${ic('check')}Commencer la séance</button>`}`)}
+        ${live('Massage sportif avec Léa', 'Aujourd’hui 18:30 · salle 3 de l’institut · tuteur : M. Garnier', `<a class="bouton petit second" href="#etudiant/messages?fil=LM">${ic('message-square')}Écrire à Léa</a>${state.etapeLive === 3 ? `<span class="tag nuit">${ic('circle-check')}Séance en cours</span>` : `<button class="bouton petit second" type="button" data-action="commencer">${ic('check')}Commencer la séance</button>`}`)}
         <div class="carte">
           <h3>Demandes à traiter</h3>
           <div id="demandes">${demandes()}</div>
@@ -416,6 +422,9 @@
     const ev = { '0-14': ['ok', 'Massage sportif', 'Sofia R.'], '1-10': ['ok', 'Bilan postural', 'Thomas B.'], '2-16': ['libre', 'Créneau libre', 'Publié'], '3-18': ['ok', 'Massage sportif', 'Léa M. · 18:30'], '5-10': ['libre', 'Créneau libre', 'Publié'] };
     if (state.demandes.find(d => d.id === 'd1')) ev['4-10'] = ['attente', 'Demande', 'Marc D.']; else if (state.accepte?.d1) ev['4-10'] = ['ok', 'Bilan postural', 'Marc D.'];
     if (state.demandes.find(d => d.id === 'd2')) ev['5-14'] = ['attente', 'Demande', 'Sofia R.']; else if (state.accepte?.d2) ev['5-14'] = ['ok', 'Massage sportif', 'Sofia R.'];
+    const place = (quand, type, titre, qui) => { const m = quand.match(/(\d+) déc\.,? (\d+):(\d+)/); if (!m) return; const j = jours.findIndex(x => x[1] === +m[1]); if (j >= 0) ev[`${j}-${+m[2]}`] = [type, titre, `${qui} · ${m[2]}:${m[3]}`]; };
+    state.demandes.filter(d => d.resa).forEach(d => place(d.quand, 'attente', 'Demande', d.nom));
+    state.resas.filter(r => r.sid && parId(r.sid).nom === 'Clara Lefèvre' && r.statut === 'confirme' && r.id !== 'r1').forEach(r => place(r.quand, 'ok', parId(r.sid).titre, 'Léa M.'));
     let g = '<div></div>' + jours.map(([j, n], i) => `<div class="jh${i === 3 ? ' auj' : ''}">${j}.<b class="num">${n}</b></div>`).join('');
     for (let h = 9; h <= 19; h++) {
       g += `<div class="h">${h}:00</div>`;
@@ -533,7 +542,7 @@
   function render() {
     const [chemin, qs] = (location.hash.slice(1) || 'client/accueil').split('?');
     let [role, page] = chemin.split('/');
-    if (!NAV[role]) { role = 'client'; page = 'accueil'; }
+    if (!Object.hasOwn(NAV, role)) { role = 'client'; page = 'accueil'; }
     const cle = V[`${role}/${page}`] ? `${role}/${page}` : `${role}/accueil`;
     if (state.role !== role) state.conv = 0;
     state.role = role;
@@ -591,7 +600,7 @@
     note: b => { const n = +b.dataset.n; $$('[data-action=note]').forEach((x, i) => { x.classList.toggle('on', i < n); x.setAttribute('aria-checked', i + 1 === n); }); },
     bascule: b => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'),
     consent: b => { state.consent = b.dataset.c; $$('[data-action=consent]').forEach(x => x.setAttribute('aria-checked', x === b)); $('#consent-txt').textContent = consentTxt(); $('#apercu-photo').innerHTML = apercuPhoto(); },
-    conv: b => { state.conv = +b.dataset.i; render(); },
+    conv: b => { state.conv = +b.dataset.i; const h = `#${state.role}/messages`; if (location.hash !== h) location.hash = h; else render(); },
     rapide: b => envoyer(b.textContent),
     accepter: b => { const d = state.demandes.find(x => x.id === b.dataset.id); state.accepte = { ...state.accepte, [d.id]: true }; state.demandes = state.demandes.filter(x => x !== d); state.messages.etudiant.find(x => x.nom === d.nom)?.fil.push(['sys', 'Séance confirmée pour ' + d.quand]); if (d.resa) { const r = state.resas.find(x => x.id === d.resa); if (r) r.statut = 'confirme'; } toast(`Séance avec ${d.nom} confirmée`); render(); },
     commencer: () => { state.etapeLive = 3; toast('Séance commencée : Léa est prévenue'); render(); },
@@ -611,8 +620,8 @@
   const JOURS_L = ['Ven. 11 déc.', 'Sam. 12 déc.', 'Lun. 14 déc.', 'Mar. 15 déc.', 'Mer. 16 déc.'];
   const quandTxt = () => JOURS_L[state.resaTmp.jour] + (state.resaTmp.heure ? ', ' + state.resaTmp.heure : '');
   function majResa() {
-    const b = $('#btn-reserver'), ok = !!state.resaTmp.heure;
-    b.disabled = !ok; b.textContent = ok ? 'Réserver ce créneau' : 'Choisir une heure';
+    const ok = !!state.resaTmp.heure;
+    ['#btn-reserver', '#btn-reserver-m'].forEach(sel => { const b = $(sel); if (b) { b.disabled = !ok; b.textContent = ok ? 'Réserver ce créneau' : 'Choisir une heure'; } });
     $('#choix-resume').textContent = quandTxt() + (ok ? '' : ' · choisissez une heure');
   }
   function envoyer(t) {
@@ -630,6 +639,7 @@
     const r = e.target.closest('.role button');
     if (r) { const page = location.hash.split('/')[1]?.split('?')[0]; location.hash = `#${r.dataset.role}/${['accueil', 'messages'].includes(page) ? page : 'accueil'}`; }
   });
+  $('.evitement').addEventListener('click', e => { e.preventDefault(); vue.focus(); });
   document.addEventListener('keydown', e => {
     if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
     const b = e.target.closest('[role=tab],[role=radio]'); if (!b) return;
@@ -655,7 +665,7 @@
     const f = e.target.dataset.form; if (!f) return;
     e.preventDefault();
     if (f === 'recherche' || f === 'filtre-q') { state.filtre.q = e.target.q.value; if (f === 'filtre-q') { $('#resultats').innerHTML = resultats(); } else location.hash = '#client/explorer?q=' + encodeURIComponent(state.filtre.q); }
-    if (f === 'paiement') { const p = new URLSearchParams(location.hash.split('?')[1]); const id = 'r' + Date.now(), quand = p.get('quand') || 'Ven. 11 déc., 10:00'; state.resas.splice(1, 0, { id, sid: p.get('id'), jour: quand.slice(0, 3).toUpperCase(), num: (quand.match(/\d+/) || ['11'])[0], quand, statut: 'reserve', mot: e.target.mot.value }); if (p.get('id') === 's1') state.demandes.unshift({ id: 'd' + id, resa: id, ini: 'LM', nom: 'Léa Martin', service: 'Massage sportif et bilan', quand, note: e.target.mot.value || 'Pas de précision.' }); location.hash = `#client/confirmee?id=${p.get('id')}&quand=${encodeURIComponent(p.get('quand') || '')}`; }
+    if (f === 'paiement') { const p = new URLSearchParams(location.hash.split('?')[1]); const id = 'r' + Date.now(), quand = p.get('quand') || 'Ven. 11 déc., 10:00'; state.resas.splice(1, 0, { id, sid: p.get('id'), jour: quand.slice(0, 3).toUpperCase(), num: (quand.match(/\d+/) || ['11'])[0], quand, statut: 'reserve', mot: e.target.mot.value }); if (parId(p.get('id')).nom === 'Clara Lefèvre') state.demandes.unshift({ id: 'd' + id, resa: id, ini: 'LM', nom: 'Léa Martin', service: parId(p.get('id')).titre, quand, note: e.target.mot.value || 'Pas de précision.' }); location.hash = `#client/confirmee?r=${id}`; }
     if (f === 'avis') { const n = $$('[data-action=note].on').length; if (!n) { toast('Choisissez une note avant de publier'); return; } const r = state.resas.find(x => x.id === e.target.dataset.id); if (r) Object.assign(r, { avis: n, texte: e.target.avis.value, photo: state.consent }); toast('Avis publié, merci !'); location.hash = '#client/reservations?o=passees'; }
     if (f === 'message') { envoyer(e.target.msg.value); e.target.msg.value = ''; }
     if (f === 'publier') {

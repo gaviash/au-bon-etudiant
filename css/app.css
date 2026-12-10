@@ -21,7 +21,7 @@ body{background:var(--fond)}
 .enseigne:disabled{cursor:not-allowed;opacity:.55}
 .enseigne:disabled:hover{transform:none;box-shadow:inset 0 0 0 1px var(--ligne)}
 .code small{font-family:var(--sans);letter-spacing:0;font-size:12px;color:var(--encre-2)}
-.barre-mobile .qui{margin-left:auto;font-weight:600;font-size:14px;color:var(--brume)}
+.barre-mobile .qui{white-space:nowrap;margin-left:auto;font-weight:600;font-size:14px;color:var(--brume)}
 .role{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;border-radius:14px;background:rgba(42,7,16,.28)}
 .role button{border:0;background:none;color:var(--brume);padding:9px 8px;border-radius:11px;font-weight:600;font-size:14px;transition:background-color .25s,color .25s}
 .role button[aria-pressed="true"]{background:var(--blanc);color:var(--rouge)}
@@ -375,6 +375,7 @@ h2.sec:first-child{margin-top:0}
   .app{grid-template-columns:216px minmax(0,1fr)}
   .rail{padding-inline:14px}
   .cote,.explorer{grid-template-columns:minmax(0,1fr)}
+  .cote>.prioritaire{order:-1}
   .collant,.filtres-app{position:static}
   .filtres-app .puces{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
   .filtres-app .puce{flex:none}
@@ -391,7 +392,8 @@ h2.sec:first-child{margin-top:0}
   .barre-mobile .role{width:190px;margin-left:8px}
   .barre-mobile .role button{min-height:40px}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px));width:min(calc(100vw - 32px),440px)}
-  .badge-demo{display:none}
+  .barre-mobile .qui::after{content:" · démo";font-weight:500}
+  .vue .cta-mobile{display:inline-flex}
   .barre-mobile .role button{padding:7px 6px;font-size:13px}
   .onglets-bas{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--ligne);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
   .onglets-bas a{display:grid;justify-items:center;gap:3px;padding:6px 2px;color:var(--encre-2);text-decoration:none;font-size:11px;font-weight:600;border-radius:12px}
@@ -430,3 +432,5 @@ h2.sec:first-child{margin-top:0}
   .carte{padding:18px}
 }
 .vue h1:focus{outline:none}
+.cta-mobile{display:none;margin-top:14px}
+.citation{font-family:var(--serif);font-style:italic;font-size:16px;color:var(--encre)}
