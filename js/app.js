@@ -254,7 +254,7 @@
     const premier = Math.max(0, heuresDe(s).findIndex(h => h.length));
     state.choix = { jour: premier, heure: '', sid: s.id };
     return `
-    <a class="fil" href="#client/guichet">${ic('arrow-left')}Tous les services</a>
+    <a class="fil" href="#client/guichet?metier=">${ic('arrow-left')}Tous les services</a>
     <div class="cote">
       <div class="grille" style="gap:28px">
         <div>
@@ -313,7 +313,7 @@
           <p class="ligne-visa">${ic('credit-card')}Visa de démo ··4242<span class="tag vert">${ic('check')}Enregistrée</span></p>
           <div class="garanti">${ic('lock')}<span>${s.prix ? `<b>${eur(s.prix)} payés maintenant</b>, gardés jusqu’à la séance validée (ou 48&nbsp;h après).` : '<b>Gratuit.</b>'} Caution de 20&nbsp;€, prélevée seulement si vous ne venez pas sans prévenir.</span></div>
         </div>
-        <details class="carte mot"><summary>Ajouter un mot pour ${s.court}</summary><label class="champ"><span class="sr">Votre mot</span><textarea id="mot" name="mot" placeholder="Ce qu’il faut savoir avant la séance">${s.metier === 'sante' ? 'Je cours 3 fois par semaine, petite gêne au mollet droit.' : ''}</textarea></label></details>
+        ${s.nom === CLARA ? `<details class="carte mot"><summary>Ajouter un mot pour ${s.court}</summary><label class="champ"><span class="sr">Votre mot</span><textarea id="mot" name="mot" maxlength="200" placeholder="Ce qu’il faut savoir avant la séance"></textarea></label></details>` : ''}
         <label class="carte interrupteur" style="padding:18px 24px"><span>J’accepte les conditions (annulation gratuite jusqu’à 24&nbsp;h avant)</span><input type="checkbox" id="cgv" required></label>
         <button class="bouton plein" type="submit">${ic('ticket')}Réserver</button>
       </div>
@@ -424,7 +424,7 @@
     return `
     <a class="fil" href="#etudiant/accueil">${ic('arrow-left')}Mes séances</a>
     <div class="tete compacte"><div><h1>Agenda <em>de la semaine</em></h1></div><a class="bouton second" href="#etudiant/vente">${ic('plus')}Proposer des créneaux</a></div>
-    <div class="semaine-cadre"><div class="semaine" aria-hidden="true">${g}</div></div><ul class="sr" aria-label="Créneaux de la semaine">${Object.entries(ev).map(([k, e]) => { const [i, h] = k.split('-'); return `<li>${jours[i][0]} ${jours[i][1]}, ${h} h : ${e[1]}, ${e[2]}</li>`; }).join('')}</ul>
+    <div class="semaine-cadre"><div class="semaine" aria-hidden="true">${g}</div></div><ul class="sr" aria-label="Créneaux de la semaine">${Object.entries(ev).map(([k, e]) => { const [i, h] = k.split('-'); return `<li>${jours[i][0]} ${jours[i][1]} : ${{ ok: 'Confirmé', attente: 'Demandé', libre: 'Libre' }[e[0]]}${e[0] === 'ok' ? ', ' + e[1] : ''}, ${e[2]}</li>`; }).join('')}</ul>
     <div class="legende"><span><i style="background:var(--rouge)"></i>Confirmé</span><span><i style="background:#FBF0DC;box-shadow:inset 0 0 0 1px #EBCF9A"></i>Demandé</span><span><i style="border:1px dashed #B79EA5"></i>Libre</span></div>`;
   };
 
@@ -472,7 +472,7 @@
   };
   const apercu = () => { const p = state.pub; return vente({ ...parId('s1'), titre: esc(p.titre || 'Titre du billet'), lieu: p.lieu, prix: p.type === 'grat' ? +p.montant : 0, prochain: p.creneaux[0] ? p.creneaux[0].replace(' ', '. ') : 'à définir', encadre: p.metier === 'sante' ? 'oui' : '' }).replace('<a class="vente"', '<div class="vente"').replace(/<\/a>\s*$/, '</div>'); };
 
-  V['etudiant/portfolio'] = () => `
+  V['etudiant/portfolio'] = () => state.verif.nouveau ? `<a class="fil" href="#etudiant/compte">${ic('arrow-left')}Mon compte</a><div class="vide">${ic('image')}<b>Votre portfolio est vide</b><p>Vos premiers avis clients s’afficheront ici.</p><a class="bouton petit" href="#etudiant/verification">${ic('badge-check')}Vérifier mon statut</a></div>` : `
     <a class="fil" href="#etudiant/compte">${ic('arrow-left')}Mon compte</a>
     <div class="tete"><div><h1>Mon <em>portfolio</em></h1><p>Les avis de vos clients. Seuls les publics sont visibles par les employeurs.</p></div><button class="bouton second" type="button" data-action="copier">${ic('paperclip')}Copier le lien public</button></div>
     <div class="grille g3">
@@ -623,7 +623,7 @@
     gratuit: b => { state.filtre.gratuit = b.checked; $('#resultats').innerHTML = resultats(); },
     encadre: b => { state.filtre.encadre = b.checked; $('#resultats').innerHTML = resultats(); },
     tri: b => { state.filtre.tri = b.dataset.t; $$('[data-action=tri]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#resultats').innerHTML = resultats(); },
-    reinit: () => { Object.assign(state.filtre, { metier: '', q: '', gratuit: false, encadre: false }); if (location.hash === '#client/guichet') { render(); $('#r-guichet').focus(); } else location.hash = '#client/guichet'; },
+    reinit: () => { Object.assign(state.filtre, { metier: '', q: '', gratuit: false, encadre: false }); history.replaceState(null, '', '#client/guichet'); render(); $('#r-guichet').focus(); },
     jour: b => { state.choix.jour = +b.dataset.i; state.choix.heure = ''; state.choix.sid = state.choix.sid || 's1'; $$('[data-action=jour]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#heures').innerHTML = heures(+b.dataset.i); majChoix(); },
     heure: b => { state.choix.heure = b.dataset.h; $$('[data-action=heure]').forEach(x => x.setAttribute('aria-pressed', x === b)); majChoix(); },
     reserver: () => { location.hash = `#client/emettre?id=${state.choix.sid}&j=${state.choix.jour}&h=${encodeURIComponent(state.choix.heure)}`; },
@@ -694,9 +694,9 @@
       if (!(heuresDe(s)[j] || []).includes(h)) { toast('Ce créneau vient d’être pris : choisissez-en un autre'); location.hash = `#client/service?id=${s.id}`; return; }
       pris.add(`${s.id}|${j}|${h}`);
       const id = 'b' + numero, num = String(numero++).padStart(4, '0');
-      state.billets.splice(1, 0, { id, num, sid: s.id, jour: JOURS[j][2].split(' ').slice(0, 2).join(' '), date: JOURS[j][2], heure: h, statut: 'emis', mot: e.target.mot.value });
+      state.billets.splice(1, 0, { id, num, sid: s.id, jour: JOURS[j][2].split(' ').slice(0, 2).join(' '), date: JOURS[j][2], heure: h, statut: 'emis' });
       const fc = state.messages.client.find(x => x.nom === s.nom); if (fc) { fc.fil.push(['sys', `Demande envoyée pour ${JOURS[j][2].toLowerCase()}, ${h}`]); fc.sujet = `Billet N° ${num} · ${s.titre.toLowerCase()}`; }
-      if (s.nom === CLARA) state.demandes.unshift({ id: 'd' + id, billet: id, num, ini: 'LM', nom: 'Léa Martin', service: s.titre, date: JOURS[j][2], heure: h, prix: s.prix, note: e.target.mot.value.trim() });
+      if (s.nom === CLARA) state.demandes.unshift({ id: 'd' + id, billet: id, num, ini: 'LM', nom: 'Léa Martin', service: s.titre, date: JOURS[j][2], heure: h, prix: s.prix, note: e.target.mot ? e.target.mot.value.trim() : '' });
       location.hash = `#client/emis?b=${id}`;
     }
     if (f === 'signer') { const n = $$('[data-action=note].on').length; if (!n) { toast('Choisissez une note avant de signer'); return; } const b = billetDe(e.target.dataset.id); Object.assign(b, { avis: n, texte: e.target.avis.value, photo: state.consentTmp, qualites: $$('[data-action=bascule][aria-pressed=true]').map(x => x.textContent) }); toast('Avis publié'); location.hash = '#client/talons'; }

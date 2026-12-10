@@ -279,7 +279,7 @@ h2.sec:first-child{margin-top:0}
 .cc .b span{font-size:13px;color:var(--brume)}
 .demande{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--ligne)}
 .demande:last-child{border-bottom:0}
-.demande .corps{display:grid;gap:3px;min-width:0}
+.demande .corps{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
 .demande .actions{display:flex;gap:8px}
 .resume{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .resume div{padding:14px;border-radius:var(--r-m);background:var(--fond);display:grid;gap:2px}

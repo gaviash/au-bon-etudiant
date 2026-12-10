@@ -135,7 +135,8 @@ legend,.champ>span{font-size:13px;font-weight:600;color:var(--encre-2);margin-bo
   }
   tabs.forEach((t, i) => t.addEventListener('click', () => mode(i === 1)));
   document.querySelector('[role=tablist]').addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const n = tabs[inscription ? 0 : 1]; n.focus(); mode(!inscription); e.preventDefault(); } });
-  if (location.hash === '#inscription') mode(true);
+  if (location.hash.startsWith('#inscription')) mode(true);
+  if (location.hash === '#inscription-etudiant') $('input[value=etudiant]').click();
   $('#formulaire').addEventListener('submit', e => {
     e.preventDefault();
     const email = $('#email'), err = $('#erreur-email');
