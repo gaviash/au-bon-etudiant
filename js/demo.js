@@ -1,7 +1,7 @@
 // Petit menu de démonstration, discret : passer d'un point de vue à l'autre et remettre la démo à zéro.
 (function () {
   const ici = (location.pathname.split('/').pop() || 'index.html').replace('.html', '') || 'index';
-  const vues = [['index', 'Le site vitrine', 'Ce que voit un visiteur'], ['client', 'Côté client', 'Léa et ses billets'], ['etudiant', 'Côté étudiant', 'Clara et son carnet'], ['connexion', 'Connexion', 'Créer un compte, se connecter']];
+  const vues = [['index', 'Le site vitrine', 'Ce que voit un visiteur'], ['client', 'Côté client', 'Léa et ses billets'], ['etudiant', 'Côté étudiant', 'Clara et ses séances'], ['connexion', 'Connexion', 'Créer un compte, se connecter']];
   const css = `
   .demo-btn{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px 0 10px;border:0;border-radius:999px;background:rgba(28,10,15,.82);color:#F3D3DA;font:600 12px/1 var(--sans,system-ui);letter-spacing:.02em;cursor:pointer;opacity:.55;transition:opacity .25s,background-color .25s;backdrop-filter:blur(6px)}
   .demo-btn:hover,.demo-btn:focus-visible,.demo-btn[aria-expanded="true"]{opacity:1;background:#1C0A0F}

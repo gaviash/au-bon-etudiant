@@ -486,7 +486,7 @@ h2.sec small{font-size:14px;font-weight:500;color:var(--encre-2)}
 .tete.compacte{margin-bottom:18px}
 .specimen-m{display:none}
 .tampon.ambre{color:var(--ambre)}.tampon.sang{color:var(--sang)}.tampon.vert{color:var(--vert)}
-.billet+.billet,.pile .billet+.billet{margin-top:14px}
+.billet+.billet{margin-top:14px}
 
 /* Variantes */
 .billet.attente{--fb:#EDE2E5;--fg:var(--encre);--fg2:var(--encre-2);filter:none}
@@ -502,7 +502,6 @@ h2.sec small{font-size:14px;font-weight:500;color:var(--encre-2)}
 .vide-champ{color:var(--rouge);font-weight:600}
 .collant .billet:not(.specimen){grid-template-columns:minmax(0,1fr) 150px}
 .collant .billet .b-champs{grid-template-columns:repeat(2,minmax(0,1fr))}
-.billet.souche-c .t-qui::after{content:" · gardée"}
 
 /* À réunir : les deux talons séparés, puis réunis */
 .billet.separe{--fb:var(--sang)}
@@ -518,8 +517,6 @@ h2.sec small{font-size:14px;font-weight:500;color:var(--encre-2)}
 .sous-billet{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px}
 
 /* Collection de talons */
-.talons{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory}
-.talons>*{scroll-snap-align:start}
 .t-mini{flex:none;width:176px;min-height:196px;border-radius:16px;background:var(--blanc);border:1px solid var(--ligne);padding:18px 16px 14px;display:flex;flex-direction:column;gap:6px;position:relative;text-decoration:none;transition:transform .4s var(--sortie),box-shadow .4s var(--sortie)}
 .t-mini:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:var(--ombre-douce)}
 .t-mini::before{content:"";position:absolute;left:12px;right:12px;top:0;border-top:2px dashed var(--brume)}
@@ -527,15 +524,8 @@ h2.sec small{font-size:14px;font-weight:500;color:var(--encre-2)}
 .t-mini b{font-family:var(--serif);font-style:italic;font-weight:700;font-size:20px;line-height:1.1}
 .t-mini .t-q{font-size:13px;color:var(--encre-2)}
 .t-mini .etoiles{margin-top:auto}
-.t-pile{flex:none;width:176px;border-radius:16px;background:var(--encre);color:var(--blanc);padding:18px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
-.t-pile b{font-family:var(--serif);font-style:italic;font-size:48px;line-height:1}
-.t-pile span{font-size:13px;color:#E7C2CA}
 .collection{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px}
 .collection .t-mini{width:auto}
-.bilan-talons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:24px}
-.bilan-talons div{padding:16px;border-radius:var(--r-m);background:var(--blanc);border:1px solid var(--ligne);display:grid}
-.bilan-talons b{font-family:var(--serif);font-style:italic;font-size:40px;line-height:1;color:var(--rouge)}
-.bilan-talons span{font-size:13px;color:var(--encre-2)}
 
 /* Le guichet : billets en vente */
 .guichet{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
@@ -612,7 +602,6 @@ a.vente:hover{transform:translateY(-2px);box-shadow:var(--ombre-douce)}
 .semaine .creneau{border-radius:8px}
 .semaine .creneau.ok{box-shadow:inset -6px 0 0 -4px var(--sang)}
 .creneau.libre{background:var(--blanc);border:1.5px dashed #B79EA5;color:var(--encre-2)}
-.pile .billet{transition:transform .5s var(--sortie)}
 
 @media (max-width:1180px){
   .billet{grid-template-columns:minmax(0,1fr) 170px}
@@ -639,7 +628,6 @@ a.vente:hover{transform:translateY(-2px);box-shadow:var(--ombre-douce)}
 }
 @media (max-width:760px){
   .guichet{grid-template-columns:1fr}
-  .bilan-talons b{font-size:30px}
   .options .segment{min-width:0;flex:1 0 100%}
   .options .segment button{min-width:0}
   .souches li{grid-template-columns:minmax(0,1fr)}
@@ -707,3 +695,14 @@ a.vente:hover{transform:translateY(-2px);box-shadow:var(--ombre-douce)}
 .fin-cta{margin-top:32px}
 ul.souches.carte{margin-top:0;padding-block:4px}
 .ligne-visa{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:600}
+.plus-filtres summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--blanc);box-shadow:inset 0 0 0 1px var(--ligne);font-weight:600;cursor:pointer;list-style:none}
+.plus-filtres summary::-webkit-details-marker{display:none}
+.plus-filtres summary:focus-visible{outline:2px solid var(--sang);outline-offset:2px}
+.plus-filtres[open] summary{background:var(--voile);color:var(--sang)}
+.plus-filtres .options{margin-top:12px}
+/* Formulaires longs sur téléphone : le bouton final reste visible au-dessus des onglets */
+@media (max-width:980px){.cta-colle{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 10px 24px rgba(42,7,16,.22)}}
+.souches li:has(>a.ligne){padding:0}
+.souches a.ligne{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 6px;margin-inline:-6px;border-radius:10px;color:inherit;text-decoration:none}
+.souches a.ligne:hover{background:var(--fond)}
+.souches a.ligne div{display:grid;min-width:0}

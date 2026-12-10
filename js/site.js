@@ -1,4 +1,4 @@
-// Vitrine : menu mobile, recherche à deux onglets, index des métiers, consentement, guillochage de la carte cadeau.
+// Vitrine : menu mobile, recherche à deux onglets, pastilles des métiers, guillochage de la carte cadeau.
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -23,8 +23,8 @@
 
   // Recherche : l'onglet change le libellé et la destination dans l'app
   const modes = {
-    client: { lib: 'Service', val: 'Massage sportif', lieu: 'Paris 11e', go: 'Voir les billets', route: 'client/explorer' },
-    etudiant: { lib: 'Ce que vous savez faire', val: 'Massage sportif', lieu: 'Paris 11e', go: 'Vendre mes billets', route: 'etudiant/annonce' }
+    client: { lib: 'Service', val: 'Massage sportif', lieu: 'Paris 11e', go: 'Réserver', route: 'client/explorer' },
+    etudiant: { lib: 'Ce que vous savez faire', val: 'Massage sportif', lieu: 'Paris 11e', go: 'Proposer', route: 'etudiant/annonce' }
   };
   let mode = 'client';
   $$('.onglets button').forEach(b => b.addEventListener('click', () => {
@@ -61,34 +61,9 @@
     ['maison', 'dumbbell', 'Coaching sportif', 'Séance individuelle', 'STAPS, BPJEPS', 'Gratuit à 12 €', 'sport'],
     ['maison', 'wrench', 'Réparation', 'Vélo, petit électroménager', 'CAP, bac pro', '5 à 25 €', 'reparation']
   ];
-  const liste = $('#index-metiers');
-  liste.innerHTML = metiers.map(([fam, ic, nom, ex, fil, prix, slug, enc], i) => `
-    <li class="metier${i > 5 ? ' replie' : ''}" data-famille="${fam}">
-      <a href="client.html#client/guichet?metier=${slug}">
-        <span class="ico"><svg class="i"><use href="#i-${ic}"/></svg></span>
-        <span><span class="nom">${nom}${enc ? '<span class="encadre">Encadré</span>' : ''}</span><span class="ex">${ex} · ${fil}</span></span>
-        <span class="prix"><b class="num">${prix}</b>par séance</span>
-      </a>
-    </li>`).join('');
-  $$('.filtre').forEach(f => f.addEventListener('click', () => {
-    $$('.filtre').forEach(x => x.setAttribute('aria-pressed', x === f));
-    $$('.metier').forEach(m => { m.hidden = f.dataset.famille !== 'tous' && m.dataset.famille !== f.dataset.famille; });
-    const tous = f.dataset.famille === 'tous', ouvert = $('#tout-voir').getAttribute('aria-expanded') === 'true';
-    $$('.metier').forEach((m, i) => m.classList.toggle('replie', tous && !ouvert && i > 5));
-    $('#tout-voir').hidden = !tous;
-    $('#nb-metiers').textContent = $$('.metier:not([hidden])').length + ' métiers affichés';
-  }));
-  $('#tout-voir').addEventListener('click', e => {
-    const ouvert = e.currentTarget.getAttribute('aria-expanded') !== 'true';
-    $$('.metier').forEach((m, i) => m.classList.toggle('replie', !ouvert && i > 5));
-    e.currentTarget.setAttribute('aria-expanded', ouvert);
-    e.currentTarget.textContent = ouvert ? 'Réduire la liste' : 'Voir les 16 métiers';
-  });
-
-  // Choix de consentement photo
-  $$('.consentement [role=radio]').forEach(b => b.addEventListener('click', () => {
-    $$('.consentement [role=radio]').forEach(x => x.setAttribute('aria-checked', x === b));
-  }));
+  // Une pastille par métier, vers le guichet filtré
+  $('#index-metiers').innerHTML = metiers.map(([, ic, nom, , , , slug, enc]) => `
+    <li class="metier"><a href="client.html#client/guichet?metier=${slug}"><span class="ico"><svg class="i"><use href="#i-${ic}"/></svg></span><span class="nom">${nom}</span>${enc ? '<span class="encadre">Encadré</span>' : ''}</a></li>`).join('');
 
   // Guillochage de la carte cadeau : lignes ondulées façon billet
   const NS = 'http://www.w3.org/2000/svg';

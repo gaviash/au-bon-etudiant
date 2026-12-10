@@ -9,19 +9,19 @@ Projet d’entrepreneuriat (L3 informatique, Sorbonne Université). Toutes les d
 | Page | Ce qu’on y voit |
 | --- | --- |
 | `index.html` | Le site vitrine |
-| `client.html` | L’app côté client : Léa, ses billets, le guichet, ses talons, son compte |
-| `etudiant.html` | L’app côté étudiant : Clara, son carnet à souches, l’agenda, la mise en vente, le portefeuille |
+| `client.html` | L’app côté client : Léa, ses billets, la réservation, ses talons, son compte |
+| `etudiant.html` | L’app côté étudiant : Clara, ses séances, ses créneaux à proposer, ses cartes cadeaux |
 | `connexion.html` | Connexion et création de compte |
 
 Un petit bouton **Démo**, en bas à droite de chaque page, permet de passer d’un point de vue à l’autre et de **réinitialiser la démo**. L’état de la démo est gardé dans l’onglet (sessionStorage) : ce que fait Léa côté client se retrouve chez Clara côté étudiant.
 
 ## Parcours de démonstration (5 minutes)
 
-1. **Vitrine** : l’accroche, les métiers autour du chien, « Un billet, de la réservation à la carte cadeau ».
-2. **Côté client** : « Rendre mon talon » sur le billet d’Inès (les deux talons se réunissent), puis « Signer mon talon ».
-3. **Le guichet** : ouvrir « Massage sportif et bilan », choisir un jour et une heure (le spécimen du billet se remplit), « Émettre ce billet ».
-4. **Côté étudiant** : dans le carnet de Clara, « Émettre le billet » demandé par Léa ; revenir côté client, il est confirmé.
-5. **Portefeuille** : « Simuler 2 talons rendus », puis échanger les points contre une carte cadeau.
+1. **Vitrine** : l’accroche, les métiers autour du chien, « Un billet, de la réservation à la carte cadeau » en trois étapes.
+2. **Côté client** : « Valider la séance » sur le billet d’Inès (les deux talons se réunissent), puis « Laisser un avis ».
+3. **Réserver** : ouvrir « Massage sportif et bilan », choisir un jour et une heure (le billet se remplit), « Réserver ce créneau », puis « Réserver ».
+4. **Côté étudiant** : dans « Mes séances » de Clara, « Accepter » la demande de Léa ; revenir côté client, le billet est confirmé.
+5. **Cartes cadeaux** : « Simuler 2 séances validées », puis choisir une carte.
 
 ## Lancer en local
 

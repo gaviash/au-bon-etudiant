@@ -33,7 +33,7 @@
   <div class="hero-corps cadre" id="contenu" tabindex="-1">
     <div class="hero-texte">
       <h1>Les pros de demain,<br><em>à prix d’étudiant.</em></h1>
-      <p class="chapeau">Coiffure, massage, site web, conseil juridique&nbsp;: prenez un billet auprès d’un étudiant vérifié, encadré par son école. Un talon pour vous, un pour lui&nbsp;: vous payez moins, il progresse.</p>
+      <p class="chapeau">Coiffure, massage, site web, droit&nbsp;: réservez un étudiant vérifié, encadré par son école.</p>
 
       <form class="recherche billet-recherche" action="client.html" id="recherche">
         <div class="onglets" role="tablist" aria-label="Je viens pour">
@@ -47,19 +47,13 @@
           <label class="champ"><span>Où</span>
             <input id="q-lieu" name="lieu" value="Paris 11e" autocomplete="off">
           </label>
-          <button class="bouton rouge talon-go" type="submit"><span class="n-talon" aria-hidden="true">N° ····</span><span id="lib-go">Voir les billets</span><svg class="i"><use href="#i-arrow-right"/></svg></button>
+          <button class="bouton rouge talon-go" type="submit"><span class="n-talon" aria-hidden="true">N° ····</span><span id="lib-go">Réserver</span><svg class="i"><use href="#i-arrow-right"/></svg></button>
         </div>
         <datalist id="liste-services">
           <option value="Coupe et brushing"><option value="Massage sportif"><option value="Site vitrine"><option value="Relecture de bail"><option value="Détartrage encadré"><option value="Séance photo portrait"><option value="Cours de maths, niveau lycée"><option value="Logo et carte de visite">
         </datalist>
       </form>
 
-      <ul class="garanties">
-        <li><svg class="i"><use href="#i-ticket"/></svg>Un billet, deux talons</li>
-        <li><svg class="i"><use href="#i-badge-check"/></svg>Statut étudiant vérifié</li>
-        <li><svg class="i"><use href="#i-shield-check"/></svg>Paiement bloqué jusqu’à la confirmation</li>
-        <li><svg class="i"><use href="#i-graduation-cap"/></svg>Encadrement selon le métier</li>
-      </ul>
     </div>
 
     <div class="constellation" aria-label="Quelques métiers réservables">
@@ -77,18 +71,17 @@
 </header>
 
 <main>
-  <!-- Parcours d'un service&nbsp;: une ligne continue relie les étapes -->
+  <!-- Parcours d'un service : trois étapes reliées par une ligne -->
   <section class="parcours cadre" id="parcours" aria-labelledby="t-parcours">
     <div class="entete">
       <h2 id="t-parcours">Un billet, de la réservation <em>à la carte cadeau.</em></h2>
-      <p>Chaque séance est un billet coupé en deux&nbsp;: un talon pour le client, un pour l’étudiant. Quand les deux talons se retrouvent, la séance est validée.</p>
+      <p>Chaque séance est un billet en deux talons&nbsp;: un pour vous, un pour l’étudiant.</p>
     </div>
-    <p class="demo scenario">Scénario fictif&nbsp;: Léa réserve une séance de kiné encadrée auprès de Clara.</p>
     <ol class="etapes">
       <li class="etape">
         <span class="n num">1</span>
-        <h3>Vous choisissez un étudiant vérifié</h3>
-        <p>Pièce d’identité, selfie et certificat de scolarité de l’année&nbsp;: chaque profil est contrôlé, et son niveau doit correspondre au service proposé.</p>
+        <h3>Un étudiant propose</h3>
+        <p>Son statut et son niveau sont vérifiés.</p>
         <div class="fragment profil-mini">
           <span class="mono">CL</span>
           <div><b>Clara L.</b><span>Kinésithérapie · 3e année</span></div>
@@ -97,30 +90,15 @@
       </li>
       <li class="etape">
         <span class="n num">2</span>
-        <h3>Vous réservez, en toute sécurité</h3>
-        <p>La caution est une simple empreinte bancaire, jamais débitée si vous venez. Si le service est payant, la gratification est réglée à la réservation et reste bloquée.</p>
-        <div class="fragment mini-billet"><span class="mb-corps"><span class="mb-h">Ce soir · 18:30</span><b>Massage sportif</b><span>Gratuit · caution 20&nbsp;€ en empreinte</span></span><span class="mb-talon"><span>N°</span><b class="num">0412</b></span></div>
+        <h3>Vous réservez</h3>
+        <p>Gratuit ou petit prix. Une caution évite les absences.</p>
+        <div class="fragment mini-billet"><span class="mb-corps"><span class="mb-h">Ce soir · 18:30</span><b>Massage sportif</b><span>Gratuit · caution 20&nbsp;€</span></span><span class="mb-talon"><span>N°</span><b class="num">0412</b></span></div>
       </li>
       <li class="etape">
         <span class="n num">3</span>
-        <h3>La séance a lieu, encadrée</h3>
-        <p>À l’école, en clinique pédagogique ou chez l’étudiant selon le métier. Rappel la veille, itinéraire et messagerie dans l’app.</p>
-        <div class="fragment mini-billet composte"><span class="mb-corps"><span class="mb-h">Ce soir · 18:27</span><b>Massage sportif</b><span>Composté à l’arrivée, tuteur présent</span></span><span class="mb-talon"><span>N°</span><b class="num">0412</b></span></div>
-      </li>
-      <li class="etape">
-        <span class="n num">4</span>
-        <h3>Vous confirmez tous les deux</h3>
-        <p>La gratification est libérée quand la séance est confirmée des deux côtés, ou 48 h après sans contestation. Un service gratuit rapporte des points à la place.</p>
-        <div class="fragment talons-reunis"><span class="tr-g">Talon de Léa</span><span class="tr-d">Talon de Clara</span><b>Talons réunis · +150 points pour Clara</b></div>
-      </li>
-      <li class="etape">
-        <span class="n num">5</span>
-        <h3>L’avis entre dans son portfolio</h3>
-        <p>Votre avis, et la photo si vous l’acceptez, rejoignent son portfolio vérifié. Ses points finiront en carte cadeau.</p>
-        <div class="fragment avis-mini">
-          <span class="etoiles" aria-label="5 sur 5"><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg></span>
-          <p>« Bilan clair, exercices expliqués. Je reviens. »</p>
-        </div>
+        <h3>Il gagne une carte cadeau</h3>
+        <p>Vous validez la séance, ses points deviennent une carte cadeau.</p>
+        <div class="fragment talons-reunis"><span class="tr-g">Talon de Léa</span><span class="tr-d">Talon de Clara</span><b>Séance validée · +150 points</b></div>
       </li>
     </ol>
   </section>
@@ -130,20 +108,9 @@
     <div class="cadre">
       <div class="entete">
         <h2 id="t-metiers">Tout ce qui s’apprend <em>peut se réserver.</em></h2>
-        <p>De la coupe au contrat, chaque filière forme des étudiants qui ont besoin de vrais cas. Les métiers de santé et de droit ne se pratiquent que sous la supervision d’un tuteur, d’un enseignant ou d’une clinique pédagogique.</p>
-      </div>
-      <div class="filtres" role="group" aria-label="Filtrer les métiers">
-        <button type="button" class="filtre" aria-pressed="true" data-famille="tous">Tous</button>
-        <button type="button" class="filtre" aria-pressed="false" data-famille="beaute">Beauté et bien-être</button>
-        <button type="button" class="filtre" aria-pressed="false" data-famille="sante">Santé encadrée</button>
-        <button type="button" class="filtre" aria-pressed="false" data-famille="numerique">Numérique et image</button>
-        <button type="button" class="filtre" aria-pressed="false" data-famille="conseil">Conseil et cours</button>
-        <button type="button" class="filtre" aria-pressed="false" data-famille="maison">Maison et loisirs</button>
+        <p>De la coupe au contrat. Santé et droit toujours encadrés.</p>
       </div>
       <ul class="index-metiers" id="index-metiers"></ul>
-      <button type="button" class="bouton second tout-voir" id="tout-voir" aria-expanded="false">Voir les 16 métiers</button>
-      <p class="sr" role="status" id="nb-metiers"></p>
-      <p class="demo note">Exemples de démonstration&nbsp;: filières, écoles et montants fictifs.</p>
     </div>
   </section>
 
@@ -152,36 +119,20 @@
     <div class="cadre">
       <div class="entete">
         <h2 id="t-confiance">La confiance <em>se voit avant de réserver.</em></h2>
-        <p>Rien n’est caché dans les conditions générales. Chaque garantie s’affiche là où elle compte.</p>
       </div>
       <div class="garde">
-        <article class="bloc grand">
-          <h3>Un vrai étudiant, à chaque fois</h3>
-          <p>Identité contrôlée par selfie, justificatif de l’année en cours redemandé à chaque rentrée, niveau d’études vérifié pour chaque service publié.</p>
-          <div class="carte-etu"><span class="mono">CL</span><div><b>Clara Lefèvre</b><span>Kinésithérapie · 3e année · IFMK Paris-Est (fictif)</span></div><span class="tag vert"><svg class="i"><use href="#i-badge-check"/></svg>Vérifiée</span></div>
-          <ol class="verif">
-            <li class="fait"><svg class="i"><use href="#i-id-card"/></svg><span>Pièce d’identité et selfie</span><b>Contrôlés</b></li>
-            <li class="fait"><svg class="i"><use href="#i-file-check"/></svg><span>Certificat de scolarité 2026-2027</span><b>Validé</b></li>
-            <li class="fait"><svg class="i"><use href="#i-school"/></svg><span>Niveau requis pour « Massage sportif »</span><b>3e année, conforme</b></li>
-          </ol>
+        <article class="bloc">
+          <h3>Un vrai étudiant</h3>
+          <p>Identité, certificat de scolarité et niveau vérifiés.</p>
+          <div class="carte-etu"><span class="mono">CL</span><div><b>Clara Lefèvre</b><span>Kiné · 3e année</span></div></div>
         </article>
         <article class="bloc">
           <h3>Paiement bloqué</h3>
-          <p>La gratification reste bloquée jusqu’à la double confirmation, ou 48 h après la séance si personne ne conteste.</p>
-          <div class="minuteur num"><span>Exemple&nbsp;: libération dans</span><b>47 h 12</b></div>
+          <p>L’étudiant n’est payé qu’une fois la séance validée.</p>
         </article>
         <article class="bloc">
-          <h3>Une caution contre les lapins</h3>
-          <p>Votre carte est enregistrée, jamais débitée, sauf absence sans prévenir. Une partie revient alors à l’étudiant qui vous attendait.</p>
-        </article>
-        <article class="bloc large">
-          <h3>Vos photos, votre accord</h3>
-          <p>Avant d’entrer dans un portfolio, chaque photo attend votre choix. Vous pouvez le retirer à tout moment&nbsp;: la photo disparaît.</p>
-          <div class="consentement" role="radiogroup" aria-label="Usage de la photo (simulation)">
-            <button type="button" role="radio" aria-checked="false">Usage privé</button>
-            <button type="button" role="radio" aria-checked="true">Visage flouté</button>
-            <button type="button" role="radio" aria-checked="false">Publication complète</button>
-          </div>
+          <h3>Une caution contre les absences</h3>
+          <p>Jamais débitée si vous venez.</p>
         </article>
       </div>
     </div>
@@ -191,50 +142,27 @@
   <section class="etudiants cadre" id="etudiants" aria-labelledby="t-etudiants">
     <div class="entete">
       <h2 id="t-etudiants">Étudiants&nbsp;: votre savoir&#8209;faire <em>vous rapporte.</em></h2>
-      <p>Choisissez pour chaque annonce&nbsp;: service gratuit, qui rapporte des points, ou petite gratification payée par le client pour couvrir votre matériel. Dans les deux cas, ça finit en carte cadeau.</p>
+      <p>Gratuit ou payant, chaque séance finit en carte cadeau.</p>
     </div>
     <div class="deux-voies">
       <div class="voie">
         <h3>Service gratuit</h3>
-        <p>Chaque séance honorée rapporte des points. Au seuil, vous les échangez contre une carte cadeau.</p>
+        <p>+150 points par séance. À 1 500, une carte de 20&nbsp;€.</p>
         <div class="compteur" aria-label="1 200 points sur 1 500">
           <div class="chiffres num"><span>1</span><span>2</span><span>0</span><span>0</span></div>
           <span class="sur num">/ 1 500 pts</span>
           <div class="jauge"><i style="width:80%"></i></div>
-          <p>Encore 2 séances avant votre carte de 20 €</p>
         </div>
-        <ul class="historique">
-          <li><span>Talon N° 0388 · Marc</span><b class="num">+150</b></li>
-          <li><span>Bilan postural · Marc</span><b class="num">+150</b></li>
-          <li><span>Massage sportif · Sofia</span><b class="num">+150</b></li>
-        </ul>
       </div>
       <div class="voie">
         <h3>Petite gratification</h3>
-        <p>Le client paie à la réservation. Après la séance, nous gardons une commission et achetons votre carte cadeau avec le reste.</p>
+        <p>Le client paie, vous recevez une carte cadeau.</p>
         <div class="carte-cadeau" aria-label="Carte cadeau Fnac-Darty de 20 euros, exemple">
           <svg class="guilloche" viewBox="-260 -170 520 340" aria-hidden="true"></svg>
           <div class="cc-haut"><span class="logo"><small>Au Bon</small>Étudiant</span><svg class="i"><use href="#i-gift"/></svg></div>
           <div class="cc-bas"><b class="num">20 €</b><span>Exemple&nbsp;: carte Fnac-Darty</span></div>
         </div>
       </div>
-    </div>
-    <div class="enseignes">
-      <p>Cartes d’enseignes achetées via un agrégateur, par exemple&nbsp;:</p>
-      <ul><li>Fnac-Darty</li><li>Decathlon</li><li>Carrefour</li><li>Amazon.fr</li><li>Fournisseurs de matériel pro</li></ul>
-    </div>
-
-    <div class="portfolio-bande">
-      <div class="pb-texte">
-        <h3>Un portfolio que les employeurs peuvent croire</h3>
-        <p>Une réalisation n’entre dans votre portfolio que si elle est rattachée à une séance honorée et à l’avis du client. Pas de capture retouchée, pas de faux avis.</p>
-        <a class="bouton rouge" href="etudiant.html#etudiant/portfolio">Voir un portfolio <svg class="i"><use href="#i-arrow-right"/></svg></a>
-      </div>
-      <ul class="realisations">
-        <li><span class="vignette web"><i></i><i></i><i></i></span><b>Site vitrine, boulangerie Le Fournil</b><span class="tag vert"><svg class="i"><use href="#i-badge-check"/></svg>Séance du 12 nov.</span></li>
-        <li><span class="vignette doc"><i></i><i></i><i></i><i></i></span><b>Relecture d’un bail meublé</b><span class="tag vert"><svg class="i"><use href="#i-badge-check"/></svg>Séance du 3 déc.</span></li>
-        <li><span class="vignette logo-v"><em>Mo</em></span><b>Logo pour un food-truck</b><span class="tag vert"><svg class="i"><use href="#i-badge-check"/></svg>Séance du 28 nov.</span></li>
-      </ul>
     </div>
   </section>
 
@@ -243,7 +171,7 @@
     <div class="cadre apercu-grille">
       <div class="apercu-texte">
         <h2 id="t-apercu">Toute la séance <em>tient dans votre poche.</em></h2>
-        <p>Recherche par métier et par quartier, réservation en trois gestes, suivi en direct le jour J. Le site s’ajoutera à l’écran d’accueil du téléphone, en attendant une application dédiée.</p>
+        <p>Réserver, valider la séance, suivre ses points&nbsp;: tout se fait depuis le téléphone.</p>
         <div class="apercu-actions">
           <a class="bouton blanc" href="client.html#client/accueil">Ouvrir la démo client</a>
           <a class="bouton contour" href="etudiant.html#etudiant/accueil">Ouvrir la démo étudiant</a>
@@ -255,21 +183,21 @@
             <div class="t-ecran-haut"><span>9:41</span><span>Au Bon Étudiant</span></div>
             <p class="t-titre">Vos billets</p>
             <div class="t-billet"><span class="tb-c"><span>Ce soir · 18:30</span><b>Massage sportif</b><em>Clara L. · Paris 11e</em></span><span class="tb-t">N°<b>0412</b></span></div>
-            <p class="t-sous">À réunir</p>
-            <div class="t-billet separe"><span class="tb-c"><span>Hier · 16:00</span><b>Coupe et brushing</b><em>Inès M. a rendu son talon</em></span><span class="tb-t">N°<b>0398</b></span></div>
-            <div class="t-bouton">Rendre mon talon</div>
+            <p class="t-sous">À valider</p>
+            <div class="t-billet separe"><span class="tb-c"><span>Hier · 16:00</span><b>Coupe et brushing</b><em>avec Inès M.</em></span><span class="tb-t">N°<b>0398</b></span></div>
+            <div class="t-bouton">Valider la séance</div>
           </div>
         </div>
         <div class="tel t2">
           <div class="ecran">
-            <div class="t-ecran-haut"><span>9:41</span><span>Portefeuille</span></div>
+            <div class="t-ecran-haut"><span>9:41</span><span>Cartes cadeaux</span></div>
             <p class="t-titre">1 200 pts</p>
             <div class="t-jauge"><i></i></div>
             <p class="t-sous">Encore 2 séances</p>
             <div class="t-cc"><svg class="guilloche" viewBox="-260 -170 520 340"></svg><b>20 €</b><span>Fnac-Darty</span></div>
-            <div class="t-ligne"><span>Talon N° 0405 · Thomas</span><b>+150</b></div>
-            <div class="t-ligne"><span>Talon N° 0401 · Sofia</span><b>+150</b></div>
-            <div class="t-ligne"><span>Talon N° 0388 · Marc</span><b>+150</b></div>
+            <div class="t-ligne"><span>Séance · Thomas</span><b>+150</b></div>
+            <div class="t-ligne"><span>Séance · Sofia</span><b>+150</b></div>
+            <div class="t-ligne"><span>Séance · Marc</span><b>+150</b></div>
           </div>
         </div>
       </div>
@@ -280,7 +208,7 @@
   <section class="faq cadre" aria-labelledby="t-faq">
     <h2 id="t-faq">Questions <em>qu’on nous pose.</em></h2>
     <div class="questions">
-      <details open><summary>C’est vraiment moins cher&#8239;?</summary><p>Oui. L’étudiant choisit&nbsp;: service gratuit, ou petite gratification qui couvre son matériel. La gratification reste bien en dessous d’un tarif professionnel, parce que l’étudiant est là pour apprendre.</p></details>
+      <details><summary>C’est vraiment moins cher&#8239;?</summary><p>Oui. L’étudiant choisit&nbsp;: service gratuit, ou petite gratification qui couvre son matériel. La gratification reste bien en dessous d’un tarif professionnel, parce que l’étudiant est là pour apprendre.</p></details>
       <details><summary>Qui garantit la qualité&#8239;?</summary><p>L’étudiant n’est autorisé à publier que les services qui correspondent à son niveau d’études. Pour la santé et le droit, la séance a lieu dans un cadre encadré par son école. Les avis viennent uniquement de séances honorées.</p></details>
       <details><summary>Que se passe-t-il si l’étudiant annule&#8239;?</summary><p>Vous êtes prévenu tout de suite et rien ne vous est prélevé. Un étudiant qui annule au dernier moment voit sa note baisser et peut être suspendu.</p></details>
       <details><summary>Et si je ne viens pas&#8239;?</summary><p>Prévenez dans l’app avant la séance et rien ne se passe. Une absence sans prévenir, non contestée sous 48 h, déclenche la caution&nbsp;: une partie dédommage l’étudiant.</p></details>
