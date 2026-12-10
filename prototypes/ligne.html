@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prototype 2 · La ligne rouge</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<style>
+/* Prototype « ligne » : l'accueil est un plan de ligne de métro ; chaque séance est une station, chaque étudiant a sa propre ligne vers le diplôme. */
+body{background:var(--fond)}
+.page{max-width:1160px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left,0px)) 80px max(16px,env(safe-area-inset-right,0px))}
+.haut{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:36px}
+.haut .logo{font-size:24px;color:var(--rouge)}
+.mono{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--voile);color:var(--sang);font-family:var(--serif);font-style:italic;font-weight:700}
+.moi{display:flex;align-items:center;gap:10px;font-weight:600}
+h1{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(36px,5vw,56px);line-height:1;letter-spacing:-.02em}
+h1 em{font-weight:700}
+.intro{color:var(--encre-2);margin:10px 0 36px;max-width:58ch}
+.grille{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:start}
+
+/* Plaque émaillée façon station de métro */
+.plaque{display:inline-flex;align-items:center;gap:10px;background:var(--encre);color:var(--blanc);border-radius:10px;padding:8px 14px 8px 8px;font-weight:700;font-size:15px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+.pastille-l{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--rouge);color:var(--blanc);font-weight:800;font-size:14px;flex:none;box-shadow:0 0 0 2px var(--blanc)}
+
+/* La ligne */
+.ligne{position:relative;display:grid;gap:0;padding-left:64px}
+.ligne::before{content:"";position:absolute;left:22px;top:18px;bottom:18px;width:10px;border-radius:5px;background:var(--rouge)}
+.ligne .avenir-seg{position:absolute;left:22px;top:18px;height:150px;width:10px;border-radius:5px;background:repeating-linear-gradient(var(--rouge) 0 14px,transparent 14px 24px)}
+.station{position:relative;padding:18px 0 30px}
+.station::before{content:"";position:absolute;left:-50px;top:22px;width:26px;height:26px;border-radius:50%;background:var(--blanc);border:6px solid var(--rouge);box-sizing:border-box}
+.station.ici::before{width:40px;height:40px;left:-57px;top:15px;border-width:8px;box-shadow:0 0 0 8px var(--voile);animation:pouls 2.4s var(--sortie) infinite}
+@keyframes pouls{0%,100%{box-shadow:0 0 0 6px var(--voile)}50%{box-shadow:0 0 0 14px rgba(247,230,234,.4)}}
+.station.passee::before{background:var(--rouge)}
+.quand{font-size:14px;font-weight:700;color:var(--sang)}
+.station h3{font-family:var(--serif);font-style:italic;font-weight:700;font-size:28px;line-height:1.05;margin:4px 0 6px}
+.station .detail{color:var(--encre-2);font-size:15px}
+.station.passee h3{font-size:21px}
+.ici-carte{margin-top:14px;background:var(--nuit);color:var(--blanc);border-radius:20px;padding:18px 20px;display:grid;gap:12px}
+.ici-carte .l{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#E7C2CA}
+.ici-carte .l b{color:var(--blanc)}
+
+/* Correspondance : la ligne de l'étudiant vers son diplôme */
+.corresp{margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--blanc);border:1px solid var(--ligne);display:grid;gap:10px}
+.corresp .t{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+.corresp .t span{color:var(--encre-2);font-weight:500}
+.corresp .t .pastille-l{color:var(--blanc);font-weight:800}
+.mini-ligne{position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 2px}
+.mini-ligne::before{content:"";position:absolute;left:6px;right:30px;top:50%;height:4px;translate:0 -50%;background:var(--ligne);border-radius:2px}
+.mini-ligne::after{content:"";position:absolute;left:6px;top:50%;height:4px;translate:0 -50%;background:var(--rouge);border-radius:2px;width:var(--p)}
+.mini-ligne i{position:relative;z-index:1;width:10px;height:10px;border-radius:50%;background:var(--blanc);border:2px solid #C9B3B9}
+.mini-ligne i.on{border-color:var(--rouge);background:var(--rouge)}
+.mini-ligne i.next{width:16px;height:16px;border:3px solid var(--rouge);background:var(--blanc);box-shadow:0 0 0 4px var(--voile)}
+.mini-ligne .toque{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;background:var(--encre);display:grid;place-items:center;color:var(--blanc)}
+.mini-ligne .toque .i{width:16px;height:16px}
+.corresp p{font-size:13px;color:var(--encre-2)}
+.corresp p b{color:var(--vert)}
+
+.bouton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;font-weight:700;border:0;background:var(--rouge);color:var(--blanc);text-decoration:none}
+.bouton.second{background:var(--blanc);color:var(--encre);box-shadow:inset 0 0 0 1px #B79EA5}
+.bouton.nuit{background:rgba(255,255,255,.12);color:var(--blanc)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+/* Colonne : le plan des lignes de métiers */
+.plan{position:sticky;top:24px;display:grid;gap:16px}
+.plan-carte{background:var(--blanc);border:1px solid var(--ligne);border-radius:var(--r-l);padding:20px;display:grid;gap:14px}
+.plan-carte h2{font-size:17px}
+.plan-carte p{font-size:14px;color:var(--encre-2)}
+.lignes{display:grid;gap:8px}
+.lignes a{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;text-decoration:none;transition:background-color .2s}
+.lignes a:hover{background:var(--fond)}
+.lignes a div{display:grid;flex:1;min-width:0}
+.lignes a b{font-size:15px}
+.lignes a span.s{font-size:13px;color:var(--encre-2)}
+.lignes .d{font-size:13px;font-weight:700;color:var(--sang);white-space:nowrap}
+.recherche{display:flex;align-items:center;gap:10px;background:var(--blanc);border:1px solid #B79EA5;border-radius:14px;padding:4px 4px 4px 14px}
+.recherche input{flex:1;min-width:0;border:0;background:none;font-size:15px;outline:none;padding:9px 0}
+.bilan{background:var(--rouge);color:var(--blanc);border:0}
+.bilan p{color:var(--brume)}
+.bilan b.g{font-family:var(--serif);font-style:italic;font-size:48px;line-height:1}
+.note{margin-top:40px;font-size:13px;color:var(--encre-2)}
+
+@media (max-width:900px){
+  .grille{grid-template-columns:1fr}
+  .plan{position:static}
+  .ligne{padding-left:52px}
+  .ligne::before,.ligne .avenir-seg{left:16px;width:8px}
+  .station::before{left:-44px}
+  .station.ici::before{left:-50px}
+  .station h3{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="haut"><span class="logo"><small>Au Bon</small>Étudiant</span><span class="moi"><span class="mono">LM</span>Léa</span></header>
+  <h1>Votre ligne, <em>Léa.</em></h1>
+  <p class="intro">Chaque séance est une station de votre ligne. Et chaque étudiant que vous aidez avance d’une station sur la sienne, jusqu’à son diplôme.</p>
+
+  <div class="grille">
+    <section class="ligne" aria-label="Vos séances, de la prochaine à la plus ancienne">
+      <span class="avenir-seg" aria-hidden="true"></span>
+
+      <div class="station">
+        <span class="quand">Prochaine station · jeu. 17 déc., 17:00</span>
+        <h3>Relecture de bail</h3>
+        <p class="detail">Aya K., M2 Droit · clinique juridique, Paris 5e · 10 € payés, en attente d’Aya</p>
+      </div>
+
+      <div class="station ici">
+        <span class="quand">Vous êtes ici · ce soir, 18:30</span>
+        <h3>Massage sportif et bilan</h3>
+        <p class="detail">Clara L., kiné 3e année · institut, Paris 11e · gratuit</p>
+        <div class="ici-carte">
+          <div class="l"><span><b>Départ dans 25 min</b></span><span>Salle 3 · tuteur présent</span></div>
+          <div class="actions" style="margin-top:0"><a class="bouton nuit" href="#"><svg class="i"><use href="#i-map-pin"/></svg>Itinéraire</a><a class="bouton nuit" href="#"><svg class="i"><use href="#i-message-square"/></svg>Écrire à Clara</a></div>
+        </div>
+        <div class="corresp">
+          <div class="t"><span class="pastille-l">K</span>Correspondance : la ligne de Clara <span>· vers son diplôme</span></div>
+          <div class="mini-ligne" style="--p:58%"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="next"></i><i></i><i></i><i></i><span class="toque"><svg class="i"><use href="#i-graduation-cap"/></svg></span></div>
+          <p>Station 12 sur 20 avant l’examen de juin. <b>Ce soir, vous la faites avancer d’une station.</b></p>
+        </div>
+      </div>
+
+      <div class="station passee">
+        <span class="quand">Hier, 16:00 · à valider</span>
+        <h3>Coupe et brushing</h3>
+        <p class="detail">Inès M., BP Coiffure · salon de l’école</p>
+        <div class="actions"><button class="bouton" type="button" id="valider"><svg class="i"><use href="#i-check"/></svg>Valider la station</button><button class="bouton second" type="button">Signaler</button></div>
+        <div class="corresp">
+          <div class="t"><span class="pastille-l">C</span>La ligne d’Inès <span>· examen pratique en janvier</span></div>
+          <div class="mini-ligne" style="--p:76%" id="ligne-ines"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="next"></i><i></i><span class="toque"><svg class="i"><use href="#i-graduation-cap"/></svg></span></div>
+          <p id="txt-ines">En validant, Inès passe à la station 9 sur 10. Plus qu’une avant son examen.</p>
+        </div>
+      </div>
+
+      <div class="station passee"><span class="quand">17 nov.</span><h3>Site vitrine</h3><p class="detail">Yanis B., BUT Info · vous l’avez fait avancer d’une station</p></div>
+      <div class="station passee"><span class="quand">2 nov.</span><h3>Portrait en extérieur</h3><p class="detail">Hugo M., école de photo · vous l’avez fait avancer d’une station</p></div>
+      <div class="station passee"><span class="quand">20 oct.</span><h3>Budget et déclaration</h3><p class="detail">Sarah D., DCG · terminus atteint : diplômée en novembre</p></div>
+    </section>
+
+    <aside class="plan">
+      <div class="plan-carte bilan"><b class="g">7</b><p>étudiants ont avancé grâce à vous cette année. L’un d’eux a atteint son terminus : le diplôme.</p></div>
+      <div class="plan-carte">
+        <h2>Le plan des lignes</h2>
+        <p>Chaque métier est une ligne. Montez où vous voulez.</p>
+        <form class="recherche" onsubmit="return false"><svg class="i" style="color:var(--encre-2)"><use href="#i-search"/></svg><input aria-label="Rechercher" placeholder="Une coupe, un site, un bail…"></form>
+        <div class="lignes">
+          <a href="#"><span class="pastille-l">C</span><div><b>Coiffure</b><span class="s">12 étudiants · prochaine à 14:00</span></div><span class="d">Gratuit</span></a>
+          <a href="#"><span class="pastille-l">K</span><div><b>Kiné et santé encadrée</b><span class="s">6 étudiants · en clinique</span></div><span class="d">0 à 15 €</span></a>
+          <a href="#"><span class="pastille-l">W</span><div><b>Développement web</b><span class="s">9 étudiants · à distance</span></div><span class="d">20 à 80 €</span></a>
+          <a href="#"><span class="pastille-l">D</span><div><b>Droit</b><span class="s">4 étudiants · clinique juridique</span></div><span class="d">0 à 10 €</span></a>
+          <a href="#"><span class="pastille-l">P</span><div><b>Photo</b><span class="s">7 étudiants · Paris 20e</span></div><span class="d">0 à 30 €</span></a>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <p class="note">Prototype 2 sur 3 · données fictives.</p>
+</div>
+<script src="../js/icons.js"></script>
+<script>
+document.getElementById('valider').addEventListener('click', e => {
+  const l = document.getElementById('ligne-ines'); l.style.setProperty('--p', '86%');
+  const n = l.querySelector('.next'); n.className = 'on'; n.nextElementSibling.className = 'next';
+  document.getElementById('txt-ines').innerHTML = '<b>Station validée.</b> Inès passe à la station 9 sur 10 et reçoit ses 150 points.';
+  e.currentTarget.parentElement.innerHTML = '<a class="bouton" href="#"><svg class="i"><use href="#i-star"/></svg>Laisser un avis</a>';
+});
+</script>
+</body>
+</html>

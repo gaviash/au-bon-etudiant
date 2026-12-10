@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prototype 1 · Le billet à deux talons</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<style>
+/* Prototype « billet » : chaque séance est un billet rouge perforé, un talon pour Léa, un pour l'étudiant. */
+body{background:var(--fond)}
+.page{max-width:1120px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left,0px)) 80px max(16px,env(safe-area-inset-right,0px))}
+.haut{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:36px}
+.haut .logo{font-size:24px;color:var(--rouge)}
+.haut .moi{display:flex;align-items:center;gap:10px;font-weight:600}
+.mono{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--voile);color:var(--sang);font-family:var(--serif);font-style:italic;font-weight:700}
+h1{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(36px,5vw,56px);line-height:1;letter-spacing:-.02em}
+h1 em{font-weight:700}
+.intro{color:var(--encre-2);margin:10px 0 32px;max-width:56ch}
+h2{font-size:19px;font-weight:700;margin:52px 0 16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h2 small{font-size:14px;font-weight:500;color:var(--encre-2)}
+
+/* --- Le billet --- */
+.billet{--fond-billet:var(--rouge);position:relative;display:grid;grid-template-columns:minmax(0,1fr) 230px;color:var(--blanc);filter:drop-shadow(0 26px 30px rgba(42,7,16,.28));transition:transform .8s var(--sortie)}
+.souche,.talon{position:relative;background:var(--fond-billet);overflow:hidden}
+.souche{border-radius:22px 0 0 22px;padding:28px 32px}
+.talon{border-radius:0 22px 22px 0;padding:24px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+  -webkit-mask:radial-gradient(circle 14px at 0 0,transparent 98%,#000) top left/100% 51% no-repeat,radial-gradient(circle 14px at 0 100%,transparent 98%,#000) bottom left/100% 51% no-repeat;
+          mask:radial-gradient(circle 14px at 0 0,transparent 98%,#000) top left/100% 51% no-repeat,radial-gradient(circle 14px at 0 100%,transparent 98%,#000) bottom left/100% 51% no-repeat}
+.souche{-webkit-mask:radial-gradient(circle 14px at 100% 0,transparent 98%,#000) top right/100% 51% no-repeat,radial-gradient(circle 14px at 100% 100%,transparent 98%,#000) bottom right/100% 51% no-repeat;
+          mask:radial-gradient(circle 14px at 100% 0,transparent 98%,#000) top right/100% 51% no-repeat,radial-gradient(circle 14px at 100% 100%,transparent 98%,#000) bottom right/100% 51% no-repeat}
+.talon::before{content:"";position:absolute;left:0;top:18px;bottom:18px;border-left:2px dashed rgba(255,255,255,.55)}
+.guilloche{position:absolute;inset:-10%;width:120%;height:120%;stroke:#fff;stroke-opacity:.13;stroke-width:.8;fill:none;pointer-events:none}
+.souche>*:not(.guilloche),.talon>*:not(.guilloche){position:relative}
+.entete-b{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;font-weight:600;color:var(--brume)}
+.entete-b .logo{font-size:17px;color:var(--blanc)}
+.billet h3{font-family:var(--serif);font-style:italic;font-weight:700;font-size:clamp(30px,3.6vw,42px);line-height:1;margin:18px 0 20px}
+.champs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 18px;border-top:1px solid rgba(255,255,255,.3);padding-top:16px}
+.champs span{display:block;font-size:12px;font-weight:600;color:var(--brume)}
+.champs b{font-size:17px}
+.etat{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.etat span{font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.14);color:var(--brume)}
+.etat span.fait{background:var(--blanc);color:var(--rouge)}
+.talon .qui{font-size:12px;font-weight:600;color:var(--brume)}
+.talon .num{font-size:22px;font-weight:700;letter-spacing:.04em}
+.composteur{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;border:1.5px dashed rgba(255,255,255,.6);width:112px;height:112px;align-self:center;text-align:center;font-size:12px;font-weight:600;color:var(--brume);padding:10px}
+.composteur img{width:58px;opacity:.9}
+.talon .action{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:0;border-radius:12px;background:var(--blanc);color:var(--rouge);font-weight:700}
+
+/* Billet à réunir : les deux talons séparés, puis réunis */
+.a-reunir .billet{--fond-billet:var(--sang)}
+.a-reunir .billet .souche{transform:translateX(-14px) rotate(-1deg)}
+.a-reunir .billet .talon{transform:translateX(14px) rotate(1.4deg)}
+.a-reunir .billet .souche,.a-reunir .billet .talon{transition:transform .9s var(--sortie),background-color .6s}
+.a-reunir.reuni .billet .souche,.a-reunir.reuni .billet .talon{transform:none}
+.a-reunir.reuni .billet{--fond-billet:var(--rouge)}
+.consigne{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:22px;padding:18px 20px;border-radius:var(--r-l);background:var(--blanc);border:1px solid var(--ligne)}
+.consigne p{max-width:52ch;color:var(--encre-2)}
+.consigne b{color:var(--encre)}
+.bouton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:13px;font-weight:700;border:0;background:var(--rouge);color:var(--blanc);text-decoration:none;transition:background-color .2s}
+.bouton:hover{background:var(--sang)}
+.bouton.second{background:var(--blanc);color:var(--encre);box-shadow:inset 0 0 0 1px #B79EA5}
+.reuni .consigne{border-color:#BFDCCB;background:#F1F8F4}
+
+/* Billet en attente : imprimé en filigrane */
+.attente .billet{--fond-billet:#E9DDE0;color:var(--encre);filter:none}
+.attente .billet .champs{border-color:#C9B3B9}
+.attente .billet .champs span,.attente .entete-b,.attente .talon .qui{color:var(--encre-2)}
+.attente .billet .entete-b .logo{color:var(--sang)}
+.attente .talon::before{border-color:#B79EA5}
+.attente .guilloche{stroke:var(--sang);stroke-opacity:.1}
+.tampon-attente{position:absolute;right:24%;top:50%;translate:0 -50%;rotate:-8deg;border:2px solid var(--ambre);color:var(--ambre);border-radius:10px;padding:6px 12px;font-weight:800;letter-spacing:.06em;font-size:14px;background:rgba(251,240,220,.85)}
+
+/* Mes talons : la collection */
+.talons{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 14px}
+.t-mini{flex:none;width:170px;min-height:200px;border-radius:16px;background:var(--blanc);border:1px solid var(--ligne);padding:16px;display:flex;flex-direction:column;gap:8px;position:relative}
+.t-mini::before{content:"";position:absolute;left:12px;right:12px;top:0;border-top:2px dashed var(--brume)}
+.t-mini .m{font-family:var(--serif);font-style:italic;font-weight:700;font-size:21px;line-height:1.1}
+.t-mini .q{font-size:13px;color:var(--encre-2)}
+.t-mini .etoiles{color:var(--rouge);display:flex;gap:1px;margin-top:auto}
+.t-mini .etoiles .i{width:14px;height:14px;fill:currentColor}
+.t-mini .aide{font-size:12px;font-weight:700;color:var(--vert)}
+.t-pile{flex:none;width:170px;border-radius:16px;background:var(--encre);color:var(--blanc);padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.t-pile b{font-family:var(--serif);font-style:italic;font-size:44px;line-height:1}
+.t-pile span{font-size:13px;color:#E7C2CA}
+
+/* Billets en vente près de chez vous */
+.guichet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.vente{display:grid;grid-template-columns:minmax(0,1fr) 78px;border-radius:16px;overflow:hidden;background:var(--blanc);border:1px solid var(--ligne);text-decoration:none;transition:transform .4s var(--sortie),box-shadow .4s var(--sortie)}
+.vente:hover{transform:translateY(-2px);box-shadow:var(--ombre-douce)}
+.vente .g{padding:16px;display:grid;gap:4px}
+.vente .g b{font-size:16px;line-height:1.25}
+.vente .g span{font-size:13px;color:var(--encre-2)}
+.vente .d{border-left:2px dashed var(--brume);display:grid;place-items:center;align-content:center;text-align:center;padding:10px 6px;background:var(--voile);color:var(--sang)}
+.vente .d b{font-size:17px}
+.vente .d span{font-size:11px;font-weight:600}
+.recherche{display:flex;align-items:center;gap:10px;background:var(--blanc);border:1px solid #B79EA5;border-radius:16px;padding:6px 6px 6px 16px;margin-top:4px}
+.recherche input{flex:1;min-width:0;border:0;background:none;font-size:16px;outline:none;padding:10px 0}
+.recherche:focus-within{border-color:var(--sang);box-shadow:0 0 0 3px var(--voile)}
+.note{margin-top:40px;font-size:13px;color:var(--encre-2)}
+
+@media (max-width:760px){
+  .billet{grid-template-columns:1fr}
+  .souche{border-radius:22px 22px 0 0;padding:22px;
+    -webkit-mask:radial-gradient(circle 14px at 0 100%,transparent 98%,#000) bottom left/51% 100% no-repeat,radial-gradient(circle 14px at 100% 100%,transparent 98%,#000) bottom right/51% 100% no-repeat;
+            mask:radial-gradient(circle 14px at 0 100%,transparent 98%,#000) bottom left/51% 100% no-repeat,radial-gradient(circle 14px at 100% 100%,transparent 98%,#000) bottom right/51% 100% no-repeat}
+  .talon{border-radius:0 0 22px 22px;flex-direction:row;flex-wrap:wrap;align-items:center;
+    -webkit-mask:radial-gradient(circle 14px at 0 0,transparent 98%,#000) top left/51% 100% no-repeat,radial-gradient(circle 14px at 100% 0,transparent 98%,#000) top right/51% 100% no-repeat;
+            mask:radial-gradient(circle 14px at 0 0,transparent 98%,#000) top left/51% 100% no-repeat,radial-gradient(circle 14px at 100% 0,transparent 98%,#000) top right/51% 100% no-repeat}
+  .talon::before{left:18px;right:18px;top:0;bottom:auto;border-left:0;border-top:2px dashed rgba(255,255,255,.55)}
+  .composteur{width:100px;height:100px;font-size:11px}
+  .talon .action{flex-basis:100%}
+  .champs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .a-reunir .billet .souche{transform:translateY(-10px) rotate(-1deg)}
+  .a-reunir .billet .talon{transform:translateY(10px) rotate(1deg)}
+  .tampon-attente{right:12px;top:22px;translate:none}
+  .guichet{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="haut"><span class="logo"><small>Au Bon</small>Étudiant</span><span class="moi"><span class="mono">LM</span>Léa</span></header>
+
+  <h1>Vos billets, <em>Léa.</em></h1>
+  <p class="intro">Chaque séance est un billet coupé en deux : un talon pour vous, un pour l’étudiant. Quand les deux talons se retrouvent, la séance est validée.</p>
+
+  <!-- Billet du jour -->
+  <article class="billet" aria-label="Billet de la séance de ce soir">
+    <div class="souche">
+      <svg class="guilloche" viewBox="-260 -170 520 340" aria-hidden="true"></svg>
+      <div class="entete-b"><span class="logo"><small>Au Bon</small>Étudiant</span><span>Ce soir · dans 25 min</span></div>
+      <h3>Massage sportif et bilan</h3>
+      <div class="champs">
+        <div><span>Étudiante</span><b>Clara L.</b></div>
+        <div><span>Filière</span><b>Kiné, 3e année</b></div>
+        <div><span>Heure</span><b class="num">18:30</b></div>
+        <div><span>Lieu</span><b>Institut, Paris 11e</b></div>
+        <div><span>Tarif</span><b>Gratuit</b></div>
+        <div><span>Caution</span><b>20 € · empreinte</b></div>
+        <div><span>Encadrement</span><b>Tuteur présent</b></div>
+        <div><span>Salle</span><b>3</b></div>
+      </div>
+      <div class="etat"><span class="fait">Émis</span><span class="fait">Confirmé</span><span>Composté</span><span>Talons réunis</span></div>
+    </div>
+    <div class="talon">
+      <svg class="guilloche" viewBox="-260 -170 520 340" aria-hidden="true"></svg>
+      <div><span class="qui">Talon de Léa</span><br><span class="num">N° 0412</span></div>
+      <div class="composteur"><img src="../assets/mascotte-blanc.png" alt="" width="551" height="614">À composter à l’arrivée</div>
+      <button class="action" type="button"><svg class="i"><use href="#i-map-pin"/></svg>Voir le lieu</button>
+    </div>
+  </article>
+
+  <!-- Billet à réunir : signature -->
+  <h2>À réunir <small>la séance d’hier</small></h2>
+  <section class="a-reunir" id="reunir">
+    <article class="billet" aria-label="Billet de la séance d’hier avec Inès">
+      <div class="souche">
+        <svg class="guilloche" viewBox="-260 -170 520 340" aria-hidden="true"></svg>
+        <div class="entete-b"><span class="logo"><small>Au Bon</small>Étudiant</span><span>Hier · 16:00</span></div>
+        <h3>Coupe et brushing</h3>
+        <div class="champs">
+          <div><span>Étudiante</span><b>Inès M.</b></div>
+          <div><span>Filière</span><b>BP Coiffure</b></div>
+          <div><span>Lieu</span><b>Salon de l’école</b></div>
+          <div><span>Tarif</span><b>Gratuit</b></div>
+        </div>
+        <div class="etat"><span class="fait">Émis</span><span class="fait">Confirmé</span><span class="fait">Composté</span><span id="etat-reuni">Talons réunis</span></div>
+      </div>
+      <div class="talon">
+        <svg class="guilloche" viewBox="-260 -170 520 340" aria-hidden="true"></svg>
+        <div><span class="qui">Talon d’Inès</span><br><span class="num">N° 0398</span></div>
+        <div class="composteur" id="tampon"><img src="../assets/mascotte-blanc.png" alt="" width="551" height="614">Composté hier 16:04</div>
+      </div>
+    </article>
+    <div class="consigne" id="consigne">
+      <p><b>Inès a rendu son talon.</b> Rendez le vôtre si la séance a bien eu lieu : elle reçoit ses 150 points. Sans réponse, les talons se réunissent seuls dans 22&nbsp;h.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bouton" type="button" id="btn-reunir"><svg class="i"><use href="#i-check"/></svg>Rendre mon talon</button><button class="bouton second" type="button">Signaler</button></div>
+    </div>
+  </section>
+
+  <!-- Billet en attente -->
+  <h2>En attente <small>demande envoyée</small></h2>
+  <section class="attente">
+    <article class="billet" aria-label="Billet en attente pour la relecture de bail">
+      <div class="souche">
+        <svg class="guilloche" viewBox="-260 -170 520 340" aria-hidden="true"></svg>
+        <div class="entete-b"><span class="logo"><small>Au Bon</small>Étudiant</span><span>Jeudi 17 déc. · 17:00</span></div>
+        <h3>Relecture de bail</h3>
+        <div class="champs">
+          <div><span>Étudiante</span><b>Aya K.</b></div>
+          <div><span>Filière</span><b>M2 Droit</b></div>
+          <div><span>Tarif</span><b>10 € payés</b></div>
+          <div><span>Cadre</span><b>Clinique juridique</b></div>
+        </div>
+      </div>
+      <div class="talon"><svg class="guilloche" viewBox="-260 -170 520 340" aria-hidden="true"></svg><div><span class="qui">Talon de Léa</span><br><span class="num">N° 0421</span></div></div>
+      <span class="tampon-attente">EN ATTENTE D’AYA</span>
+    </article>
+  </section>
+
+  <!-- Collection de talons -->
+  <h2>Mes talons <small>7 étudiants aidés cette année</small></h2>
+  <div class="talons">
+    <div class="t-pile"><b>7</b><span>talons gardés. Chacun a fait avancer un étudiant vers son diplôme.</span></div>
+    <div class="t-mini"><span class="m">Site vitrine</span><span class="q">Yanis · BUT Info · 17 nov.</span><span class="aide">+ une réalisation dans son portfolio</span><span class="etoiles"><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg></span></div>
+    <div class="t-mini"><span class="m">Portrait</span><span class="q">Hugo · École photo · 2 nov.</span><span class="aide">+150 points pour Hugo</span><span class="etoiles"><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg></span></div>
+    <div class="t-mini"><span class="m">Budget</span><span class="q">Sarah · DCG · 20 oct.</span><span class="aide">+150 points pour Sarah</span><span class="etoiles"><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg></span></div>
+    <div class="t-mini"><span class="m">Révision vélo</span><span class="q">Tom · Bac pro · 4 oct.</span><span class="aide">+ une réalisation dans son portfolio</span><span class="etoiles"><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg></span></div>
+  </div>
+
+  <!-- Guichet -->
+  <h2>Au guichet près de chez vous <small>Paris 11e</small></h2>
+  <form class="recherche" onsubmit="return false"><svg class="i" style="color:var(--encre-2)"><use href="#i-search"/></svg><input aria-label="Rechercher un billet" placeholder="Une coupe, un site, un bail à relire…"><button class="bouton" type="submit">Chercher</button></form>
+  <div class="guichet" style="margin-top:14px">
+    <a class="vente" href="#"><span class="g"><b>Coupe et brushing</b><span>Inès · BP Coiffure · Paris 11e</span><span>Sam. 12 déc.</span></span><span class="d"><b>0 €</b><span>3 billets</span></span></a>
+    <a class="vente" href="#"><span class="g"><b>Détartrage encadré</b><span>Mehdi · Dentaire 5e année · Paris 12e</span><span>Ven. 11 déc.</span></span><span class="d"><b>15 €</b><span>2 billets</span></span></a>
+    <a class="vente" href="#"><span class="g"><b>Logo et carte de visite</b><span>Lou · DN MADE · à distance</span><span>Lun. 14 déc.</span></span><span class="d"><b>30 €</b><span>1 billet</span></span></a>
+  </div>
+  <p class="note">Prototype 1 sur 3 · données fictives.</p>
+</div>
+<script src="../js/icons.js"></script>
+<script>
+document.querySelectorAll('svg.guilloche').forEach(svg => { let h = ''; for (let k = 0; k < 24; k++) { let d = ''; for (let i = 0; i <= 200; i++) { const x = -260 + i * 2.6, y = -165 + k * 14 + 9 * Math.sin(x / 26 + k * .55) + 4 * Math.sin(x / 9 - k); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } h += `<path d="${d}"/>`; } svg.innerHTML = h; });
+document.getElementById('btn-reunir').addEventListener('click', () => {
+  document.getElementById('reunir').classList.add('reuni');
+  document.getElementById('etat-reuni').classList.add('fait');
+  document.getElementById('consigne').innerHTML = '<p><b>Talons réunis.</b> La séance est validée : Inès reçoit ses 150 points et peut ajouter cette réalisation à son portfolio. Votre talon rejoint votre collection.</p><a class="bouton" href="#">Laisser un avis</a>';
+});
+</script>
+</body>
+</html>
