@@ -178,7 +178,7 @@
     </div>`;
 
   V['client/explorer'] = p => {
-    if (p.get('metier') !== null) state.filtre.metier = p.get('metier') || '';
+    if (p.get('metier') !== null) { state.filtre.metier = p.get('metier') || ''; if (p.get('q') === null) state.filtre.q = ''; }
     if (p.get('q') !== null) state.filtre.q = p.get('q') || '';
     if (p.get('lieu')) state.lieu = p.get('lieu');
     return `
