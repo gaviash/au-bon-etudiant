@@ -23,8 +23,8 @@
 
   // Recherche : l'onglet change le libellé et la destination dans l'app
   const modes = {
-    client: { lib: 'Service', val: 'Massage sportif', lieu: 'Paris 11e', go: 'Voir les étudiants', route: 'client/explorer' },
-    etudiant: { lib: 'Ce que vous savez faire', val: 'Massage sportif', lieu: 'Paris 11e', go: 'Préparer une annonce', route: 'etudiant/annonce' }
+    client: { lib: 'Service', val: 'Massage sportif', lieu: 'Paris 11e', go: 'Voir les billets', route: 'client/explorer' },
+    etudiant: { lib: 'Ce que vous savez faire', val: 'Massage sportif', lieu: 'Paris 11e', go: 'Vendre mes billets', route: 'etudiant/annonce' }
   };
   let mode = 'client';
   $$('.onglets button').forEach(b => b.addEventListener('click', () => {

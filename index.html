@@ -33,9 +33,9 @@
   <div class="hero-corps cadre" id="contenu" tabindex="-1">
     <div class="hero-texte">
       <h1>Les pros de demain,<br><em>à prix d’étudiant.</em></h1>
-      <p class="chapeau">Coiffure, massage, site web, conseil juridique&nbsp;: des étudiants vérifiés s’exercent sur vos vrais besoins, encadrés par leur école. Vous payez moins, ils progressent.</p>
+      <p class="chapeau">Coiffure, massage, site web, conseil juridique&nbsp;: prenez un billet auprès d’un étudiant vérifié, encadré par son école. Un talon pour vous, un pour lui&nbsp;: vous payez moins, il progresse.</p>
 
-      <form class="recherche" action="client.html" id="recherche">
+      <form class="recherche billet-recherche" action="client.html" id="recherche">
         <div class="onglets" role="tablist" aria-label="Je viens pour">
           <button type="button" role="tab" aria-selected="true" data-mode="client" id="onglet-client">J’ai besoin d’un service</button>
           <button type="button" role="tab" aria-selected="false" data-mode="etudiant" id="onglet-etudiant">Je propose mes services</button>
@@ -47,7 +47,7 @@
           <label class="champ"><span>Où</span>
             <input id="q-lieu" name="lieu" value="Paris 11e" autocomplete="off">
           </label>
-          <button class="bouton rouge" type="submit"><span id="lib-go">Voir les étudiants</span><svg class="i"><use href="#i-arrow-right"/></svg></button>
+          <button class="bouton rouge talon-go" type="submit"><span class="n-talon" aria-hidden="true">N° ····</span><span id="lib-go">Voir les billets</span><svg class="i"><use href="#i-arrow-right"/></svg></button>
         </div>
         <datalist id="liste-services">
           <option value="Coupe et brushing"><option value="Massage sportif, 1 h"><option value="Site vitrine"><option value="Relecture de bail"><option value="Détartrage encadré"><option value="Séance photo portrait"><option value="Cours de maths, niveau lycée"><option value="Logo et carte de visite">
@@ -55,6 +55,7 @@
       </form>
 
       <ul class="garanties">
+        <li><svg class="i"><use href="#i-ticket"/></svg>Un billet, deux talons</li>
         <li><svg class="i"><use href="#i-badge-check"/></svg>Statut étudiant vérifié</li>
         <li><svg class="i"><use href="#i-shield-check"/></svg>Paiement bloqué jusqu’à la confirmation</li>
         <li><svg class="i"><use href="#i-graduation-cap"/></svg>Encadrement selon le métier</li>
