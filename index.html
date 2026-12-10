@@ -79,8 +79,8 @@
   <!-- Parcours d'un service&nbsp;: une ligne continue relie les étapes -->
   <section class="parcours cadre" id="parcours" aria-labelledby="t-parcours">
     <div class="entete">
-      <h2 id="t-parcours">Un service, de la réservation <em>à la carte cadeau.</em></h2>
-      <p>Tout se règle dans l’app, et personne n’avance sans garantie&nbsp;: ni le client, ni l’étudiant.</p>
+      <h2 id="t-parcours">Un billet, de la réservation <em>à la carte cadeau.</em></h2>
+      <p>Chaque séance est un billet coupé en deux&nbsp;: un talon pour le client, un pour l’étudiant. Quand les deux talons se retrouvent, la séance est validée.</p>
     </div>
     <p class="demo scenario">Scénario fictif&nbsp;: Léa réserve une séance de kiné encadrée auprès de Clara.</p>
     <ol class="etapes">
@@ -98,31 +98,19 @@
         <span class="n num">2</span>
         <h3>Vous réservez, en toute sécurité</h3>
         <p>La caution est une simple empreinte bancaire, jamais débitée si vous venez. Si le service est payant, la gratification est réglée à la réservation et reste bloquée.</p>
-        <div class="fragment ligne-paiement">
-          <div><span>Service</span><b class="num">Gratuit</b></div>
-          <div><span>Caution (non débitée)</span><b class="num">20,00 €</b></div>
-          <p class="etat"><svg class="i"><use href="#i-lock"/></svg>Bloqué jusqu’à la confirmation</p>
-        </div>
+        <div class="fragment mini-billet"><span class="mb-corps"><span class="mb-h">Ce soir · 18:30</span><b>Massage sportif</b><span>Gratuit · caution 20&nbsp;€ en empreinte</span></span><span class="mb-talon"><span>N°</span><b class="num">0412</b></span></div>
       </li>
       <li class="etape">
         <span class="n num">3</span>
         <h3>La séance a lieu, encadrée</h3>
         <p>À l’école, en clinique pédagogique ou chez l’étudiant selon le métier. Rappel la veille, itinéraire et messagerie dans l’app.</p>
-        <div class="fragment live-mini">
-          <span class="haut"><svg class="i"><use href="#i-bell"/></svg>Dans 25 min</span>
-          <b>Bilan et massage sportif</b>
-          <span class="barre"><i></i><i></i><i class="vide"></i><i class="vide"></i></span>
-        </div>
+        <div class="fragment mini-billet composte"><span class="mb-corps"><span class="mb-h">Ce soir · 18:27</span><b>Massage sportif</b><span>Composté à l’arrivée, tuteur présent</span></span><span class="mb-talon"><span>N°</span><b class="num">0412</b></span></div>
       </li>
       <li class="etape">
         <span class="n num">4</span>
         <h3>Vous confirmez tous les deux</h3>
         <p>La gratification est libérée quand la séance est confirmée des deux côtés, ou 48 h après sans contestation. Un service gratuit rapporte des points à la place.</p>
-        <div class="fragment confirm-mini">
-          <span><svg class="i"><use href="#i-circle-check"/></svg>Vous</span>
-          <span><svg class="i"><use href="#i-circle-check"/></svg>Clara</span>
-          <b>+150 points pour Clara</b>
-        </div>
+        <div class="fragment talons-reunis"><span class="tr-g">Talon de Léa</span><span class="tr-d">Talon de Clara</span><b>Talons réunis · +150 points pour Clara</b></div>
       </li>
       <li class="etape">
         <span class="n num">5</span>
@@ -264,12 +252,11 @@
         <div class="tel t1">
           <div class="ecran">
             <div class="t-ecran-haut"><span>9:41</span><span>Au Bon Étudiant</span></div>
-            <p class="t-titre">Bonjour Léa</p>
-            <div class="t-live"><span>Dans 25 min</span><b>Massage sportif avec Clara</b><em>Paris 11e · encadré</em><span class="barre"><i></i><i></i><i class="vide"></i><i class="vide"></i></span></div>
-            <p class="t-sous">Près de chez vous</p>
-            <div class="t-carte"><span class="mono">YB</span><div><b>Site vitrine</b><em>Yanis, BUT Info · 40 €</em></div></div>
-            <div class="t-carte"><span class="mono">AK</span><div><b>Relecture de bail</b><em>Aya, M2 Droit · 10 €</em></div></div>
-            <div class="t-carte"><span class="mono">IM</span><div><b>Coupe et brushing</b><em>Inès, BP Coiffure · gratuit</em></div></div>
+            <p class="t-titre">Vos billets</p>
+            <div class="t-billet"><span class="tb-c"><span>Ce soir · 18:30</span><b>Massage sportif</b><em>Clara L. · Paris 11e</em></span><span class="tb-t">N°<b>0412</b></span></div>
+            <p class="t-sous">À réunir</p>
+            <div class="t-billet separe"><span class="tb-c"><span>Hier · 16:00</span><b>Coupe et brushing</b><em>Inès M. a rendu son talon</em></span><span class="tb-t">N°<b>0398</b></span></div>
+            <div class="t-bouton">Rendre mon talon</div>
           </div>
         </div>
         <div class="tel t2">
@@ -279,9 +266,9 @@
             <div class="t-jauge"><i></i></div>
             <p class="t-sous">Encore 2 séances</p>
             <div class="t-cc"><svg class="guilloche" viewBox="-260 -170 520 340"></svg><b>20 €</b><span>Fnac-Darty</span></div>
-            <div class="t-ligne"><span>Massage sportif · Léa</span><b>+150</b></div>
-            <div class="t-ligne"><span>Bilan postural · Marc</span><b>+150</b></div>
-            <div class="t-ligne"><span>Massage sportif · Sofia</span><b>+150</b></div>
+            <div class="t-ligne"><span>Talon N° 0405 · Thomas</span><b>+150</b></div>
+            <div class="t-ligne"><span>Talon N° 0401 · Sofia</span><b>+150</b></div>
+            <div class="t-ligne"><span>Talon N° 0388 · Marc</span><b>+150</b></div>
           </div>
         </div>
       </div>

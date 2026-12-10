@@ -1,11 +1,13 @@
-// App de démonstration Au Bon Étudiant : un routeur par hash, deux rôles, données fictives.
+// App de démonstration Au Bon Étudiant : chaque séance est un billet à deux talons.
+// Un routeur par hash, deux rôles (Léa cliente, Clara étudiante), données fictives.
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const ic = (n, c = 'i') => `<svg class="${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-  const eur = n => n === 0 ? 'Gratuit' : n.toLocaleString('fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0 }) + ' €';
+  const eur = n => n === 0 ? 'Gratuit' : n.toLocaleString('fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0 }) + ' €';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const sansAccent = x => String(x).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
   // ---------- Données de démonstration (toutes fictives) ----------
   const METIERS = {
@@ -18,7 +20,7 @@
   const S = [
     { id: 's1', ini: 'CL', nom: 'Clara Lefèvre', court: 'Clara', metier: 'sante', alt: 'massage', filiere: 'Kinésithérapie, 3e année', ecole: 'IFMK Paris-Est', titre: 'Massage sportif et bilan', duree: '1 h', prix: 0, ou: 'Paris 11e', dist: 0.8, note: 4.9, avis: 32, encadre: 'Clinique pédagogique de l’institut, tuteur présent', lieu: 'À l’institut', profil: 'Sportif ou sportive, douleurs légères, sans pathologie en cours', desc: 'Bilan de 15 minutes puis massage sportif ciblé (jambes, dos). Je vous laisse un programme d’étirements à refaire chez vous.', prochain: 'Aujourd’hui 18:30' },
     { id: 's2', ini: 'YB', nom: 'Yanis Benali', court: 'Yanis', metier: 'web', filiere: 'BUT Informatique, 2e année', ecole: 'IUT de Paris', titre: 'Site vitrine pour un commerce', duree: '3 séances', prix: 40, ou: 'Paris 18e · ou à distance', dist: 3.4, note: 4.8, avis: 12, encadre: 'Projet suivi par un enseignant référent', lieu: 'À distance et un rendez-vous', profil: 'Commerce ou association avec un besoin simple (5 pages max.)', desc: 'Je conçois et mets en ligne un site de 5 pages, responsive, avec formulaire de contact et fiche Google. Vous gardez les accès.', prochain: 'Lun. 14 déc.' },
-    { id: 's3', ini: 'AK', nom: 'Aya Koné', court: 'Aya', metier: 'droit', filiere: 'Master 2 Droit des affaires', ecole: 'Clinique juridique de l’université', titre: 'Relecture de bail ou de contrat', duree: '45 min', prix: 10, ou: 'Paris 5e', dist: 2.1, note: 5.0, avis: 9, encadre: 'Clinique juridique, avocat superviseur', lieu: 'À la clinique juridique', profil: 'Particulier, bail d’habitation, contrat de travail ou de prestation', desc: 'Je relis votre document avec vous, repère les clauses à risque et vous explique vos droits. Avis relu par l’avocat superviseur.', prochain: 'Jeu. 17 déc.' },
+    { id: 's3', ini: 'AK', nom: 'Aya Koné', court: 'Aya', metier: 'droit', filiere: 'Master 2 Droit des affaires', ecole: 'Clinique juridique de l’université', titre: 'Relecture de bail ou de contrat', duree: '45 min', prix: 10, ou: 'Paris 5e', dist: 2.1, note: 5.0, avis: 9, encadre: 'Clinique juridique, avocat superviseur', lieu: 'À la clinique juridique', profil: 'Particulier, bail d’habitation, contrat de travail ou de prestation', desc: 'Je relis votre document avec vous, repère les clauses à risque et vous explique vos droits. Avis relu par l’avocat superviseur.', prochain: 'Ven. 11 déc.' },
     { id: 's4', ini: 'IM', nom: 'Inès Moreau', court: 'Inès', metier: 'coiffure', filiere: 'BP Coiffure, 2e année', ecole: 'École de coiffure du Marais', titre: 'Coupe et brushing', duree: '1 h 30', prix: 0, ou: 'Paris 11e', dist: 1.2, note: 4.7, avis: 41, encadre: 'Salon d’application, formatrice présente', lieu: 'Au salon de l’école', profil: 'Cheveux mi-longs à longs, sans coloration récente', desc: 'Coupe dégradée et brushing, pour préparer l’épreuve pratique de janvier. Shampoing et soins fournis par l’école.', prochain: 'Sam. 12 déc.' },
     { id: 's5', ini: 'HM', nom: 'Hugo Martin', court: 'Hugo', metier: 'photo', filiere: 'École de photographie, 3e année', ecole: 'École de photo de Paris', titre: 'Portrait en extérieur, 10 photos', duree: '1 h', prix: 25, ou: 'Paris 20e', dist: 4.0, note: 4.8, avis: 18, encadre: 'Retouches validées par un enseignant', lieu: 'Parc de Belleville', profil: 'Toute personne qui veut un portrait pro ou perso', desc: 'Séance en lumière naturelle, 10 photos retouchées livrées sous 7 jours. Vous choisissez l’usage de chaque photo.', prochain: 'Dim. 13 déc.' },
     { id: 's6', ini: 'SD', nom: 'Sarah Dubois', court: 'Sarah', metier: 'compta', filiere: 'DCG, 2e année', ecole: 'Lycée Jean-Lurçat, DCG', titre: 'Budget et déclaration de revenus', duree: '1 h', prix: 0, ou: 'Paris 13e · ou en visio', dist: 2.9, note: 4.9, avis: 14, encadre: 'Cas relu par une enseignante', lieu: 'En visio ou à la médiathèque', profil: 'Étudiant, jeune actif, première déclaration', desc: 'On fait votre budget mensuel ensemble et on prépare votre déclaration de revenus, pas à pas.', prochain: 'Mar. 15 déc.' },
@@ -32,201 +34,250 @@
     { id: 's14', ini: 'CB', nom: 'Camille Bernard', court: 'Camille', metier: 'langues', filiere: 'Licence LEA anglais-espagnol', ecole: 'Université Paris Cité', titre: 'Traduction anglais, 2 pages', duree: '48 h', prix: 15, ou: 'À distance', dist: 0, note: 4.9, avis: 13, encadre: 'Relue par une enseignante', lieu: 'À distance', profil: 'Lettre de motivation, CV, courrier', desc: 'Traduction soignée de 2 pages vers l’anglais, relue par une enseignante de l’université.', prochain: 'Sous 48 h' }
   ];
   const parId = id => S.find(s => s.id === id) || S[0];
+  const existe = id => S.some(s => s.id === id);
+  const de = n => /^[AEIOUYÉÈÊÂÎÔ]/i.test(n) ? 'd’' + n : 'de ' + n; // « d’Inès », « de Clara »
+  const net = prix => Math.round(prix * 85) / 100; // gratification moins la commission fictive de 15 %
+  const lieuOk = p => ['sante', 'massage'].includes(p.metier) && p.lieu === 'À l’institut';
+  const msgConforme = p => lieuOk(p) ? 'Niveau conforme : 3e année de kinésithérapie, séance encadrée par l’institut.' : ['sante', 'massage'].includes(p.metier) ? 'Vos séances doivent avoir lieu à l’institut, sous la supervision de votre tuteur.' : 'Votre filière ne couvre pas ce métier : l’annonce sera refusée.';
+  const CLARA = 'Clara Lefèvre';
+  let numero = 430; // prochains numéros de billet émis pendant la démo
 
+  // ---------- État de la démo ----------
   const state = {
     role: 'client',
     filtre: { metier: '', q: '', gratuit: false, encadre: false, tri: 'proche' },
-    resas: [
-      { id: 'r1', sid: 's1', jour: 'JEU', num: '10', quand: 'Aujourd’hui, 18:30', statut: 'confirme' },
-      { id: 'r2', sid: 's3', jour: 'JEU', num: '17', quand: 'Jeudi 17 déc., 17:00', statut: 'reserve' },
-      { id: 'r3', sid: 's4', jour: 'MER', num: '9', quand: 'Hier, 16:00', statut: 'aconfirmer' },
-      { id: 'r4', sid: 's2', jour: 'MAR', num: '17', quand: 'Mardi 17 nov., 14:00', statut: 'termine', avis: 5 }
+    lieu: 'Paris 11e',
+    // Billets de Léa. statut : emis (en attente de l'étudiant), confirme, areunir (séance passée), reuni (talons réunis), annule
+    billets: [
+      { id: 'b412', num: '0412', sid: 's1', jour: 'Ce soir', date: 'Jeu. 10 déc.', heure: '18:30', statut: 'confirme', salle: 'Salle 3' },
+      { id: 'b398', num: '0398', sid: 's4', jour: 'Hier', date: 'Mer. 9 déc.', heure: '16:00', statut: 'areunir', compost: 'Composté hier, 16:04' },
+      { id: 'b421', num: '0421', sid: 's3', jour: 'Jeudi 17', date: 'Jeu. 17 déc.', heure: '17:00', statut: 'emis' },
+      { id: 'b377', num: '0377', sid: 's2', jour: '17 nov.', date: 'Mar. 17 nov.', heure: '14:00', statut: 'reuni', avis: 5, texte: 'Site livré en avance, et Yanis m’a montré comment le modifier.', photo: 'public' },
+      { id: 'b361', num: '0361', sid: 's5', jour: '2 nov.', date: 'Lun. 2 nov.', heure: '10:00', statut: 'reuni', avis: 4, texte: 'Belle lumière, des portraits que j’utilise enfin.', photo: 'floute' },
+      { id: 'b344', num: '0344', sid: 's6', jour: '20 oct.', date: 'Mar. 20 oct.', heure: '18:00', statut: 'reuni', avis: 5, texte: 'Ma première déclaration, enfin claire.', photo: 'prive' },
+      { id: 'b329', num: '0329', sid: 's13', jour: '4 oct.', date: 'Dim. 4 oct.', heure: '11:00', statut: 'reuni', avis: 5, texte: 'Vélo comme neuf.', photo: 'public' }
     ],
+    // Carnet de Clara : demandes à émettre et souches des séances
     demandes: [
-      { id: 'd1', ini: 'MD', nom: 'Marc D.', service: 'Bilan postural', quand: 'Ven. 11 déc., 10:00', note: 'Douleurs au bas du dos après la course.' },
-      { id: 'd2', ini: 'SR', nom: 'Sofia R.', service: 'Massage sportif et bilan', quand: 'Sam. 12 déc., 14:00', note: 'Prépare un semi-marathon en mars.' }
+      { id: 'd1', ini: 'MD', nom: 'Marc D.', service: 'Bilan postural', date: 'Ven. 11 déc.', heure: '10:00', note: 'Douleurs au bas du dos après la course.' },
+      { id: 'd2', ini: 'SR', nom: 'Sofia R.', service: 'Massage sportif et bilan', date: 'Sam. 12 déc.', heure: '14:00', note: 'Prépare un semi-marathon en mars.' }
     ],
-    points: 1240, seuil: 1500,
+    souches: [
+      { id: 'c412', num: '0412', ini: 'LM', nom: 'Léa Martin', service: 'Massage sportif et bilan', date: 'Jeu. 10 déc.', heure: '18:30', statut: 'confirme' },
+      { id: 'c405', num: '0405', ini: 'TB', nom: 'Thomas B.', service: 'Bilan postural', date: 'Mar. 8 déc.', heure: '10:00', statut: 'reuni' },
+      { id: 'c401', num: '0401', ini: 'SR', nom: 'Sofia R.', service: 'Massage sportif et bilan', date: 'Lun. 7 déc.', heure: '14:00', statut: 'reuni' }
+    ],
+    points: 1200, seuil: 1500,
     cartes: [{ enseigne: 'Decathlon', montant: 20, quand: 'reçue le 2 déc.', code: 'DKT4-9QX2-77LM', vu: false }],
     journal: [
-      ['hand-heart', 'Massage sportif · Sofia R.', '7 déc. · séance honorée', '+150 pts', 'plus'],
-      ['person-standing', 'Bilan postural · Thomas B.', '8 déc. · séance honorée', '+150 pts', 'plus'],
-      ['gift', 'Carte Decathlon 20 €', '2 déc. · échange de 1 500 points', '−1 500 pts', 'moins'],
-      ['coins', 'Gratification · atelier mobilité', '28 nov. · 12 € versés après commission', '+12,00 €', 'plus']
+      ['ticket', 'Talon rendu · Sofia R.', '7 déc. · massage sportif', '+150 pts', 'plus'],
+      ['ticket', 'Talon rendu · Thomas B.', '8 déc. · bilan postural', '+150 pts', 'plus'],
+      ['gift', 'Carte Decathlon 20 €', '2 déc. · 10 talons échangés', '−1 500 pts', 'moins'],
+      ['coins', 'Gratification · atelier mobilité', '28 nov. · 12 € après commission', '+12,00 €', 'plus']
     ],
     conv: 0,
     messages: {
       client: [
-        { ini: 'CL', nom: 'Clara Lefèvre', sujet: 'Massage sportif et bilan', fil: [
-          ['sys', 'Réservation confirmée pour aujourd’hui, 18:30'],
+        { ini: 'CL', nom: 'Clara Lefèvre', sujet: 'Billet N° 0412 · massage sportif', fil: [
+          ['sys', 'Billet N° 0412 confirmé pour ce soir, 18:30'],
           ['lui', 'Bonjour Léa ! Venez en tenue de sport, avec une serviette si possible.'],
           ['moi', 'Parfait, j’arrive directement de la salle.'],
           ['lui', 'Super. Entrée par le 14 rue Oberkampf, interphone « Institut ». À tout à l’heure !']] },
-        { ini: 'AK', nom: 'Aya Koné', sujet: 'Relecture de bail', fil: [
-          ['sys', 'Demande envoyée pour jeudi 17 déc., 17:00'],
+        { ini: 'AK', nom: 'Aya Koné', sujet: 'Billet N° 0421 · relecture de bail', fil: [
+          ['sys', 'Billet N° 0421 émis pour jeudi 17 déc., 17:00'],
           ['lui', 'Bonjour, pouvez-vous m’envoyer le bail en PDF avant la séance ? Je le relirai avec mon superviseur.']] },
-        { ini: 'IM', nom: 'Inès Moreau', sujet: 'Coupe et brushing', fil: [
-          ['sys', 'Séance d’hier à confirmer'],
+        { ini: 'IM', nom: 'Inès Moreau', sujet: 'Billet N° 0398 · coupe et brushing', fil: [
+          ['sys', 'Inès a rendu son talon N° 0398'],
           ['lui', 'Merci encore d’être venue ! Si vous êtes d’accord, je peux mettre une photo floutée dans mon portfolio.']] }
       ],
       etudiant: [
-        { ini: 'LM', nom: 'Léa Martin', sujet: 'Massage sportif et bilan', fil: [
-          ['sys', 'Réservation confirmée pour aujourd’hui, 18:30'],
+        { ini: 'LM', nom: 'Léa Martin', sujet: 'Souche N° 0412 · ce soir 18:30', fil: [
+          ['sys', 'Billet N° 0412 confirmé pour ce soir, 18:30'],
           ['moi', 'Bonjour Léa ! Venez en tenue de sport, avec une serviette si possible.'],
           ['lui', 'Parfait, j’arrive directement de la salle.']] },
-        { ini: 'MD', nom: 'Marc D.', sujet: 'Bilan postural', fil: [
-          ['sys', 'Nouvelle demande pour vendredi 11 déc., 10:00'],
+        { ini: 'MD', nom: 'Marc D.', sujet: 'Demande de billet · bilan postural', fil: [
+          ['sys', 'Marc demande un billet pour vendredi 11 déc., 10:00'],
           ['lui', 'Bonjour, est-ce que le bilan convient pour des douleurs lombaires ?']] },
-        { ini: 'SR', nom: 'Sofia R.', sujet: 'Massage sportif et bilan', fil: [
-          ['sys', 'Nouvelle demande pour samedi 12 déc., 14:00'],
+        { ini: 'SR', nom: 'Sofia R.', sujet: 'Demande de billet · massage sportif', fil: [
+          ['sys', 'Sofia demande un billet pour samedi 12 déc., 14:00'],
           ['lui', 'Bonjour Clara, je prépare un semi en mars, merci pour la séance de la dernière fois !']] }
       ]
     },
     pub: { metier: 'sante', titre: 'Massage sportif et bilan', duree: '1 h', type: 'gratuit', montant: 15, lieu: 'À l’institut', creneaux: ['Lun 18:00', 'Mer 18:00', 'Jeu 18:00', 'Sam 10:00', 'Sam 14:00'] },
-    verif: { fichier: false },
-    resaTmp: { jour: 0, heure: '' },
-    consent: 'prive'
+    verif: { fichier: null },
+    choix: { jour: 0, heure: '', sid: '' },
+    composte: false,
+    consentTmp: 'prive'
   };
+  const billetDe = id => state.billets.find(b => b.id === id);
 
   const NAV = {
-    client: [['accueil', 'house', 'Accueil'], ['explorer', 'compass', 'Explorer'], ['reservations', 'calendar', 'Réservations', () => state.resas.filter(r => ['confirme', 'reserve', 'aconfirmer'].includes(r.statut)).length], ['messages', 'message-square', 'Messages', () => 1]],
-    etudiant: [['accueil', 'house', 'Tableau de bord'], ['agenda', 'calendar', 'Agenda', () => state.demandes.length || ''], ['annonce', 'plus', 'Publier'], ['portfolio', 'image', 'Portfolio'], ['portefeuille', 'wallet', 'Portefeuille'], ['messages', 'message-square', 'Messages', () => 2], ['verification', 'badge-check', 'Mon statut']]
+    client: [['accueil', 'ticket', 'Mes billets', () => state.billets.filter(b => b.statut === 'areunir').length || ''], ['guichet', 'store', 'Le guichet'], ['talons', 'layers', 'Mes talons'], ['messages', 'message-square', 'Messages', () => 1]],
+    etudiant: [['accueil', 'notebook-tabs', 'Mon carnet', () => state.demandes.length || ''], ['agenda', 'calendar', 'Agenda'], ['vente', 'plus', 'Mettre en vente'], ['portfolio', 'image', 'Talons signés'], ['portefeuille', 'wallet', 'Portefeuille'], ['messages', 'message-square', 'Messages', () => 2], ['verification', 'badge-check', 'Mon statut']]
   };
-  const BAS = { client: ['accueil', 'explorer', 'reservations', 'messages'], etudiant: ['accueil', 'agenda', 'annonce', 'portefeuille', 'messages'] };
+  const BAS = { client: ['accueil', 'guichet', 'talons', 'messages'], etudiant: ['accueil', 'agenda', 'vente', 'portefeuille', 'messages'] };
+  const COURT = { accueil: 'Billets', guichet: 'Guichet', talons: 'Talons', messages: 'Messages', agenda: 'Agenda', vente: 'Vendre', portefeuille: 'Points' };
+  const COURT_ETU = { accueil: 'Carnet' };
   const MOI = { client: ['LM', 'Léa Martin', 'Paris 11e'], etudiant: ['CL', 'Clara Lefèvre', 'Kiné · 3e année'] };
 
-  // ---------- Morceaux réutilisés ----------
-  const verifie = `<span class="tag vert">${ic('badge-check')}Vérifié</span>`;
-  const encadreTag = s => s.encadre ? `<span class="tag rouge">${ic('graduation-cap')}Encadré</span>` : '';
-  const prixTag = s => `<b class="num">${eur(s.prix)}</b>`;
-  const etoile = n => `<span class="note-et">${ic('star')}${n.toFixed(1).replace('.', ',')}</span>`;
-  const lienService = s => `#client/service?id=${s.id}`;
+  // ---------- Le billet ----------
+  const PALIERS = ['Émis', 'Confirmé', 'Composté', 'Talons réunis'];
+  const palier = st => ({ emis: 1, confirme: 2, areunir: 3, reuni: 4, annule: 0 }[st] || 0);
+  const guilloche = '<svg class="guilloche" viewBox="-260 -170 520 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>';
+  const marque = '<span class="logo"><small>Au Bon</small>Étudiant</span>';
+  const etoiles = n => `<span class="etoiles" aria-label="${n} sur 5">${ic('star').repeat(n)}</span>`;
 
-  const ligneService = s => `
-    <a class="service" href="${lienService(s)}">
-      <span class="mono g">${s.ini}</span>
-      <span class="corps">
-        <span class="titre">${s.titre}</span>
-        <span class="qui">${s.court} · ${s.filiere}</span>
-        <span class="meta">${verifie}${encadreTag(s)}<span class="tag">${ic('map-pin')}${s.ou}</span><span class="tag">${ic('calendar-clock')}${s.prochain}</span></span>
+  // o : { cls, titre, haut, champs:[[libellé, valeur]], etat, talonQui, num, talon (html), tampon, label }
+  const billet = o => `
+    <article class="billet ${o.cls || ''}" ${o.id ? `id="${o.id}"` : ''} aria-label="${esc(o.label || 'Billet ' + o.titre)}">
+      <div class="corps">${guilloche}
+        <div class="b-haut">${marque}<span>${o.haut}</span></div>
+        <h3>${o.titre}</h3>
+        <dl class="b-champs">${o.champs.map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl>
+        ${o.etat !== undefined ? `<ol class="b-etat" aria-label="Étapes du billet">${PALIERS.map((p, i) => `<li class="${i < o.etat ? 'fait' : ''}" ${i === o.etat - 1 ? 'aria-current="step"' : ''}>${p}</li>`).join('')}</ol>` : ''}
+      </div>
+      <div class="talon">${guilloche}
+        <div><span class="t-qui">${o.talonQui}</span><b class="t-num num">N° ${o.num}</b></div>
+        ${o.talon || ''}
+      </div>
+      ${o.tampon ? `<span class="tampon ${o.tampon[0]}">${o.tampon[1]}</span>` : ''}
+    </article>`;
+
+  const composteur = (txt, fait, rouge) => `<div class="composteur${fait ? ' fait' : ''}"><img src="assets/mascotte-${rouge ? 'rouge' : 'blanc'}.png" alt="" width="551" height="614"><span>${txt}</span></div>`;
+
+  // Billet de Léa, rendu selon son statut
+  function billetClient(b, grand) {
+    const s = parId(b.sid);
+    const champs = [['Étudiant·e', `${s.court} ${s.nom.split(' ')[1][0]}.`], ['Filière', s.filiere.split(',')[0]], ['Heure', `<span class="num">${b.heure}</span>`], ['Lieu', s.lieu]];
+    if (grand) champs.push(['Tarif', s.prix ? `${eur(s.prix)} payés` : 'Gratuit'], ['Caution', '20 € · empreinte'], ['Cadre', s.encadre ? s.encadre.split(',')[0] : 'Niveau vérifié'], ['Date', b.date]);
+    const o = { id: 'billet-' + b.id, titre: s.titre, haut: `${b.jour} · ${b.heure}`, champs, etat: b.statut === 'confirme' && grand && state.composte ? 3 : palier(b.statut), num: b.num, talonQui: 'Talon de Léa', label: `Billet N° ${b.num}, ${s.titre}` };
+    if (b.statut === 'confirme' && !grand) { o.cls = 'avenir'; o.talon = composteur('À composter le jour J'); }
+    if (b.statut === 'confirme' && grand) { o.cls = 'grand'; o.talon = composteur(state.composte ? 'Composté à 18:27' : 'À composter à l’arrivée', state.composte) + `<button class="t-action" type="button" data-action="toast" data-t="14 rue Oberkampf, Paris 11e (adresse fictive)">${ic('map-pin')}Voir le lieu</button>`; }
+    if (b.statut === 'areunir') { o.cls = 'separe'; o.talonQui = `Talon ${de(s.court)}`; o.talon = composteur(b.compost || 'Composté'); }
+    if (b.statut === 'emis') { o.cls = 'attente'; o.tampon = ['ambre', `Confirmation attendue · ${s.court}`]; }
+    if (b.statut === 'annule') { o.cls = 'attente'; o.tampon = ['sang', 'Annulé']; }
+    if (b.statut === 'reuni') { o.cls = 'reuni'; o.tampon = ['vert', 'Talons réunis']; }
+    return billet(o);
+  }
+
+  // Petit talon de collection
+  const talonMini = b => { const s = parId(b.sid); return `
+    <a class="t-mini" href="#client/talon?id=${b.id}">
+      <span class="t-n num">N° ${b.num}</span>
+      <b>${s.titre}</b>
+      <span class="t-q">${s.court} · ${s.filiere.split(',')[0]} · ${b.jour}</span>
+      ${b.avis ? etoiles(b.avis) : '<span class="t-q">Talon à signer</span>'}
+    </a>`; };
+
+  // Billet en vente au guichet
+  const vente = s => `
+    <a class="vente" href="#client/service?id=${s.id}">
+      <span class="v-corps">
+        <span class="v-qui"><span class="mono">${s.ini}</span><span><b>${s.titre}</b><span>${s.court} · ${s.filiere.split(',')[0]}</span></span></span>
+        <span class="v-meta"><span>${ic('map-pin')}${s.ou.split(' ·')[0]}</span><span>${ic('calendar-clock')}${s.prochain}</span>${s.encadre ? `<span class="enc">${ic('graduation-cap')}Encadré</span>` : ''}</span>
       </span>
-      <span class="prix">${prixTag(s)}<span>${etoile(s.note)} · ${s.avis} avis</span></span>
+      <span class="v-souche"><b class="num">${s.prix ? eur(s.prix) : '0 €'}</b><span>${s.prix ? 'le billet' : 'gratuit'}</span><span class="v-note">${ic('star')}${s.note.toFixed(1).replace('.', ',')}</span></span>
     </a>`;
 
-  const tuile = s => `
-    <a class="tuile" href="${lienService(s)}">
-      <span class="haut"><span class="mono">${s.ini}</span><span><span class="titre">${s.titre}</span><span class="discret">${s.court}, ${s.filiere.split(',')[0]}</span></span></span>
-      <span class="puces">${verifie}${encadreTag(s)}</span>
-      <span class="bas"><span>${ic('map-pin', 'i')} ${s.ou.split(' ·')[0]}</span><b class="num">${eur(s.prix)}</b></span>
-    </a>`;
-
-  const live = (titre, ou, actions, etape = state.etapeLive || 2) => `
-    <section class="live" aria-label="Séance à venir">
-      <div class="haut"><b>${ic('bell')}Au Bon Étudiant</b><span class="compte-rebours" data-rebours>dans 25 min</span></div>
-      <h3>${titre}</h3>
-      <p class="ou">${ou}</p>
-      <div class="etapes4" aria-hidden="true">${[1, 2, 3, 4].map(i => `<i class="${i <= etape ? 'on' : ''}"></i>`).join('')}</div>
-      <div class="etapes4-l"><span>Réservé</span><span>Confirmé</span><span>Séance</span><span>Avis</span></div>
-      <div class="actions">${actions}</div>
-    </section>`;
-
+  const chiffres = n => `<div class="chiffres" aria-hidden="true">${String(Math.max(0, n)).padStart(4, '0').split('').map(c => `<span>${c}</span>`).join('')}</div>`;
   const carteCadeau = (montant, sous, verrou) => `
-    <div class="cc${verrou ? ' verrou' : ''}">
-      <svg class="guilloche" viewBox="-260 -170 520 340" aria-hidden="true"></svg>
-      <div class="h"><span class="logo"><small>Au Bon</small>Étudiant</span>${ic(verrou ? 'lock' : 'gift')}</div>
-      <div class="b"><b class="num">${montant} €</b><span>${sous}</span></div>
+    <div class="cc${verrou ? ' verrou' : ''}">${guilloche}
+      <div class="h">${marque}${ic(verrou ? 'lock' : 'gift')}</div>
+      <div class="b"><b class="num">${montant} €</b><span>${sous}</span></div>
     </div>`;
-
-  const chiffres = n => `<div class="chiffres" aria-hidden="true">${String(n).padStart(4, '0').split('').map(c => `<span>${c}</span>`).join('')}</div>`;
-
   const vignette = type => ({
     web: '<span class="vign web"><i></i><i></i><i></i><i></i></span>',
     doc: '<span class="vign doc"><i></i><i></i><i></i><i></i><i></i></span>',
-    logo: '<span class="vign logo"><em>Mo</em></span>',
     plan: '<span class="vign plan"><i></i><i></i><i></i><i></i></span>',
-    compta: '<span class="vign compta"><i></i><i></i><i></i><i></i><i></i><i></i></span>',
-    flou: `<span class="vign-flou-wrap"><span class="vign flou"></span><span class="tag">${ic('eye-off')}Visage flouté</span></span>`
+    flou: `<span class="vign-flou-wrap"><span class="vign flou"></span><span class="tag">${ic('eye-off')}Visage flouté</span></span>`,
+    net: `<span class="vign-flou-wrap"><span class="vign flou net"></span><span class="tag">${ic('eye')}Publication complète</span></span>`,
+    prive: `<span class="vign prive">${ic('lock')}<b>Photo privée</b></span>`
   }[type]);
 
   // ---------- Vues client ----------
   const V = {};
 
-  V['client/accueil'] = () => `
-    <div class="tete"><div><h1>Bonjour Léa,<br><em>qu’est-ce qu’on s’offre ?</em></h1><p>Des étudiants vérifiés près de Paris 11e, prêts à s’exercer sur vos vrais besoins.</p></div></div>
-    <div class="cote">
-      <div>
-        <form class="recherche-app" data-form="recherche">${ic('search')}<input id="r-accueil" name="q" placeholder="Une coupe, un site, un bail à relire…" aria-label="Rechercher un service"><button class="bouton petit" type="submit">Chercher</button></form>
-        <div class="puces" style="margin-top:16px">${Object.entries(METIERS).slice(0, 8).map(([k, [i, l]]) => `<a class="puce" href="#client/explorer?metier=${k}">${ic(i)}${l}</a>`).join('')}<a class="puce" href="#client/explorer?metier=">${ic('compass')}Tous les métiers</a></div>
-        <h2 class="sec">Près de chez vous <a href="#client/explorer">Tout voir</a></h2>
-        <div class="cartes-h">${['s4', 's3', 's2', 's9', 's10'].map(id => tuile(parId(id))).join('')}</div>
-        <h2 class="sec">Encadrés par un professionnel</h2>
-        <div class="services">${['s7', 's6', 's13'].map(id => ligneService(parId(id))).join('')}</div>
-      </div>
-      <aside class="collant grille prioritaire">
-        ${live('Massage sportif avec Clara', 'Kiné, 3e année · Paris 11e · encadrée par son institut', `<a class="bouton petit second" href="#client/messages?fil=s1">${ic('message-square')}Écrire</a><button class="bouton petit second" type="button" data-action="toast" data-t="14 rue Oberkampf, Paris 11e (adresse fictive)">${ic('map-pin')}Voir le lieu</button>`)}
-        <div class="carte">
-          <h3>À confirmer</h3>
-          <p class="discret" style="margin:6px 0 14px">Coupe et brushing avec Inès, hier à 16:00. Sans réponse, la séance est validée automatiquement dans 22&nbsp;h.</p>
-          <div class="grille g2" style="gap:8px"><button class="bouton petit" type="button" data-action="confirmer" data-id="r3">Elle a eu lieu</button><a class="bouton petit second" href="#client/reservations?o=passees">Signaler</a></div>
-        </div>
-        <div class="carte">
-          <h3>Vos économies cette année</h3>
-          <p style="font-size:34px;font-weight:700;letter-spacing:-.02em;margin-top:6px" class="num">186 €</p>
-          <p class="discret">Estimation par rapport au tarif moyen d’un professionnel, sur 7 services. Donnée de démonstration.</p>
-        </div>
-      </aside>
-    </div>`;
+  V['client/accueil'] = () => {
+    const ce = state.billets.find(b => b.statut === 'confirme');
+    const ar = state.billets.filter(b => b.statut === 'areunir');
+    const at = state.billets.filter(b => b.statut === 'emis' || (b.statut === 'confirme' && b !== ce));
+    const reunis = state.billets.filter(b => b.statut === 'reuni');
+    const arHtml = ar.map(b => { const s = parId(b.sid); return `
+    <h2 class="sec">À réunir <small>la séance d’${b.jour === 'Hier' ? 'hier' : b.jour}</small></h2>
+    <section class="a-reunir" id="reunir-${b.id}">${billetClient(b, false)}
+      <div class="consigne"><p><b>${s.court} a rendu son talon.</b> Rendez le vôtre si la séance a bien eu lieu : ${s.prix ? `${eur(net(s.prix))} lui sont versés en carte cadeau` : `${s.court} reçoit 150 points`}. Sans réponse, les talons se réunissent seuls dans 22&nbsp;h.</p>
+      <div class="actions">${b.litige ? `<span class="tag ambre">${ic('triangle-alert')}Signalement en cours : rien n’est versé</span>` : `<button class="bouton" type="button" data-action="reunir" data-id="${b.id}">${ic('check')}Rendre mon talon</button><button class="bouton second" type="button" data-action="signaler" data-id="${b.id}">Signaler un problème</button>`}</div></div>
+    </section>`; }).join('');
+    return `
+    <div class="tete compacte"><div><h1>Vos billets, <em>Léa.</em></h1><p>Un billet par séance, coupé en deux talons : un pour vous, un pour l’étudiant.</p></div></div>
+    ${arHtml}
+    ${ce ? `<h2 class="sec">Ce soir <small>avec ${parId(ce.sid).court}</small></h2><section aria-label="Ce soir">${billetClient(ce, true)}
+      <div class="sous-billet"><a class="bouton petit second" href="#client/messages?fil=${ce.sid}">${ic('message-square')}Écrire à ${parId(ce.sid).court}</a>${state.composte ? '<span class="tag vert">' + ic('circle-check') + 'Billet composté, bonne séance</span>' : `<button class="bouton petit" type="button" data-action="composter">${ic('ticket')}Composter mon billet</button>`}<span class="discret">Le jour J, on composte en arrivant : l’étudiante sait que vous êtes là.</span></div></section>` : ''}
+    ${at.length ? `<h2 class="sec">À venir <small>billets émis et confirmés</small></h2><div class="pile">${at.map(b => billetClient(b, false)).join('')}</div>` : ''}
+    <h2 class="sec">Mes talons <a href="#client/talons">Toute la collection</a></h2>
+    <div class="talons">
+      <div class="t-pile"><b class="num">${reunis.length}</b><span>talons gardés cette année. Chacun a fait avancer un étudiant vers son diplôme.</span></div>
+      ${reunis.slice(0, 4).map(talonMini).join('')}
+    </div>
+    <h2 class="sec">Au guichet près de chez vous <a href="#client/guichet">Tout le guichet</a></h2>
+    <div class="guichet">${['s4', 's7', 's8'].map(id => vente(parId(id))).join('')}</div>`;
+  };
 
-  V['client/explorer'] = p => {
+  V['client/guichet'] = p => {
     if (p.get('metier') !== null) { state.filtre.metier = p.get('metier') || ''; if (p.get('q') === null) state.filtre.q = ''; }
     if (p.get('q') !== null) state.filtre.q = p.get('q') || '';
     if (p.get('lieu')) state.lieu = p.get('lieu');
     return `
-    <div class="tete"><div><h1>Explorer <em>les services</em></h1><p>${S.length} étudiants disponibles autour de ${esc(state.lieu || 'Paris 11e')} cette semaine. Données de démonstration.</p></div></div>
-    <form class="recherche-app" data-form="filtre-q" style="margin-bottom:24px">${ic('search')}<input id="r-explorer" name="q" value="${esc(state.filtre.q)}" placeholder="Une coupe, un site, un bail à relire…" aria-label="Rechercher un service"><button class="bouton petit" type="submit">Chercher</button></form>
-    <div class="explorer">
-      <aside class="filtres-app">
-        <div><h3>Métier</h3><div class="puces">
-          <button type="button" class="puce" data-action="metier" data-m="" aria-pressed="${!state.filtre.metier}">Tous</button>
-          ${Object.entries(METIERS).map(([k, [i, l]]) => `<button type="button" class="puce" data-action="metier" data-m="${k}" aria-pressed="${state.filtre.metier === k}">${ic(i)}${l}</button>`).join('')}
-        </div></div>
-        <div class="grille" style="gap:14px">
-          <label class="interrupteur"><span>Gratuit seulement</span><input type="checkbox" id="f-gratuit" data-action="gratuit" ${state.filtre.gratuit ? 'checked' : ''}></label>
-          <label class="interrupteur"><span>Encadré par un pro</span><input type="checkbox" id="f-encadre" data-action="encadre" ${state.filtre.encadre ? 'checked' : ''}></label>
-        </div>
-        <div><h3>Trier par</h3><div class="segment" role="group" aria-label="Trier">
-          ${[['proche', 'Distance'], ['note', 'Note'], ['prix', 'Prix']].map(([k, l]) => `<button type="button" data-action="tri" data-t="${k}" aria-pressed="${state.filtre.tri === k}">${l}</button>`).join('')}
-        </div></div>
-      </aside>
-      <section id="resultats" aria-live="polite">${resultats()}</section>
-    </div>`;
+    <div class="tete"><div><h1>Le <em>guichet</em></h1><p>${S.length} offres de billets autour de ${esc(state.lieu)} cette semaine. Données de démonstration.</p></div></div>
+    <form class="recherche-app" data-form="filtre-q">${ic('search')}<input id="r-guichet" name="q" value="${esc(state.filtre.q)}" placeholder="Une coupe, un site, un bail à relire…" aria-label="Rechercher un billet"><button class="bouton petit" type="submit">Chercher</button></form>
+    <div class="filtres-ligne">
+      <div class="puces defile" role="group" aria-label="Métier">
+        <button type="button" class="puce" data-action="metier" data-m="" aria-pressed="${!state.filtre.metier}">Tous</button>
+        ${Object.entries(METIERS).map(([k, [i, l]]) => `<button type="button" class="puce" data-action="metier" data-m="${k}" aria-pressed="${state.filtre.metier === k}">${ic(i)}${l}</button>`).join('')}
+      </div>
+      <div class="options">
+        <label class="interrupteur"><span>Gratuit</span><input type="checkbox" id="f-gratuit" data-action="gratuit" ${state.filtre.gratuit ? 'checked' : ''}></label>
+        <label class="interrupteur"><span>Encadré</span><input type="checkbox" id="f-encadre" data-action="encadre" ${state.filtre.encadre ? 'checked' : ''}></label>
+        <div class="segment" role="group" aria-label="Trier par">${[['proche', 'Distance'], ['note', 'Note'], ['prix', 'Prix']].map(([k, l]) => `<button type="button" data-action="tri" data-t="${k}" aria-pressed="${state.filtre.tri === k}">${l}</button>`).join('')}</div>
+      </div>
+    </div>
+    <section id="resultats" aria-live="polite">${resultats()}</section>`;
   };
 
   function resultats() {
-    const sansAccent = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const f = state.filtre, q = sansAccent(f.q.trim());
-    let l = S.filter(s => (!f.metier || s.metier === f.metier || s.alt === f.metier) && (!f.gratuit || s.prix === 0) && (!f.encadre || s.encadre) &&
+    const l = S.filter(s => (!f.metier || s.metier === f.metier || s.alt === f.metier) && (!f.gratuit || s.prix === 0) && (!f.encadre || s.encadre) &&
       (!q || sansAccent([s.titre, s.filiere, METIERS[s.metier][1], s.desc].join(' ')).includes(q)));
     l.sort(f.tri === 'note' ? (a, b) => b.note - a.note : f.tri === 'prix' ? (a, b) => a.prix - b.prix : (a, b) => a.dist - b.dist);
-    if (!l.length) return `<div class="vide">${ic('search')}<b>Aucun étudiant pour ces critères</b><p>Retirez un filtre ou essayez un autre mot, par exemple « coupe » ou « site ».</p><button class="bouton petit second" type="button" data-action="reinit">Tout réafficher</button></div>`;
-    return `<div class="resultats-tete"><b>${l.length} résultat${l.length > 1 ? 's' : ''}</b><span class="discret">Paris · cette semaine</span></div><div class="services">${l.map(ligneService).join('')}</div>`;
+    if (!l.length) return `<div class="vide">${ic('ticket')}<b>Aucun billet pour ces critères</b><p>Retirez un filtre ou essayez un autre mot, par exemple « coupe » ou « site ».</p><button class="bouton petit second" type="button" data-action="reinit">Tout réafficher</button></div>`;
+    return `<p class="resultats-tete"><b>${l.length} offre${l.length > 1 ? 's' : ''}</b><span class="discret">Paris · cette semaine</span></p><div class="guichet">${l.map(vente).join('')}</div>`;
   }
 
+  const JOURS = [['Ven.', '11', 'Ven. 11 déc.'], ['Sam.', '12', 'Sam. 12 déc.'], ['Lun.', '14', 'Lun. 14 déc.'], ['Mar.', '15', 'Mar. 15 déc.'], ['Mer.', '16', 'Mer. 16 déc.']];
+  const HEURES = [['11:30', '14:00', '16:00'], ['09:30', '11:00'], ['18:00', '19:00'], [], ['17:00', '18:30']];
+
   V['client/service'] = p => {
-    if (!S.find(x => x.id === p.get('id'))) return `<div class="vide">${ic('search')}<b>Ce service n’existe plus</b><p>Il a peut-être été retiré par l’étudiant.</p><a class="bouton petit" href="#client/explorer">Retour à Explorer</a></div>`;
+    if (!existe(p.get('id'))) return `<div class="vide">${ic('ticket')}<b>Ce billet n’est plus en vente</b><p>L’étudiant l’a peut-être retiré.</p><a class="bouton petit" href="#client/guichet">Retour au guichet</a></div>`;
     const s = parId(p.get('id'));
-    const jours = [['Ven', '11'], ['Sam', '12'], ['Lun', '14'], ['Mar', '15'], ['Mer', '16']];
-    state.resaTmp = { jour: 0, heure: '', sid: s.id };
+    const premier = Math.max(0, heuresDe(s).findIndex(h => h.length));
+    state.choix = { jour: premier, heure: '', sid: s.id };
     return `
-    <a class="fil" href="#client/explorer">${ic('arrow-left')}Retour aux résultats</a>
+    <a class="fil" href="#client/guichet">${ic('arrow-left')}Retour au guichet</a>
     <div class="cote">
       <div class="grille" style="gap:28px">
         <div>
-          <div class="puces" style="margin-bottom:14px"><span class="tag rouge">${ic(METIERS[s.metier][0])}${METIERS[s.metier][1]}</span>${encadreTag(s)}</div>
-          <h1 style="font-family:var(--serif);font-style:italic;font-weight:700;font-size:clamp(36px,4.4vw,54px);line-height:1;letter-spacing:-.02em">${s.titre}</h1>
-          <p style="margin-top:14px;font-size:18px;max-width:60ch;color:var(--encre-2)">${s.desc}</p>
+          <div class="puces"><span class="tag rouge">${ic(METIERS[s.metier][0])}${METIERS[s.metier][1]}</span>${s.encadre ? `<span class="tag rouge">${ic('graduation-cap')}Encadré</span>` : ''}</div>
+          <h1 class="titre-fiche">${s.titre}</h1>
+          <p class="chapeau-fiche">${s.desc}</p>
         </div>
-        <div class="carte fiche-etu"><span class="mono xl">${s.ini}</span><div><b>${s.nom}</b><span class="discret">${s.filiere} · ${s.ecole} (fictif)</span><span class="puces">${verifie}<span class="tag">${etoile(s.note)}&nbsp;· ${s.avis} avis</span><span class="tag">${ic('repeat')}97 % de présence</span></span></div></div>
+        <div class="carte fiche-etu"><span class="mono xl">${s.ini}</span><div><b>${s.nom}</b><span class="discret">${s.filiere} · ${s.ecole} (fictif)</span><span class="puces"><span class="tag vert">${ic('badge-check')}Statut vérifié</span><span class="tag">${ic('star')}${s.note.toFixed(1).replace('.', ',')} · ${s.avis} talons signés</span></span></div></div>
+        <div>
+          <h2 class="sec">Choisir votre billet</h2>
+          <div class="jours" role="group" aria-label="Jour">${JOURS.map(([j, n], i) => { const H = heuresDe(s); return `<button type="button" class="jour" data-action="jour" data-i="${i}" aria-pressed="${i === premier}" ${H[i].length ? '' : `disabled aria-label="${j} ${n} : complet"`}><span>${H[i].length ? j : 'Complet'}</span><b class="num">${n}</b></button>`; }).join('')}</div>
+          <div class="heures" role="group" aria-label="Heure" id="heures">${heures(premier)}</div>
+          <div class="specimen-m" id="specimen-m">${specimen(s)}</div>
+          <button class="bouton plein cta-mobile" type="button" data-action="reserver" id="btn-reserver-m" disabled>Choisir une heure</button>
+        </div>
         <div class="faits">
           <div class="fait">${ic('clock')}<span>Durée</span><b>${s.duree}</b></div>
           <div class="fait">${ic('map-pin')}<span>Lieu</span><b>${s.lieu}</b></div>
@@ -234,133 +285,96 @@
         </div>
         <div class="carte"><h3>Profil recherché</h3><p style="margin-top:6px">${s.profil}</p></div>
         <div>
-          <h2 class="sec">Choisir un créneau</h2>
-          <div class="jours" role="group" aria-label="Jour">${jours.map(([j, n], i) => `<button type="button" class="jour" data-action="jour" data-i="${i}" aria-pressed="${i === 0}" ${i === 3 ? 'disabled aria-label="Mardi 15 : complet"' : ''}><span>${i === 3 ? 'Complet' : j + '.'}</span><b class="num">${n}</b></button>`).join('')}</div>
-          <div class="heures" role="group" aria-label="Heure" id="heures">${heures(0)}</div>
-          <button class="bouton plein cta-mobile" type="button" data-action="reserver" id="btn-reserver-m" disabled>Choisir une heure</button>
-        </div>
-        <div>
-          <h2 class="sec">Portfolio vérifié</h2>
-          <div class="portfolio-mini">
-            <div class="real">${vignette(s.metier === 'web' ? 'web' : s.metier === 'droit' ? 'doc' : 'plan')}<b>Séance du 28 nov.</b><span class="qui">Avis 5/5 · rattaché à la séance</span></div>
-            <div class="real">${vignette(s.metier === 'web' ? 'logo' : 'flou')}<b>Séance du 21 nov.</b><span class="qui">Photo floutée, accord du client</span></div>
-            <div class="real">${vignette('doc')}<b>Séance du 14 nov.</b><span class="qui">Avis 5/5 · rattaché à la séance</span></div>
-          </div>
-        </div>
-        <div>
-          <h2 class="sec">Avis de séances honorées</h2>
+          <h2 class="sec">Talons signés</h2>
           <ul class="avis">
-            <li><span class="qui"><b>Thomas, 34 ans</b><span class="etoiles">${ic('star').repeat(5)}</span></span><p>« Très à l’écoute, explications claires. On sent le sérieux de la formation. »</p></li>
-            <li><span class="qui"><b>Nadia, 27 ans</b><span class="etoiles">${ic('star').repeat(5)}</span></span><p>« Ponctuel, précis, et le suivi par message après la séance est un vrai plus. »</p></li>
+            <li><span class="qui"><b>Thomas, 34 ans</b>${etoiles(5)}</span><p>« Très à l’écoute, explications claires. On sent le sérieux de la formation. »</p></li>
+            <li><span class="qui"><b>Nadia, 27 ans</b>${etoiles(5)}</span><p>« Ponctuel, précis, et le suivi par message après la séance est un vrai plus. »</p></li>
           </ul>
           <p class="demo-note">Avis de démonstration.</p>
         </div>
       </div>
-      <aside class="collant carte grille" style="gap:18px">
-        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:30px;font-weight:700;letter-spacing:-.02em" class="num">${eur(s.prix)}</span><span class="discret">par séance</span></div>
-        <div class="recap">
-          <div><span>${s.prix ? 'Gratification, payée à la réservation et conservée jusqu’à la validation' : 'Service gratuit'}</span><b class="num">${eur(s.prix)}</b></div>
-          <div><span>Caution par empreinte bancaire, jamais débitée si vous venez</span><b class="num">20 €</b></div>
-          <div class="total"><span>Payé aujourd’hui</span><b class="num">${s.prix ? eur(s.prix) : '0 €'}</b></div>
-        </div>
-        <p class="discret" id="choix-resume">Ven. 11 déc. · choisissez une heure</p>
+      <aside class="collant grille aside-fiche" style="gap:14px">
+        <p class="etiquette">Votre billet, avant émission</p>
+        <div id="specimen">${specimen(s)}</div>
         <button class="bouton plein" type="button" data-action="reserver" id="btn-reserver" disabled>Choisir une heure</button>
-        <div class="garanti">${ic('shield-check')}<span>${s.court} est vérifiée : identité, certificat de scolarité 2026-2027 et niveau requis pour ce service.</span></div>
+        <div class="garanti">${ic('shield-check')}<span>${s.prix ? `${eur(s.prix)} payés à l’émission, conservés jusqu’à ce que vos deux talons soient réunis.` : 'Billet gratuit.'} Caution de 20&nbsp;€ par empreinte bancaire, prélevée seulement en cas d’absence sans prévenir.</span></div>
       </aside>
     </div>`;
   };
-  const HEURES = [['11:30', '14:00', '16:00'], ['09:30', '11:00'], ['18:00', '19:00'], [], ['17:00', '18:30']];
-  const heures = i => HEURES[i].map(h => `<button type="button" class="heure" data-action="heure" data-h="${h}" aria-pressed="false">${h}</button>`).join('');
+  const heuresDe = s => s.creneaux ? JOURS.map(([j]) => s.creneaux.filter(c => c.startsWith(j.slice(0, 3))).map(c => c.split(' ')[1])) : HEURES;
+  const heures = i => heuresDe(parId(state.choix.sid))[i].map(h => `<button type="button" class="heure" data-action="heure" data-h="${h}" aria-pressed="false">${h}</button>`).join('');
+  const specimen = s => billet({ cls: 'specimen', titre: s.titre, haut: 'Spécimen', num: '····', talonQui: 'Votre talon', label: 'Spécimen de votre billet',
+    champs: [['Étudiant·e', `${s.court} ${s.nom.split(' ')[1][0]}.`], ['Date', JOURS[state.choix.jour][2]], ['Heure', state.choix.heure ? `<span class="num">${state.choix.heure}</span>` : '<span class="vide-champ">à choisir</span>'], ['Tarif', s.prix ? eur(s.prix) : 'Gratuit']],
+    talon: composteur('Émis à la réservation', false, true) });
 
-  V['client/reserver'] = p => {
-    const s = parId(p.get('id')), quand = p.get('quand') || 'Ven. 11 déc., 10:00';
+  V['client/emettre'] = p => {
+    if (!existe(p.get('id'))) return V['client/service'](p);
+    const s = parId(p.get('id')), j = Number(p.get('j')), h = p.get('h');
+    if (!Number.isInteger(j) || !(heuresDe(s)[j] || []).includes(h)) return `<div class="vide">${ic('calendar-clock')}<b>Ce créneau est indisponible</b><p>Il a peut-être été pris entre-temps.</p><a class="bouton petit" href="#client/service?id=${s.id}">Choisir un autre créneau</a></div>`;
     return `
-    <a class="fil" href="#client/service?id=${s.id}">${ic('arrow-left')}Retour au service</a>
-    <div class="tete"><div><h1>Réserver <em>avec ${s.court}</em></h1><p>${s.titre} · ${quand}</p></div></div>
-    <div class="cote">
-      <form class="grille" data-form="paiement" style="gap:20px">
-        <div class="carte grille" style="gap:16px">
-          <h3>Votre carte</h3>
-          <div class="fichier">${ic('credit-card')}<div><b>Visa se terminant par 4242</b><span class="discret">Expire 08/28 · carte de démonstration</span></div><span class="tag vert">${ic('check')}Enregistrée</span></div>
-          <div class="garanti">${ic('lock')}<span>${s.prix ? `<b>${eur(s.prix)} payés maintenant, conservés par Au Bon Étudiant.</b> Ils ne sont versés à ${s.court} qu’après votre double confirmation, ou 48 h après la séance sans contestation.` : '<b>Service gratuit.</b>'} La caution de 20 € est une empreinte bancaire : elle n’est prélevée qu’en cas d’absence sans prévenir, non contestée sous 48 h.</span></div>
-        </div>
-        <div class="carte grille" style="gap:14px">
-          <h3>Un mot pour ${s.court}</h3>
-          <label class="champ"><span>Facultatif</span><textarea id="mot" name="mot" placeholder="Ce qu’il faut savoir avant la séance">${s.metier === 'sante' ? 'Je cours 3 fois par semaine, petite gêne au mollet droit.' : ''}</textarea></label>
-        </div>
-        <label class="carte interrupteur" style="padding:18px 24px"><span>J’accepte les conditions d’annulation : gratuite jusqu’à 24 h avant, et la caution en cas d’absence sans prévenir.</span><input type="checkbox" id="cgv" required></label>
-        <button class="bouton plein" type="submit">${ic('lock')}Confirmer la réservation</button>
-      </form>
-      <aside class="collant carte grille" style="gap:14px">
-        <div style="display:flex;gap:12px;align-items:center"><span class="mono">${s.ini}</span><div style="display:grid"><b>${s.titre}</b><span class="discret">${s.nom}</span></div></div>
-        <div class="sep" style="margin:4px 0"></div>
-        <div class="recap">
-          <div><span>Quand</span><b>${quand}</b></div>
-          <div><span>Où</span><b>${s.ou.split(' ·')[0]}</b></div>
-          <div><span>Gratification</span><b class="num">${eur(s.prix)}</b></div>
-          <div><span>Caution (empreinte)</span><b class="num">20 €</b></div>
-          <div class="total"><span>Payé aujourd’hui</span><b class="num">${s.prix ? eur(s.prix) : '0 €'}</b></div>
-        </div>
-      </aside>
-    </div>`;
-  };
-
-  V['client/confirmee'] = p => {
-    const r = state.resas.find(x => x.id === p.get('r'));
-    if (!r) return `<div class="vide">${ic('calendar')}<b>Aucune demande en cours</b><p>Choisissez un service et un créneau pour envoyer une demande.</p><a class="bouton petit" href="#client/explorer">Explorer les services</a></div>`;
-    const s = parId(r.sid); p = new URLSearchParams({ quand: r.quand });
-    return `<div class="carte confirmation"><span class="rond">${ic('send')}</span><h2>Demande envoyée à ${s.court}.</h2><p>${s.court} a reçu votre demande pour ${esc(p.get('quand') || 'vendredi 11 déc., 10:00')}. Dès qu’elle accepte, vous recevez une confirmation, puis un rappel la veille.${s.prix ? ` Vos ${eur(s.prix)} restent conservés jusqu’à la validation de la séance.` : ''}</p><div class="puces" style="justify-content:center"><a class="bouton" href="#client/reservations">Voir mes réservations</a><a class="bouton second" href="#client/messages?fil=${s.id}">Écrire à ${s.court}</a></div></div>`;
-  };
-
-  const STATUT = {
-    confirme: ['vert', 'circle-check', 'Confirmée'], reserve: ['ambre', 'hourglass', 'En attente de l’étudiante'],
-    aconfirmer: ['rouge', 'circle-help', 'À confirmer'], termine: ['', 'check', 'Terminée'], annule: ['', 'circle-x', 'Annulée']
-  };
-  V['client/reservations'] = p => {
-    const onglet = p.get('o') || 'venir';
-    const venir = state.resas.filter(r => ['confirme', 'reserve'].includes(r.statut));
-    const passees = state.resas.filter(r => !['confirme', 'reserve'].includes(r.statut));
-    const liste = onglet === 'venir' ? venir : passees;
-    return `
-    <div class="tete"><div><h1>Mes <em>réservations</em></h1><p>Le paiement reste bloqué jusqu’à ce que vous confirmiez la séance tous les deux.</p></div><a class="bouton" href="#client/explorer">${ic('plus')}Nouvelle réservation</a></div>
-    <div class="onglets-app" role="tablist"><button role="tab" type="button" data-action="onglet-resa" data-o="venir" aria-selected="${onglet === 'venir'}">À venir (${venir.length})</button><button role="tab" type="button" data-action="onglet-resa" data-o="passees" aria-selected="${onglet === 'passees'}">Passées (${passees.length})</button></div>
-    <div class="grille" style="gap:12px">${liste.map(r => {
-      const s = parId(r.sid), [c, i, l] = STATUT[r.statut];
-      let actions = '';
-      if (r.statut === 'confirme') actions = `<a class="bouton petit second" href="#client/messages?fil=${s.id}">${ic('message-square')}Écrire</a><button class="bouton petit second" type="button" data-action="annuler" data-id="${r.id}">Annuler</button>`;
-      if (r.statut === 'reserve') actions = `<button class="bouton petit second" type="button" data-action="annuler" data-id="${r.id}">Annuler</button>`;
-      if (r.statut === 'aconfirmer') actions = `<button class="bouton petit" type="button" data-action="confirmer" data-id="${r.id}">Elle a eu lieu</button><button class="bouton petit second" type="button" data-action="signaler">Signaler un problème</button>`;
-      if (r.statut === 'termine') actions = r.avis ? `<span class="etoiles" aria-label="Votre note : ${r.avis} sur 5">${ic('star').repeat(r.avis)}</span>${r.photo ? `<a class="bouton petit second" href="#client/avis?id=${r.id}">${ic('eye')}Modifier l’autorisation photo</a>` : ''}` : `<a class="bouton petit" href="#client/avis?id=${r.id}">${ic('star')}Laisser un avis</a>`;
-      return `<div class="carte resa"><span class="quand"><span>${r.jour}</span><b class="num">${r.num}</b></span><div class="corps"><b>${s.titre}</b><span class="discret">${s.nom} · ${r.quand} · ${eur(s.prix)}</span>${r.texte ? `<span class="citation">« ${esc(r.texte)} »</span>` : ''}<span class="puces"><span class="tag ${c}">${ic(i)}${l}</span>${r.statut === 'aconfirmer' ? `<span class="minuteur-l">${ic('clock')}Validation automatique dans 22&nbsp;h</span>` : ''}</span></div><div class="actions">${actions}</div></div>`;
-    }).join('') || `<div class="vide">${ic('calendar')}<b>Rien à afficher ici</b><p>Vos séances apparaîtront dans cet onglet.</p></div>`}</div>`;
-  };
-
-  V['client/avis'] = p => {
-    const r = state.resas.find(x => x.id === (p.get('id') || 'r3'));
-    if (!r || !['termine', 'aconfirmer'].includes(r.statut)) return `<div class="vide">${ic('calendar-clock')}<b>Cette séance n’a pas encore eu lieu</b><p>Vous pourrez laisser un avis une fois la séance passée.</p><a class="bouton petit" href="#client/reservations">Mes réservations</a></div>`;
-    const s = parId(r.sid);
-    state.consent = r.photo || 'prive';
-    return `
-    <a class="fil" href="#client/reservations?o=passees">${ic('arrow-left')}Mes réservations</a>
-    <div class="tete"><div><h1>Comment s’est passée <em>la séance avec ${s.court} ?</em></h1><p>${s.titre} · ${r.quand}. Votre avis rejoint son portfolio vérifié.</p></div></div>
-    <form class="cote" data-form="avis" data-id="${r.id}">
+    <a class="fil" href="#client/service?id=${s.id}">${ic('arrow-left')}Changer de créneau</a>
+    <div class="tete"><div><h1>Émettre <em>votre billet</em></h1><p>${s.titre} avec ${s.court} · ${JOURS[j][2]}, ${h}</p></div></div>
+    <form class="cote" data-form="emettre" data-id="${s.id}" data-j="${j}" data-h="${h}">
       <div class="grille" style="gap:20px">
-        <div class="carte grille" style="gap:14px"><h3>Votre note</h3><div class="note-choix" role="radiogroup" aria-label="Note sur 5">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="false" aria-label="${n} sur 5" data-action="note" data-n="${n}">${ic('star')}</button>`).join('')}</div>
-          <div class="puces">${['Ponctuelle', 'À l’écoute', 'Travail soigné', 'Bons conseils', 'Je reviendrai'].map((t, i) => `<button type="button" class="puce" data-action="bascule" aria-pressed="${i < 2}">${t}</button>`).join('')}</div></div>
-        <div class="carte"><label class="champ"><span>Votre avis, en quelques mots</span><textarea id="avis-txt" name="avis">Coupe exactement comme je voulais, et Inès a pris le temps de m’expliquer l’entretien.</textarea></label></div>
         <div class="carte grille" style="gap:14px">
-          <h3>La photo de la séance</h3>
-          <p class="discret">${s.court} a pris une photo du résultat. Choisissez ce qu’elle peut en faire. Vous pourrez changer d’avis à tout moment.</p>
-          <div class="segment" role="radiogroup" aria-label="Usage de la photo">${[['prive', 'Usage privé'], ['floute', 'Visage flouté'], ['public', 'Publication complète']].map(([k, l]) => `<button type="button" role="radio" data-action="consent" data-c="${k}" aria-checked="${state.consent === k}">${l}</button>`).join('')}</div>
-          <p class="discret" id="consent-txt">${consentTxt()}</p>
+          <h3>Paiement et caution</h3>
+          <div class="fichier">${ic('credit-card')}<div><b>Visa se terminant par 4242</b><span class="discret">Carte de démonstration</span></div><span class="tag vert">${ic('check')}Enregistrée</span></div>
+          <div class="garanti">${ic('lock')}<span>${s.prix ? `<b>${eur(s.prix)} payés maintenant, conservés par Au Bon Étudiant.</b> Ils sont versés à ${s.court} quand vos deux talons sont réunis, ou 48&nbsp;h après la séance sans contestation.` : '<b>Billet gratuit.</b>'} La caution de 20&nbsp;€ est une empreinte : rien n’est prélevé si vous venez.</span></div>
         </div>
-        <button class="bouton plein" type="submit">Publier mon avis</button>
+        <div class="carte"><label class="champ"><span>Un mot pour ${s.court} (facultatif)</span><textarea id="mot" name="mot" placeholder="Ce qu’il faut savoir avant la séance">${s.metier === 'sante' ? 'Je cours 3 fois par semaine, petite gêne au mollet droit.' : ''}</textarea></label></div>
+        <label class="carte interrupteur" style="padding:18px 24px"><span>J’accepte les conditions : annulation gratuite jusqu’à 24&nbsp;h avant, caution en cas d’absence sans prévenir.</span><input type="checkbox" id="cgv" required></label>
+        <button class="bouton plein" type="submit">${ic('ticket')}Émettre mon billet</button>
       </div>
-      <aside class="collant carte grille" style="gap:14px"><div id="apercu-photo">${apercuPhoto()}</div><b>Aperçu dans son portfolio</b><p class="discret">Rattaché à la séance du 9 déc. Photo et avis disparaissent si vous retirez votre accord.</p></aside>
+      <aside class="collant">${billet({ cls: 'specimen', titre: s.titre, haut: `${JOURS[j][2]} · ${h}`, num: '····', talonQui: 'Votre talon', champs: [['Étudiant·e', `${s.court} ${s.nom.split(' ')[1][0]}.`], ['Lieu', s.lieu], ['Tarif', s.prix ? eur(s.prix) : 'Gratuit'], ['Caution', '20 € · empreinte']], talon: composteur('Émis à la réservation', false, true) })}</aside>
     </form>`;
   };
-  const apercuPhoto = () => state.consent === 'prive' ? `<span class="vign prive">${ic('lock')}<b>Photo privée</b><span>Inès la garde pour elle</span></span>` : state.consent === 'floute' ? vignette('flou') : `<span class="vign-flou-wrap"><span class="vign flou net"></span><span class="tag">${ic('eye')}Publication complète</span></span>`;
-  const consentTxt = () => ({ prive: 'Seule Inès garde la photo, elle n’apparaît nulle part.', floute: 'La photo apparaît dans son portfolio avec votre visage flouté.', public: 'La photo apparaît telle quelle dans son portfolio.' }[state.consent]);
+
+  V['client/emis'] = p => {
+    const b = billetDe(p.get('b'));
+    if (!b) return `<div class="vide">${ic('ticket')}<b>Aucun billet émis</b><p>Choisissez un billet au guichet.</p><a class="bouton petit" href="#client/guichet">Aller au guichet</a></div>`;
+    const s = parId(b.sid);
+    return `<div class="emission"><div class="fente" aria-hidden="true"></div><div class="imprime">${billetClient(b, false)}</div>
+      <h1>Billet N° ${b.num} émis.</h1><p>${s.court} reçoit votre demande pour ${b.date.toLowerCase()}, ${b.heure}. Dès qu’elle confirme, votre billet passe au rouge.${s.prix ? ` Vos ${eur(s.prix)} restent conservés jusqu’à la réunion des talons.` : ''}</p>
+      <div class="puces" style="justify-content:center"><a class="bouton" href="#client/accueil">Voir mes billets</a><a class="bouton second" href="#client/messages?fil=${s.id}">Écrire à ${s.court}</a></div></div>`;
+  };
+
+  V['client/talons'] = () => {
+    const reunis = state.billets.filter(b => b.statut === 'reuni');
+    const annules = state.billets.filter(b => b.statut === 'annule');
+    return `
+    <div class="tete"><div><h1>Mes <em>talons</em></h1><p>Chaque talon gardé est une séance honorée. Signez-le pour laisser votre avis : il rejoint le portfolio de l’étudiant.</p></div></div>
+    <div class="bilan-talons"><div><b class="num">${reunis.length}</b><span>talons réunis</span></div><div><b class="num">${reunis.filter(b => b.avis).length}</b><span>talons signés</span></div><div><b class="num">${new Set(reunis.map(b => b.sid)).size}</b><span>étudiants aidés</span></div></div>
+    <div class="collection">${reunis.map(talonMini).join('')}</div>
+    ${annules.length ? `<h2 class="sec">Billets annulés</h2>${annules.map(b => billetClient(b, false)).join('')}` : ''}
+    <p class="demo-note">Talons de démonstration.</p>`;
+  };
+
+  V['client/talon'] = p => {
+    const b = billetDe(p.get('id'));
+    if (!b || b.statut !== 'reuni') return `<div class="vide">${ic('calendar-clock')}<b>Ce talon n’est pas encore à signer</b><p>On signe son talon une fois la séance passée et les deux talons réunis.</p><a class="bouton petit" href="#client/accueil">Mes billets</a></div>`;
+    const s = parId(b.sid); state.consentTmp = b.photo || 'prive';
+    return `
+    <a class="fil" href="#client/talons">${ic('arrow-left')}Mes talons</a>
+    <div class="tete"><div><h1>Signer <em>votre talon</em></h1><p>${s.titre} avec ${s.court} · ${b.date}. Votre signature devient un avis vérifié dans son portfolio.</p></div></div>
+    <form class="cote" data-form="signer" data-id="${b.id}">
+      <div class="grille" style="gap:20px">
+        <div class="carte grille" style="gap:14px"><h3>Votre note</h3><div class="note-choix" role="radiogroup" aria-label="Note sur 5">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${b.avis === n}" aria-label="${n} sur 5" data-action="note" data-n="${n}" class="${b.avis >= n ? 'on' : ''}">${ic('star')}</button>`).join('')}</div>
+          <div class="puces">${['Ponctuel·le', 'À l’écoute', 'Travail soigné', 'Bons conseils', 'Je reviendrai'].map((t, i) => `<button type="button" class="puce" data-action="bascule" aria-pressed="${i < 2}">${t}</button>`).join('')}</div></div>
+        <div class="carte"><label class="champ"><span>Votre avis, en quelques mots</span><textarea id="avis-txt" name="avis">${esc(b.texte || '')}</textarea></label></div>
+        <div class="carte grille" style="gap:14px">
+          <h3>La photo de la séance</h3>
+          <p class="discret">${s.court} a pris une photo du résultat. Choisissez ce qu’elle peut en faire ; vous pourrez changer d’avis à tout moment.</p>
+          <div class="segment" role="radiogroup" aria-label="Usage de la photo">${[['prive', 'Usage privé'], ['floute', 'Visage flouté'], ['public', 'Publication complète']].map(([k, l]) => `<button type="button" role="radio" data-action="consent" data-c="${k}" aria-checked="${state.consentTmp === k}">${l}</button>`).join('')}</div>
+        </div>
+        <button class="bouton plein" type="submit">${ic('pen-tool')}Signer mon talon</button>
+      </div>
+      <aside class="collant grille prioritaire" style="gap:12px">
+        <div class="talon-signe">${guilloche}<span class="t-qui">Talon de Léa</span><b class="t-num num">N° ${b.num}</b><b class="t-titre">${s.titre}</b><span class="t-q">${s.court} · ${b.date}</span><div id="apercu-photo">${apercuPhoto()}</div><span class="signature">Léa M.</span></div>
+        <p class="discret">Photo et avis disparaissent du portfolio si vous retirez votre accord.</p>
+      </aside>
+    </form>`;
+  };
+  const apercuPhoto = () => vignette({ prive: 'prive', floute: 'flou', public: 'net' }[state.consentTmp]);
 
   V['client/messages'] = p => messagerie('client', p);
   V['etudiant/messages'] = p => messagerie('etudiant', p);
@@ -369,12 +383,12 @@
     if (p && p.get('fil')) { const f = p.get('fil'), s = S.find(x => x.id === f); const i = convs.findIndex(x => x.ini === f || (s && x.nom === s.nom)); if (i >= 0) state.conv = i; }
     const c = convs[state.conv] || convs[0];
     return `
-    <div class="tete"><div><h1><em>Messages</em></h1><p>Restez dans l’app : vos échanges servent de preuve en cas de litige.</p></div></div>
+    <div class="tete"><div><h1><em>Messages</em></h1><p>Chaque échange est rattaché à son billet : il sert de preuve en cas de litige.</p></div></div>
     <div class="messagerie">
       <div class="convs">${convs.map((x, i) => `<button type="button" class="conv" data-action="conv" data-i="${i}" aria-current="${x === c}"><span class="mono">${x.ini}</span><div><b>${x.nom}</b><span>${esc(x.fil[x.fil.length - 1][1])}</span></div></button>`).join('')}</div>
       <section class="fil-msg" aria-label="Conversation avec ${c.nom}">
-        <div class="tete-fil"><span class="mono">${c.ini}</span><div><b>${c.nom}</b><span class="discret">${c.sujet}</span></div>${verifie}</div>
-        <div class="bulles" id="bulles" role="log" aria-live="polite">${c.fil.map(([t, m]) => t === 'sys' ? `<p class="bulle sys">${ic('info')}${esc(m)}</p>` : `<p class="bulle ${t}">${esc(m)}</p>`).join('')}</div>
+        <div class="tete-fil"><span class="mono">${c.ini}</span><div><b>${c.nom}</b><span class="discret">${c.sujet}</span></div><span class="tag vert">${ic('badge-check')}Vérifié</span></div>
+        <div class="bulles" id="bulles" role="log" aria-live="polite">${c.fil.map(([t, m]) => t === 'sys' ? `<p class="bulle sys">${ic('ticket')}${esc(m)}</p>` : `<p class="bulle ${t}">${esc(m)}</p>`).join('')}</div>
         <div class="rapides">${(role === 'client' ? ['J’arrive dans 10 min', 'Merci !', 'Je dois décaler'] : ['À tout à l’heure !', 'Pouvez-vous préciser ?', 'Merci pour votre retour']).map(t => `<button type="button" class="puce" data-action="rapide">${t}</button>`).join('')}</div>
         <form class="saisie" data-form="message"><label class="sr" for="msg">Votre message</label><input id="msg" name="msg" placeholder="Écrire à ${c.nom.split(' ')[0]}…" autocomplete="off"><button class="bouton petit" type="submit">${ic('send')}<span class="sr">Envoyer</span></button></form>
       </section>
@@ -382,66 +396,65 @@
   }
 
   // ---------- Vues étudiant ----------
+  const soucheCarte = c => billet({ cls: 'souche-c' + (c.statut === 'confirme' ? ' grand' : ''), titre: c.service, haut: `${c.date} · ${c.heure}`, num: c.num, talonQui: 'Souche de Clara', label: `Souche N° ${c.num}`,
+    champs: [['Client·e', c.nom], ['Heure', `<span class="num">${c.heure}</span>`], ['Lieu', 'Institut, salle 3'], ['Tuteur', 'M. Garnier']],
+    etat: palier(state.composte && c.statut === 'confirme' ? 'areunir' : c.statut),
+    talon: composteur(state.composte ? 'Léa a composté à 18:27' : 'Léa composte en arrivant', state.composte) });
+
   V['etudiant/accueil'] = () => {
+    const ce = state.souches.find(c => c.statut === 'confirme');
     const reste = state.seuil - state.points;
     return `
-    <div class="tete"><div><h1>Bonjour Clara,<br><em>belle semaine en vue.</em></h1><p>${state.demandes.length ? `${state.demandes.length} demande${state.demandes.length > 1 ? 's' : ''} attend${state.demandes.length > 1 ? 'ent' : ''} votre réponse.` : 'Toutes les demandes ont une réponse.'}</p></div><a class="bouton" href="#etudiant/annonce">${ic('plus')}Publier une annonce</a></div>
+    <div class="tete"><div><h1>Votre carnet, <em>Clara.</em></h1><p>Vous gardez la souche de chaque billet. ${state.demandes.length ? `${state.demandes.length} billet${state.demandes.length > 1 ? 's' : ''} demandé${state.demandes.length > 1 ? 's' : ''} attend${state.demandes.length > 1 ? 'ent' : ''} votre émission.` : 'Toutes les demandes ont une réponse.'}</p></div><a class="bouton" href="#etudiant/vente">${ic('plus')}Mettre des billets en vente</a></div>
     <div class="cote">
-      <div class="grille" style="gap:20px">
-        ${live('Massage sportif avec Léa', 'Aujourd’hui 18:30 · salle 3 de l’institut · tuteur : M. Garnier', `<a class="bouton petit second" href="#etudiant/messages?fil=LM">${ic('message-square')}Écrire à Léa</a>${state.etapeLive === 3 ? `<span class="tag nuit">${ic('circle-check')}Séance en cours</span>` : `<button class="bouton petit second" type="button" data-action="commencer">${ic('check')}Commencer la séance</button>`}`)}
-        <div class="carte">
-          <h3>Demandes à traiter</h3>
-          <div id="demandes">${demandes()}</div>
-        </div>
-        <div class="carte">
-          <h3>Ce mois-ci</h3>
-          <div class="resume" style="margin-top:14px"><div><b>11</b><span>séances honorées</span></div><div><b>4,9</b><span>note moyenne</span></div><div><b>100 %</b><span>présence</span></div></div>
-          <p class="demo-note" style="margin-top:12px">Chiffres de démonstration.</p>
-        </div>
+      <div class="grille" style="gap:24px">
+        ${ce ? `<section aria-label="Ce soir">${soucheCarte(ce)}<div class="sous-billet"><a class="bouton petit second" href="#etudiant/messages?fil=LM">${ic('message-square')}Écrire à Léa</a>${state.composte ? '<span class="tag vert">' + ic('circle-check') + 'Léa est arrivée, séance en cours</span>' : '<span class="discret">Le talon de Léa sera composté à son arrivée.</span>'}</div></section>` : ''}
+        <section class="carte"><h3>Billets demandés</h3><div id="demandes">${demandesHtml()}</div></section>
+        <section class="carte"><h3>Souches de la semaine</h3><ul class="souches">${state.souches.filter(c => c !== ce).map(c => `<li><span class="s-num num">N° ${c.num}</span><div><b>${c.service}</b><span class="discret">${c.nom} · ${c.date}, ${c.heure}</span></div><span class="tag ${c.statut === 'reuni' ? 'vert' : 'rouge'}">${ic(c.statut === 'reuni' ? 'check' : 'calendar-clock')}${c.statut === 'reuni' ? 'Talons réunis' : 'À venir'}</span></li>`).join('')}</ul></section>
       </div>
       <aside class="collant grille">
         <div class="carte grille" style="gap:14px">
-          <h3>Vos points</h3>
-          <div style="display:flex;align-items:flex-end;gap:12px">${chiffres(state.points)}<span class="discret num" style="padding-bottom:6px">/ ${state.seuil.toLocaleString('fr-FR')} pts</span></div>
+          <h3>Talons rendus</h3>
+          <div class="ligne-chiffres">${chiffres(state.points)}<span class="discret num">/ ${state.seuil.toLocaleString('fr-FR')} pts</span><span class="sr">${state.points} points sur ${state.seuil}</span></div>
           <div class="jauge"><i style="width:${Math.min(100, state.points / state.seuil * 100)}%"></i></div>
-          <p class="discret">${reste > 0 ? `Encore ${Math.ceil(reste / 150)} séances gratuites avant votre carte de 20 €.` : 'Seuil atteint : votre carte de 20 € vous attend.'}</p>
-          ${carteCadeau(20, reste > 0 ? `Se débloque à ${state.seuil.toLocaleString('fr-FR')} points` : 'Prête à être échangée', reste > 0)}
+          <p class="discret">${reste > 0 ? `Chaque talon rendu sur un billet gratuit vaut 150 points. Encore ${Math.ceil(reste / 150)} avant votre carte de 20 €.` : 'Seuil atteint : votre carte de 20 € vous attend.'}</p>
+          ${carteCadeau(20, reste > 0 ? 'Se débloque à 1 500 points' : 'Prête à être échangée', reste > 0)}
           <a class="bouton second plein" href="#etudiant/portefeuille">Ouvrir le portefeuille</a>
         </div>
-        <a class="carte" href="#etudiant/verification" style="text-decoration:none;display:flex;gap:12px;align-items:center">${ic('badge-check')}<span style="display:grid;flex:1"><b>Statut vérifié</b><span class="discret">Certificat 2026-2027 valable jusqu’au 31 août</span></span>${ic('chevron-right')}</a>
+        <a class="carte lien-carte" href="#etudiant/portfolio">${ic('image')}<span><b>Talons signés</b><span class="discret">6 réalisations dans votre portfolio</span></span>${ic('chevron-right')}</a>
+        <a class="carte lien-carte" href="#etudiant/verification">${ic('badge-check')}<span><b>Autorisée à émettre</b><span class="discret">Statut vérifié jusqu’au 31 août 2027</span></span>${ic('chevron-right')}</a>
       </aside>
     </div>`;
   };
-  const demandes = () => state.demandes.length ? state.demandes.map(d => `
-    <div class="demande"><span class="mono">${d.ini}</span><div class="corps"><b>${d.nom} · ${d.service}</b><span class="discret">${d.quand} · gratuit, +150 pts</span><span class="discret">« ${d.note} »</span></div>
-    <div class="actions"><button class="bouton petit" type="button" data-action="accepter" data-id="${d.id}">${ic('check')}Accepter</button><button class="bouton petit second" type="button" data-action="refuser" data-id="${d.id}">Refuser</button></div></div>`).join('')
-    : `<div class="vide" style="margin-top:14px">${ic('circle-check')}<b>Tout est à jour</b><p>Les nouvelles demandes s’afficheront ici.</p></div>`;
+  const demandesHtml = () => state.demandes.length ? state.demandes.map(d => `
+    <div class="demande"><span class="mono">${d.ini}</span><div class="corps"><b>${d.nom} · ${d.service}</b><span class="discret">${d.date}, ${d.heure} · ${d.prix ? eur(d.prix) : 'gratuit, +150 pts'}</span><span class="discret">« ${esc(d.note)} »</span></div>
+    <div class="actions"><button class="bouton petit" type="button" data-action="accepter" data-id="${d.id}">${ic('ticket')}Émettre le billet</button><button class="bouton petit second" type="button" data-action="refuser" data-id="${d.id}">Refuser</button></div></div>`).join('')
+    : `<div class="vide" style="margin-top:14px">${ic('circle-check')}<b>Tout est à jour</b><p>Les nouvelles demandes de billet s’afficheront ici.</p></div>`;
 
   V['etudiant/agenda'] = () => {
-    const jours = [['Lun', 7], ['Mar', 8], ['Mer', 9], ['Jeu', 10], ['Ven', 11], ['Sam', 12]];
-    const ev = { '0-14': ['ok', 'Massage sportif', 'Sofia R.'], '1-10': ['ok', 'Bilan postural', 'Thomas B.'], '2-16': ['libre', 'Créneau libre', 'Publié'], '3-18': ['ok', 'Massage sportif', 'Léa M. · 18:30'], '5-10': ['libre', 'Créneau libre', 'Publié'] };
-    if (state.demandes.find(d => d.id === 'd1')) ev['4-10'] = ['attente', 'Demande', 'Marc D.']; else if (state.accepte?.d1) ev['4-10'] = ['ok', 'Bilan postural', 'Marc D.'];
-    if (state.demandes.find(d => d.id === 'd2')) ev['5-14'] = ['attente', 'Demande', 'Sofia R.']; else if (state.accepte?.d2) ev['5-14'] = ['ok', 'Massage sportif', 'Sofia R.'];
-    const place = (quand, type, titre, qui) => { const m = quand.match(/(\d+) déc\.,? (\d+):(\d+)/); if (!m) return; const j = jours.findIndex(x => x[1] === +m[1]); if (j >= 0) ev[`${j}-${+m[2]}`] = [type, titre, `${qui} · ${m[2]}:${m[3]}`]; };
-    state.demandes.filter(d => d.resa).forEach(d => place(d.quand, 'attente', 'Demande', d.nom));
-    state.resas.filter(r => r.sid && parId(r.sid).nom === 'Clara Lefèvre' && r.statut === 'confirme' && r.id !== 'r1').forEach(r => place(r.quand, 'ok', parId(r.sid).titre, 'Léa M.'));
-    let g = '<div></div>' + jours.map(([j, n], i) => `<div class="jh${i === 3 ? ' auj' : ''}">${j}.<b class="num">${n}</b></div>`).join('');
+    const jours = [['Lun.', 7], ['Mar.', 8], ['Mer.', 9], ['Jeu.', 10], ['Ven.', 11], ['Sam.', 12]];
+    const ev = {};
+    (state.enVente || ['Mer 16:00', 'Sam 10:00']).forEach(c => { const [j, h] = c.split(' '); const i = jours.findIndex(x => x[0].startsWith(j)); if (i >= 0) ev[`${i}-${parseInt(h, 10)}`] = ['libre', 'En vente', `1 billet · ${h}`]; });
+    const place = (date, heure, type, titre, qui) => { const m = String(date).match(/(\d+)/); const j = jours.findIndex(x => m && x[1] === +m[1]); if (j >= 0) ev[`${j}-${parseInt(heure, 10)}`] = [type, titre, `${qui} · ${heure}`]; };
+    state.souches.forEach(c => place(c.date, c.heure, 'ok', c.service.split(' ').slice(0, 2).join(' '), c.nom.split(' ')[0]));
+    state.demandes.forEach(d => place(d.date, d.heure, 'attente', 'Demandé', d.nom.split(' ')[0]));
+    let g = '<div></div>' + jours.map(([j, n], i) => `<div class="jh${i === 3 ? ' auj' : ''}">${j}<b class="num">${n}</b></div>`).join('');
     for (let h = 9; h <= 19; h++) {
-      g += `<div class="h">${h}:00</div>`;
+      g += `<div class="h num">${h}:00</div>`;
       jours.forEach((_, i) => { const e = ev[`${i}-${h}`]; g += `<div class="c">${e ? `<span class="creneau ${e[0]}"><b>${e[1]}</b>${e[2]}</span>` : ''}</div>`; });
     }
     return `
-    <div class="tete"><div><h1>Agenda <em>du 7 au 12 décembre</em></h1><p>Vos créneaux publiés, vos séances et les demandes à confirmer.</p></div><a class="bouton second" href="#etudiant/annonce">${ic('plus')}Ajouter des créneaux</a></div>
-    <div class="semaine" role="table" aria-label="Semaine du 7 décembre">${g}</div>
-    <div class="legende"><span><i style="background:var(--rouge)"></i>Séance confirmée</span><span><i style="background:#FBF0DC;box-shadow:inset 0 0 0 1px #EBCF9A"></i>Demande en attente</span><span><i style="border:1px dashed var(--brume)"></i>Créneau libre</span></div>
-    ${state.demandes.length ? `<div class="carte" style="margin-top:24px"><h3>Demandes en attente</h3><div id="demandes">${demandes()}</div></div>` : ''}`;
+    <div class="tete"><div><h1>Agenda <em>du 7 au 12 décembre</em></h1><p>Billets vendus, billets demandés et billets encore en vente.</p></div><a class="bouton second" href="#etudiant/vente">${ic('plus')}Mettre des billets en vente</a></div>
+    <div class="semaine-cadre"><div class="semaine" role="table" aria-label="Semaine du 7 décembre">${g}</div></div>
+    <div class="legende"><span><i style="background:var(--rouge)"></i>Billet confirmé</span><span><i style="background:#FBF0DC;box-shadow:inset 0 0 0 1px #EBCF9A"></i>Billet demandé</span><span><i style="border:1px dashed #B79EA5"></i>Billet en vente</span></div>
+    ${state.demandes.length ? `<section class="carte" style="margin-top:24px"><h3>Billets demandés</h3><div id="demandes">${demandesHtml()}</div></section>` : ''}`;
   };
 
-  V['etudiant/annonce'] = p => {
+  V['etudiant/vente'] = p => {
     if (p.get('q')) state.pub.titre = p.get('q');
     const pub = state.pub;
     return `
-    <div class="tete"><div><h1>Publier <em>une annonce</em></h1><p>Votre annonce est publiée dès que votre niveau correspond au service. Vous gardez la main sur vos créneaux.</p></div></div>
+    <div class="tete"><div><h1>Mettre des billets <em>en vente</em></h1><p>Un créneau coché devient un billet au guichet. Votre annonce est publiée si votre niveau correspond au service.</p></div></div>
     <form class="cote" data-form="publier">
       <div class="grille" style="gap:20px">
         <div class="carte grille" style="gap:16px">
@@ -450,116 +463,112 @@
             <label class="champ"><span>Métier</span><select id="p-metier" data-pub="metier">${Object.entries(METIERS).map(([k, [, l]]) => `<option value="${k}" ${k === pub.metier ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
             <label class="champ"><span>Durée</span><select id="p-duree" data-pub="duree">${['30 min', '45 min', '1 h', '1 h 30', '2 h'].map(d => `<option ${d === pub.duree ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
           </div>
-          <label class="champ"><span>Titre de l’annonce</span><input id="p-titre" data-pub="titre" value="${esc(pub.titre)}" maxlength="60"><small>Clair et concret, comme on le dirait à un ami.</small></label>
+          <label class="champ"><span>Titre du billet</span><input id="p-titre" data-pub="titre" value="${esc(pub.titre)}" maxlength="60"><small>Clair et concret, comme on le dirait à un ami.</small></label>
           <label class="champ"><span>Lieu</span><select id="p-lieu" data-pub="lieu">${['À l’institut', 'À l’école', 'Chez moi', 'À domicile', 'À distance'].map(d => `<option ${d === pub.lieu ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
-          <div class="conforme" id="conforme">${ic('circle-check')}Niveau conforme : 3e année de kinésithérapie, séance encadrée par l’institut.</div>
+          <div class="conforme ${lieuOk(pub) ? '' : 'non'}" id="conforme">${ic(lieuOk(pub) ? 'circle-check' : 'triangle-alert')}${msgConforme(pub)}</div>
         </div>
         <div class="carte grille" style="gap:16px">
-          <h3>Votre rétribution</h3>
-          <div class="choix-type" role="radiogroup" aria-label="Type de service">
-            <button type="button" class="type" role="radio" data-action="type" data-t="gratuit" aria-checked="${pub.type === 'gratuit'}"><b>Gratuit</b><span>+150 points par séance honorée. Au seuil, une carte cadeau.</span></button>
-            <button type="button" class="type" role="radio" data-action="type" data-t="grat" aria-checked="${pub.type === 'grat'}"><b>Petite gratification</b><span>Le client paie à la réservation pour couvrir votre matériel.</span></button>
+          <h3>Le prix du billet</h3>
+          <div class="choix-type" role="radiogroup" aria-label="Prix du billet">
+            <button type="button" class="type" role="radio" data-action="type" data-t="gratuit" aria-checked="${pub.type === 'gratuit'}"><b>Billet gratuit</b><span>Chaque talon rendu vous rapporte 150 points. Au seuil, une carte cadeau.</span></button>
+            <button type="button" class="type" role="radio" data-action="type" data-t="grat" aria-checked="${pub.type === 'grat'}"><b>Petite gratification</b><span>Le client paie à l’émission ; vous recevez une carte cadeau quand les talons sont réunis.</span></button>
           </div>
           <div id="bloc-grat" ${pub.type === 'grat' ? '' : 'hidden'}>
-            <label class="curseur"><span class="discret">Montant demandé : <b id="p-montant-l" class="num">${pub.montant} €</b></span><input type="range" id="p-montant" data-pub="montant" min="5" max="40" step="1" value="${pub.montant}"></label>
+            <label class="curseur"><span class="discret">Prix du billet : <b id="p-montant-l" class="num">${pub.montant} €</b></span><input type="range" id="p-montant" data-pub="montant" min="5" max="40" step="1" value="${pub.montant}"></label>
             <div class="ventilation" id="ventilation">${ventilation()}</div>
           </div>
         </div>
         <div class="carte grille" style="gap:14px">
-          <h3>Vos créneaux de la semaine</h3>
+          <h3>Vos billets de la semaine <small class="discret" id="nb-billets">${pub.creneaux.length} billets</small></h3>
           <div class="creneaux-pub" role="group" aria-label="Créneaux">${['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'].map(j => `<div class="grille" style="gap:6px"><span class="jt">${j}.</span>${['10:00', '14:00', '18:00'].map(h => `<button type="button" data-action="creneau" data-c="${j} ${h}" aria-pressed="${pub.creneaux.includes(j + ' ' + h)}">${h}</button>`).join('')}</div>`).join('')}</div>
         </div>
         <p class="erreur" id="erreur-pub" role="alert" tabindex="-1" hidden></p>
-        <button class="bouton plein" type="submit">Publier l’annonce</button>
+        <button class="bouton plein" type="submit">${ic('store')}Mettre en vente</button>
       </div>
-      <aside class="collant carte apercu-annonce"><span class="etiquette">Aperçu côté client</span><div id="apercu">${apercu()}</div><p class="discret">Les clients voient aussi votre statut vérifié, vos avis et votre portfolio.</p></aside>
+      <aside class="collant grille prioritaire" style="gap:12px"><p class="etiquette">Votre billet au guichet</p><div id="apercu">${apercu()}</div><p class="discret">Les clients voient aussi votre statut vérifié et vos talons signés.</p></aside>
     </form>`;
   };
   const ventilation = () => {
-    const m = state.pub.montant, com = Math.round(m * 0.15 * 100) / 100, net = m - com;
-    return `<div><span>Payé par le client</span><b class="num">${eur(m)}</b></div><div><span>Commission Au Bon Étudiant (15 %, fictif)</span><b class="num">− ${com.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €</b></div><div class="net"><span>Ajouté à votre carte cadeau</span><b class="num">${net.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €</b></div>`;
+    const m = +state.pub.montant, com = Math.round(m * 15) / 100, net = m - com, f = x => x.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' €';
+    return `<div><span>Payé par le client</span><b class="num">${f(m)}</b></div><div><span>Commission Au Bon Étudiant (15 %, fictif)</span><b class="num">− ${f(com)}</b></div><div class="net"><span>En carte cadeau pour vous</span><b class="num">${f(net)}</b></div>`;
   };
-  const apercu = () => {
-    const p = state.pub;
-    return tuile({ id: 's1', ini: 'CL', titre: esc(p.titre || 'Titre de l’annonce'), court: 'Clara', filiere: 'Kinésithérapie', encadre: p.metier === 'sante' || p.metier === 'droit' ? 'oui' : '', ou: 'Paris 11e', prix: p.type === 'grat' ? +p.montant : 0 }).replace('class="tuile"', 'class="tuile" tabindex="-1"');
-  };
+  const apercu = () => { const p = state.pub; return vente({ ...parId('s1'), titre: esc(p.titre || 'Titre du billet'), lieu: p.lieu, prix: p.type === 'grat' ? +p.montant : 0, prochain: p.creneaux[0] ? p.creneaux[0].replace(' ', '. ') : 'à définir', encadre: p.metier === 'sante' ? 'oui' : '' }).replace('<a class="vente"', '<div class="vente"').replace(/<\/a>\s*$/, '</div>'); };
 
   V['etudiant/portfolio'] = () => `
-    <div class="tete"><div><h1>Mon portfolio <em>vérifié</em></h1><p>Chaque réalisation est rattachée à une séance honorée et à l’avis du client. C’est ce que voient les employeurs.</p></div><button class="bouton second" type="button" data-action="copier">${ic('paperclip')}Copier le lien public</button></div>
+    <div class="tete"><div><h1>Mes talons <em>signés</em></h1><p>Chaque réalisation est rattachée à un billet réuni et signée par le client. C’est ce que voient les employeurs.</p></div><button class="bouton second" type="button" data-action="copier">${ic('paperclip')}Copier le lien public</button></div>
     <div class="grille g3">
-      ${[
-        ['plan', 'Programme d’étirements après bilan', 'Marc, 52 ans · 28 nov.', 'public', '« Programme clair, je le fais tous les matins. »'],
-        ['flou', 'Massage sportif avant semi-marathon', 'Sofia, 29 ans · 21 nov.', 'floute', '« Jambes légères le jour J. Merci ! »'],
-        ['doc', 'Bilan postural et conseils au poste', 'Thomas, 34 ans · 14 nov.', 'public', '« Très à l’écoute, explications claires. »'],
-        ['plan', 'Récupération après entorse légère', 'Nadia, 27 ans · 7 nov.', 'prive', 'Avis privé, visible par vous seule'],
-        ['doc', 'Massage décontracturant du dos', 'Léa, 31 ans · 31 oct.', 'public', '« Ponctuelle et précise. »'],
-        ['flou', 'Séance de mobilité pour coureurs', 'Hugo, 24 ans · 24 oct.', 'floute', '« Les exercices m’ont vraiment aidé. »']
-      ].map(([v, t, q, c, a]) => `<article class="real">${vignette(v)}<b>${t}</b><span class="qui">${q}</span><p style="font-family:var(--serif);font-style:italic;font-size:17px;line-height:1.3">${a}</p><span class="puces"><span class="tag vert">${ic('badge-check')}Séance honorée</span><span class="tag">${ic(c === 'prive' ? 'lock' : c === 'floute' ? 'eye-off' : 'eye')}${{ public: 'Public', floute: 'Flouté', prive: 'Privé' }[c]}</span></span></article>`).join('')}
+      ${[['plan', 'Programme d’étirements après bilan', 'Marc, 52 ans', '0388', 'public', 'Programme clair, je le fais tous les matins.'],
+         ['flou', 'Massage sportif avant semi-marathon', 'Sofia, 29 ans', '0401', 'floute', 'Jambes légères le jour J. Merci !'],
+         ['doc', 'Bilan postural et conseils au poste', 'Thomas, 34 ans', '0405', 'public', 'Très à l’écoute, explications claires.'],
+         ['prive', 'Récupération après entorse légère', 'Nadia, 27 ans', '0372', 'prive', 'Avis privé, visible par vous seule.'],
+         ['doc', 'Massage décontracturant du dos', 'Léa, 31 ans', '0366', 'public', 'Ponctuelle et précise.'],
+         ['flou', 'Séance de mobilité pour coureurs', 'Hugo, 24 ans', '0351', 'floute', 'Les exercices m’ont vraiment aidé.']
+        ].map(([v, t, q, n, c, a]) => `<article class="real signe"><span class="r-num num">Talon N° ${n}</span>${vignette(v)}<b>${t}</b><p class="citation">« ${a} »</p><span class="signature-mini">${q.split(',')[0]}</span><span class="puces"><span class="tag vert">${ic('ticket')}Talons réunis</span><span class="tag">${ic(c === 'prive' ? 'lock' : c === 'floute' ? 'eye-off' : 'eye')}${{ public: 'Public', floute: 'Flouté', prive: 'Privé' }[c]}</span></span></article>`).join('')}
     </div>
     <p class="demo-note">Réalisations, prénoms et avis de démonstration. En santé, aucune photo n’est publiée sans accord écrit du patient et de l’institut.</p>`;
 
   V['etudiant/portefeuille'] = () => {
     const reste = state.seuil - state.points;
     return `
-    <div class="tete"><div><h1>Mon <em>portefeuille</em></h1><p>Vos points et vos gratifications deviennent des cartes cadeaux d’enseignes, achetées pour vous via un agrégateur.</p></div></div>
+    <div class="tete"><div><h1>Mon <em>portefeuille</em></h1><p>Les talons rendus deviennent des points, les points deviennent des cartes cadeaux d’enseignes, achetées pour vous via un agrégateur.</p></div></div>
     <div class="cote">
       <div class="grille" style="gap:20px">
         <div class="carte grille" style="gap:14px">
-          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px">${chiffres(state.points)}<span class="discret num" style="padding-bottom:6px">points sur ${state.seuil.toLocaleString('fr-FR')}</span></div>
+          <div class="ligne-chiffres">${chiffres(state.points)}<span class="discret num">points sur ${state.seuil.toLocaleString('fr-FR')}</span><span class="sr">${state.points} points sur ${state.seuil}</span></div>
           <div class="jauge"><i style="width:${Math.min(100, state.points / state.seuil * 100)}%"></i></div>
-          <p class="discret">${reste > 0 ? `Encore ${reste} points, soit ${Math.ceil(reste / 150)} séances gratuites.` : 'Seuil atteint : choisissez votre enseigne ci-dessous.'}</p>
-          ${reste > 0 ? `<button class="bouton calme" type="button" data-action="simuler">${ic('sparkles')}Simuler 2 séances de plus (démo)</button>` : ''}
+          <div class="pile-talons" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i < Math.floor(state.points / 150) ? 'on' : ''}"></i>`).join('')}</div>
+          <p class="discret">${reste > 0 ? `${Math.floor(state.points / 150)} talons sur 10 : encore ${Math.ceil(reste / 150)} billets gratuits honorés.` : 'Carnet complet : choisissez votre enseigne.'}</p>
+          ${reste > 0 ? `<button class="bouton calme" type="button" data-action="simuler">${ic('sparkles')}Simuler 2 talons rendus (démo)</button>` : ''}
         </div>
         <div>
-          <h2 class="sec">Choisir une enseigne</h2>
-          <div class="catalogue">${[['Fnac-Darty', '#2B2B2B'], ['Decathlon', '#0E5CA8'], ['Carrefour', '#1A4C9C'], ['Amazon.fr', '#232F3E'], ['Cultura', '#7A2C83'], ['Matériel pro', '#7E0F24'], ['Leroy Merlin', '#32742A'], ['Sephora', '#111111']].map(([n, c]) => `<button type="button" class="enseigne" data-action="enseigne" data-e="${n}" aria-pressed="false" ${reste > 0 ? 'disabled' : ''}><span class="pastille-e" style="background:${c}">${n}</span><span>Carte de 20 €</span></button>`).join('')}</div>
-          <p class="demo-note" style="margin-top:12px">${reste > 0 ? 'Les enseignes se débloquent au seuil de 1 500 points. ' : ''}Exemples d’enseignes d’un catalogue d’agrégateur. Aucun partenariat réel.</p>
+          <h2 class="sec">Échanger contre une carte</h2>
+          <div class="catalogue">${[['Fnac-Darty', '#2B2B2B'], ['Decathlon', '#0E5CA8'], ['Carrefour', '#1A4C9C'], ['Amazon.fr', '#232F3E'], ['Cultura', '#7A2C83'], ['Matériel pro', '#7E0F24'], ['Leroy Merlin', '#32742A'], ['Sephora', '#111111']].map(([n, c]) => `<button type="button" class="enseigne" data-action="enseigne" data-e="${n}" ${reste > 0 ? 'disabled' : ''}><span class="pastille-e" style="background:${c}">${n}</span><span>Carte de 20 €</span></button>`).join('')}</div>
+          <p class="demo-note" style="margin-top:12px">${reste > 0 ? 'Les enseignes se débloquent à 1 500 points. ' : ''}Exemples d’enseignes d’un catalogue d’agrégateur. Aucun partenariat réel.</p>
         </div>
-        <div class="carte"><h3>Mouvements</h3><ul class="mouvements" style="margin-top:8px">${state.journal.map(([i, t, d, v, c]) => `<li><span class="ic">${ic(i)}</span><div><b>${t}</b><span>${d}</span></div><span class="${c} num">${v}</span></li>`).join('')}</ul></div>
+        <div class="carte"><h3>Mouvements</h3><ul class="mouvements">${state.journal.map(([i, t, d, v, c]) => `<li><span class="ic">${ic(i)}</span><div><b>${t}</b><span>${d}</span></div><span class="${c} num">${v}</span></li>`).join('')}</ul></div>
       </div>
-      <aside class="collant grille">
-        <div class="carte grille" style="gap:14px"><h3>Mes cartes</h3>${state.cartes.map((c, i) => `${carteCadeau(c.montant, c.enseigne + ' · ' + c.quand)}<div class="code"><span>${c.vu ? c.code + ' <small>(code fictif)</small>' : '•••• •••• ••••'}</span><button class="bouton petit second" type="button" data-action="code" data-i="${i}">${ic(c.vu ? 'eye-off' : 'eye')}${c.vu ? 'Masquer' : 'Afficher le code'}</button></div>`).join('')}</div>
-      </aside>
+      <aside class="collant grille"><div class="carte grille" style="gap:14px"><h3>Mes cartes</h3>${state.cartes.map((c, i) => `${carteCadeau(c.montant, c.enseigne + ' · ' + c.quand)}<div class="code"><span>${c.vu ? c.code + ' <small>(code fictif)</small>' : '•••• •••• ••••'}</span><button class="bouton petit second" type="button" data-action="code" data-i="${i}">${ic(c.vu ? 'eye-off' : 'eye')}${c.vu ? 'Masquer' : 'Afficher le code'}</button></div>`).join('')}</div></aside>
     </div>`;
   };
 
   V['etudiant/verification'] = () => `
-    <div class="tete"><div><h1>Mon <em>statut étudiant</em></h1><p>Renouvellement de rentrée : redéposez votre justificatif de l’année en cours. Votre statut reste actif pendant le contrôle (démo).</p></div></div>
+    <div class="tete"><div><h1>Autorisée <em>à émettre</em></h1><p>Pour vendre des billets, il faut un statut étudiant vérifié. Renouvellement de rentrée : votre statut reste actif pendant le contrôle (démo).</p></div></div>
     <div class="cote">
       <div class="etapes-verif">
-        <div class="ev fait"><span class="rond">${ic('check')}</span><div><b>Identité</b><span class="discret">Pièce d’identité et selfie comparés par notre prestataire de vérification. Le document est supprimé après le contrôle.</span></div><span class="tag vert">${ic('badge-check')}Contrôlée</span></div>
+        <div class="ev fait"><span class="rond">${ic('check')}</span><div><b>Identité</b><span class="discret">Pièce d’identité et selfie comparés par notre prestataire. Le document est supprimé après le contrôle.</span></div><span class="tag vert">${ic('badge-check')}Contrôlée</span></div>
         <div class="ev ${state.verif.fichier ? 'fait' : 'encours'}"><span class="rond">${state.verif.fichier ? ic('check') : '2'}</span><div><b>Justificatif de l’année 2026-2027</b><span class="discret">Certificat de scolarité, carte étudiante ou contrat d’apprentissage. Aucun fichier n’est envoyé : c’est une démo.</span>
-          ${state.verif.fichier ? `<div class="fichier" style="margin-top:10px">${ic('file-check')}<div><b>${esc(state.verif.fichier.nom)}</b><span class="discret">Envoyé à l’instant · ${state.verif.fichier.taille}</span></div><span class="tag ambre">${ic('hourglass')}En contrôle</span></div>`
+          ${state.verif.fichier ? `<div class="fichier" style="margin-top:10px">${ic('file-check')}<div><b>${esc(state.verif.fichier.nom)}</b><span class="discret">Déposé à l’instant · ${state.verif.fichier.taille}</span></div><span class="tag ambre">${ic('hourglass')}En contrôle</span></div>`
             : `<label class="depot" style="margin-top:12px" id="depot">${ic('upload')}<b>Déposez votre certificat ici</b><span class="discret">PDF, JPG ou PNG, 10 Mo maximum</span><input type="file" class="sr" id="fichier" accept=".pdf,.jpg,.jpeg,.png"></label><p class="erreur" id="erreur-depot" role="alert" hidden></p>`}</div>${state.verif.fichier ? '' : '<span class="tag rouge">À faire</span>'}</div>
-        <div class="ev"><span class="rond">3</span><div><b>Filière et niveau</b><span class="discret">Kinésithérapie, 3e année. Détermine les services que vous pouvez proposer.</span></div><span class="tag">Prérempli</span></div>
-        <div class="ev"><span class="rond">4</span><div><b>Validation par l’équipe</b><span class="discret">Nous relisons votre justificatif. Il sera redemandé à la rentrée 2027.</span></div><span class="tag">Sous 48 h</span></div>
+        <div class="ev"><span class="rond">3</span><div><b>Filière et niveau</b><span class="discret">Kinésithérapie, 3e année : détermine les billets que vous pouvez vendre.</span></div><span class="tag">Prérempli</span></div>
+        <div class="ev"><span class="rond">4</span><div><b>Validation par l’équipe</b><span class="discret">Nous relisons votre justificatif sous 48&nbsp;h. Il sera redemandé à la rentrée 2027.</span></div><span class="tag">Sous 48 h</span></div>
       </div>
-      <aside class="collant carte grille" style="gap:12px"><h3>Pourquoi ces contrôles ?</h3><p class="discret">Un client n’accepte de confier son dos, son bail ou son site qu’à un vrai étudiant en formation. Le statut vérifié s’affiche sur toutes vos annonces.</p><div class="garanti">${ic('lock')}<span>Données hébergées dans l’Union européenne. Nous ne gardons que le résultat du contrôle.</span></div></aside>
+      <aside class="collant carte grille" style="gap:12px"><h3>Pourquoi ces contrôles ?</h3><p class="discret">Un client n’accepte de confier son dos, son bail ou son site qu’à un vrai étudiant en formation. Votre statut s’imprime sur chaque billet.</p><div class="garanti">${ic('lock')}<span>Le projet prévoit un hébergement dans l’Union européenne ; seul le résultat du contrôle est conservé.</span></div></aside>
     </div>`;
 
   // ---------- Routeur ----------
   const vue = $('#vue');
+  const ALIAS = { explorer: 'guichet', reservations: 'accueil', annonce: 'vente' };
   function render() {
     const [chemin, qs] = (location.hash.slice(1) || 'client/accueil').split('?');
     let [role, page] = chemin.split('/');
     if (!Object.hasOwn(NAV, role)) { role = 'client'; page = 'accueil'; }
+    page = ALIAS[page] || page;
     const cle = V[`${role}/${page}`] ? `${role}/${page}` : `${role}/accueil`;
     if (state.role !== role) state.conv = 0;
     state.role = role;
     $$('.role button').forEach(b => b.setAttribute('aria-pressed', b.dataset.role === role));
-    const actif = { service: 'explorer', reserver: 'explorer', confirmee: 'reservations', avis: 'reservations' }[page] || page;
+    const actif = { service: 'guichet', emettre: 'guichet', emis: 'accueil', talon: 'talons' }[page] || page;
     $('#liens').innerHTML = NAV[role].map(([k, i, l, n]) => { const c = n && n(); return `<a href="#${role}/${k}" ${k === actif ? 'aria-current="page"' : ''}>${ic(i)}${l}${c ? `<span class="compte num">${c}</span>` : ''}</a>`; }).join('');
-    const COURT = { accueil: 'Accueil', explorer: 'Explorer', reservations: 'Réservations', messages: 'Messages', agenda: 'Agenda', annonce: 'Publier', portefeuille: 'Points' };
-    $('#onglets-bas').innerHTML = BAS[role].map(k => { const [, i] = NAV[role].find(x => x[0] === k); return `<a href="#${role}/${k}" ${k === actif ? 'aria-current="page"' : ''}>${ic(i)}${COURT[k]}</a>`; }).join('');
+    $('#onglets-bas').innerHTML = BAS[role].map(k => { const [, i] = NAV[role].find(x => x[0] === k); return `<a href="#${role}/${k}" ${k === actif ? 'aria-current="page"' : ''}>${ic(i)}${(role === 'etudiant' && COURT_ETU[k]) || COURT[k]}</a>`; }).join('');
     const [ini, nom, sous] = MOI[role];
-    $('.barre-mobile .qui').textContent = nom.split(' ')[0];
     $('#moi').innerHTML = `<span class="mono">${ini}</span><div><b>${nom}</b><span>${sous}</span></div>`;
-    const focus = document.activeElement?.id;
+    $('.barre-mobile .qui').textContent = nom.split(' ')[0];
+    const focus = document.activeElement && document.activeElement.id;
     vue.innerHTML = V[cle](new URLSearchParams(qs || ''));
     if (cle !== render.derniere) { vue.classList.remove('entre'); void vue.offsetWidth; vue.classList.add('entre'); const h = $('h1', vue); if (h && render.derniere) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
     else if (focus && document.getElementById(focus)) document.getElementById(focus).focus({ preventScroll: true });
     guilloches();
-    document.title = 'Au Bon Étudiant · ' + ($('h1', vue)?.textContent || 'L’app');
+    document.title = 'Au Bon Étudiant · ' + (($('h1', vue) || {}).textContent || 'L’app');
     $('#annonce-vue').textContent = document.title;
     if (cle !== render.derniere) window.scrollTo({ top: 0 });
     render.derniere = cle;
@@ -567,20 +576,34 @@
 
   function guilloches() {
     $$('svg.guilloche:not(.trace)', vue).forEach(svg => {
-      let html = '';
-      for (let k = 0; k < 24; k++) {
-        let d = '';
-        for (let i = 0; i <= 200; i++) { const x = -260 + i * 2.6, y = -165 + k * 14 + 9 * Math.sin(x / 26 + k * .55) + 4 * Math.sin(x / 9 - k); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }
-        html += `<path d="${d}"/>`;
-      }
-      svg.innerHTML = html; svg.classList.add('trace');
+      let h = '';
+      for (let k = 0; k < 24; k++) { let d = ''; for (let i = 0; i <= 200; i++) { const x = -260 + i * 2.6, y = -165 + k * 14 + 9 * Math.sin(x / 26 + k * .55) + 4 * Math.sin(x / 9 - k); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } h += `<path d="${d}"/>`; }
+      svg.innerHTML = h; svg.classList.add('trace');
     });
   }
 
   let toastT;
   function toast(t) {
     const el = $('#toast'); el.innerHTML = ic('circle-check') + esc(t); el.hidden = false;
-    clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2800);
+    clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 3000);
+  }
+  const majChoix = () => {
+    const ok = !!state.choix.heure;
+    ['#btn-reserver', '#btn-reserver-m'].forEach(sel => { const b = $(sel); if (b) { b.disabled = !ok; b.textContent = ok ? 'Émettre ce billet' : 'Choisir une heure'; } });
+    ['#specimen', '#specimen-m'].forEach(sel => { const sp = $(sel); if (sp) sp.innerHTML = specimen(parId(state.choix.sid)); }); guilloches();
+  };
+  function envoyer(t) {
+    t = t.trim(); if (!t) return;
+    const c = state.messages[state.role][state.conv]; c.fil.push(['moi', t]);
+    const autre = state.role === 'client' ? 'etudiant' : 'client', moi = state.role === 'client' ? 'Léa Martin' : CLARA;
+    if (c.nom === (state.role === 'client' ? CLARA : 'Léa Martin')) { const x = state.messages[autre].find(y => y.nom === moi); if (x) x.fil.push(['lui', t]); }
+    const bulles = $('#bulles'); bulles.insertAdjacentHTML('beforeend', `<p class="bulle moi">${esc(t)}</p>`); bulles.scrollTop = bulles.scrollHeight;
+    const ap = $(`.conv[data-i="${state.conv}"] div span`); if (ap) ap.textContent = t;
+  }
+  function deposer(f) {
+    const ok = /\.(pdf|jpe?g|png)$/i.test(f.name) && f.size > 0 && f.size <= 10e6;
+    if (!ok) { const z = $('#erreur-depot'); z.textContent = `« ${f.name} » n’est pas accepté : PDF, JPG ou PNG non vide, 10 Mo maximum.`; z.hidden = false; return; }
+    state.verif.fichier = { nom: f.name, taille: Math.max(1, Math.round(f.size / 1024)) + ' Ko' }; toast('Justificatif déposé, contrôle sous 48 h'); render();
   }
 
   // ---------- Actions ----------
@@ -589,64 +612,52 @@
     gratuit: b => { state.filtre.gratuit = b.checked; $('#resultats').innerHTML = resultats(); },
     encadre: b => { state.filtre.encadre = b.checked; $('#resultats').innerHTML = resultats(); },
     tri: b => { state.filtre.tri = b.dataset.t; $$('[data-action=tri]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#resultats').innerHTML = resultats(); },
-    reinit: () => { Object.assign(state.filtre, { metier: '', q: '', gratuit: false, encadre: false }); location.hash = '#client/explorer?metier='; render(); },
-    jour: b => { state.resaTmp.jour = +b.dataset.i; state.resaTmp.heure = ''; $$('[data-action=jour]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#heures').innerHTML = heures(+b.dataset.i); majResa(); },
-    heure: b => { state.resaTmp.heure = b.dataset.h; $$('[data-action=heure]').forEach(x => x.setAttribute('aria-pressed', x === b)); majResa(); },
-    reserver: () => { location.hash = `#client/reserver?id=${state.resaTmp.sid}&quand=${encodeURIComponent(quandTxt())}`; },
-    confirmer: b => { const r = state.resas.find(x => x.id === b.dataset.id); r.statut = 'termine'; toast('Séance confirmée, merci !'); location.hash = `#client/avis?id=${r.id}`; },
-    annuler: b => { const r = state.resas.find(x => x.id === b.dataset.id); r.statut = 'annule'; toast('Réservation annulée, rien ne vous est débité'); render(); },
-    signaler: () => toast('Signalement envoyé à l’équipe, réponse sous 24 h'),
-    'onglet-resa': b => { location.hash = '#client/reservations?o=' + b.dataset.o; },
+    reinit: () => { Object.assign(state.filtre, { metier: '', q: '', gratuit: false, encadre: false }); if (location.hash === '#client/guichet') render(); else location.hash = '#client/guichet'; },
+    jour: b => { state.choix.jour = +b.dataset.i; state.choix.heure = ''; state.choix.sid = state.choix.sid || 's1'; $$('[data-action=jour]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#heures').innerHTML = heures(+b.dataset.i); majChoix(); },
+    heure: b => { state.choix.heure = b.dataset.h; $$('[data-action=heure]').forEach(x => x.setAttribute('aria-pressed', x === b)); majChoix(); },
+    reserver: () => { location.hash = `#client/emettre?id=${state.choix.sid}&j=${state.choix.jour}&h=${encodeURIComponent(state.choix.heure)}`; },
+    composter: () => { state.composte = true; state.messages.etudiant[0].fil.push(['sys', 'Léa a composté son billet à 18:27']); toast('Billet composté : Clara sait que vous êtes là'); render(); },
+    reunir: b => {
+      const bi = billetDe(b.dataset.id), s = parId(bi.sid), zone = $('#reunir-' + bi.id);
+      if (bi.litige || bi.statut !== 'areunir') return;
+      bi.statut = 'reuni'; b.disabled = true; zone.classList.add('reuni');
+      const lent = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(() => { zone.querySelector('.billet').insertAdjacentHTML('beforeend', '<span class="tampon vert pose">Talons réunis</span>'); zone.querySelector('.consigne').innerHTML = `<p><b>Talons réunis.</b> La séance est validée : ${s.prix ? `${s.court} reçoit ${eur(net(s.prix))} en carte cadeau` : `${s.court} reçoit ses 150 points`} et peut ajouter cette réalisation à son portfolio. Votre talon rejoint votre collection.</p><a class="bouton" href="#client/talon?id=${bi.id}">${ic('pen-tool')}Signer mon talon</a>`; zone.querySelector('.b-etat li:last-child')?.classList.add('fait'); toast('Talons réunis'); }, lent ? 900 : 0);
+    },
+    signaler: b => { const bi = billetDe(b.dataset.id); if (bi) bi.litige = true; toast('Signalement envoyé : l’équipe vous répond sous 24 h, rien n’est versé d’ici là'); render(); },
     note: b => { const n = +b.dataset.n; $$('[data-action=note]').forEach((x, i) => { x.classList.toggle('on', i < n); x.setAttribute('aria-checked', i + 1 === n); }); },
     bascule: b => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'),
-    consent: b => { state.consent = b.dataset.c; $$('[data-action=consent]').forEach(x => x.setAttribute('aria-checked', x === b)); $('#consent-txt').textContent = consentTxt(); $('#apercu-photo').innerHTML = apercuPhoto(); },
+    consent: b => { state.consentTmp = b.dataset.c; $$('[data-action=consent]').forEach(x => x.setAttribute('aria-checked', x === b)); $('#apercu-photo').innerHTML = apercuPhoto(); },
     conv: b => { state.conv = +b.dataset.i; const h = `#${state.role}/messages`; if (location.hash !== h) location.hash = h; else render(); },
     rapide: b => envoyer(b.textContent),
-    accepter: b => { const d = state.demandes.find(x => x.id === b.dataset.id); state.accepte = { ...state.accepte, [d.id]: true }; state.demandes = state.demandes.filter(x => x !== d); state.messages.etudiant.find(x => x.nom === d.nom)?.fil.push(['sys', 'Séance confirmée pour ' + d.quand]); if (d.resa) { const r = state.resas.find(x => x.id === d.resa); if (r) r.statut = 'confirme'; } toast(`Séance avec ${d.nom} confirmée`); render(); },
-    commencer: () => { state.etapeLive = 3; toast('Séance commencée : Léa est prévenue'); render(); },
-    refuser: b => { const d = state.demandes.find(x => x.id === b.dataset.id); state.demandes = state.demandes.filter(x => x !== d); state.messages.etudiant.find(x => x.nom === d.nom)?.fil.push(['sys', 'Demande refusée']); if (d.resa) { const r = state.resas.find(x => x.id === d.resa); if (r) r.statut = 'annule'; } toast(`Demande de ${d.nom} refusée, avec un message poli`); render(); },
+    accepter: b => {
+      const d = state.demandes.find(x => x.id === b.dataset.id); state.demandes = state.demandes.filter(x => x !== d);
+      state.souches.push({ id: 'c' + d.id, num: d.num || String(numero++).padStart(4, '0'), ini: d.ini, nom: d.nom, service: d.service, date: d.date, heure: d.heure, statut: 'confirme' });
+      const nouveau = state.souches[state.souches.length - 1].num;
+      const conv = state.messages.etudiant.find(x => x.nom === d.nom); if (conv) { conv.fil.push(['sys', `Billet N° ${nouveau} émis pour ${d.date.toLowerCase()}, ${d.heure}`]); conv.sujet = `Billet N° ${nouveau} · ${d.service.toLowerCase()}`; }
+      if (d.billet) { const fc = state.messages.client.find(x => x.nom === CLARA); if (fc) fc.fil.push(['sys', `Clara a confirmé le billet N° ${nouveau}`]); }
+      if (d.billet) { const bi = billetDe(d.billet); if (bi) bi.statut = 'confirme'; }
+      toast(`Billet émis pour ${d.nom}`); render();
+    },
+    refuser: b => { const d = state.demandes.find(x => x.id === b.dataset.id); state.demandes = state.demandes.filter(x => x !== d); const conv = state.messages.etudiant.find(x => x.nom === d.nom); if (conv) conv.fil.push(['sys', 'Demande refusée avec un message poli']); if (d.billet) { const bi = billetDe(d.billet); if (bi) bi.statut = 'annule'; } toast(`Demande de ${d.nom} refusée`); render(); },
     type: b => { state.pub.type = b.dataset.t; $$('[data-action=type]').forEach(x => x.setAttribute('aria-checked', x === b)); $('#bloc-grat').hidden = state.pub.type !== 'grat'; $('#apercu').innerHTML = apercu(); },
-    creneau: b => { const c = b.dataset.c, l = state.pub.creneaux; const i = l.indexOf(c); i < 0 ? l.push(c) : l.splice(i, 1); b.setAttribute('aria-pressed', i < 0); },
-    copier: () => { const url = location.href.split('#')[0] + '#etudiant/portfolio'; (navigator.clipboard?.writeText(url) || Promise.reject()).then(() => toast('Lien du portfolio copié'), () => toast('Lien : ' + url)); },
-    simuler: () => { state.points += 300; state.journal.unshift(['hand-heart', 'Deux séances honorées (démo)', 'aujourd’hui', '+300 pts', 'plus']); toast('+300 points : seuil atteint !'); render(); },
+    creneau: b => { const c = b.dataset.c, l = state.pub.creneaux, i = l.indexOf(c); i < 0 ? l.push(c) : l.splice(i, 1); b.setAttribute('aria-pressed', i < 0); $('#nb-billets').textContent = l.length + ' billet' + (l.length > 1 ? 's' : ''); $('#apercu').innerHTML = apercu(); },
+    copier: () => { const url = 'aubonetudiant.fr/clara-lefevre (adresse fictive)'; (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast('Lien du portfolio copié'), () => toast('Lien : ' + url)); },
+    simuler: () => { state.points += 300; state.journal.unshift(['ticket', 'Deux talons rendus (démo)', 'aujourd’hui', '+300 pts', 'plus']); toast('+300 points : carnet complet'); render(); },
     enseigne: b => {
-      if (b.getAttribute('aria-disabled') === 'true') return toast('Encore quelques séances avant d’échanger vos points');
+      if (state.points < state.seuil) return;
       state.cartes.unshift({ enseigne: b.dataset.e, montant: 20, quand: 'reçue aujourd’hui', code: 'ABE-' + Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(), vu: false });
-      state.points -= state.seuil; state.journal.unshift(['gift', `Carte ${b.dataset.e} 20 €`, 'aujourd’hui · échange de 1 500 points', '−1 500 pts', 'moins']); toast(`Carte ${b.dataset.e} de 20 € ajoutée`); render();
+      state.points -= state.seuil; state.journal.unshift(['gift', `Carte ${b.dataset.e} 20 €`, 'aujourd’hui · 10 talons échangés', '−1 500 pts', 'moins']); toast(`Carte ${b.dataset.e} de 20 € ajoutée`); render();
     },
     code: b => { const c = state.cartes[+b.dataset.i]; c.vu = !c.vu; render(); },
     toast: b => toast(b.dataset.t)
   };
-  const JOURS_L = ['Ven. 11 déc.', 'Sam. 12 déc.', 'Lun. 14 déc.', 'Mar. 15 déc.', 'Mer. 16 déc.'];
-  const quandTxt = () => JOURS_L[state.resaTmp.jour] + (state.resaTmp.heure ? ', ' + state.resaTmp.heure : '');
-  function majResa() {
-    const ok = !!state.resaTmp.heure;
-    ['#btn-reserver', '#btn-reserver-m'].forEach(sel => { const b = $(sel); if (b) { b.disabled = !ok; b.textContent = ok ? 'Réserver ce créneau' : 'Choisir une heure'; } });
-    $('#choix-resume').textContent = quandTxt() + (ok ? '' : ' · choisissez une heure');
-  }
-  function envoyer(t) {
-    t = t.trim(); if (!t) return;
-    const c = state.messages[state.role][state.conv]; c.fil.push(['moi', t]);
-    // Léa et Clara partagent le même fil : le message arrive aussi de l'autre côté
-    const autre = state.role === 'client' ? 'etudiant' : 'client', nom = state.role === 'client' ? 'Léa Martin' : 'Clara Lefèvre';
-    if (c.nom === (state.role === 'client' ? 'Clara Lefèvre' : 'Léa Martin')) state.messages[autre].find(x => x.nom === nom)?.fil.push(['lui', t]);
-    const bulles = $('#bulles'); bulles.insertAdjacentHTML('beforeend', `<p class="bulle moi">${esc(t)}</p>`); bulles.scrollTop = bulles.scrollHeight;
-  }
 
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-action]');
-    if (b && A[b.dataset.action] && b.type !== 'checkbox') { A[b.dataset.action](b); }
+    if (b && A[b.dataset.action] && b.type !== 'checkbox' && !b.disabled) A[b.dataset.action](b);
     const r = e.target.closest('.role button');
-    if (r) { const page = location.hash.split('/')[1]?.split('?')[0]; location.hash = `#${r.dataset.role}/${['accueil', 'messages'].includes(page) ? page : 'accueil'}`; }
-  });
-  $('.evitement').addEventListener('click', e => { e.preventDefault(); vue.focus(); });
-  document.addEventListener('keydown', e => {
-    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-    const b = e.target.closest('[role=tab],[role=radio]'); if (!b) return;
-    const g = [...b.parentElement.querySelectorAll('[role=tab],[role=radio]')], i = g.indexOf(b);
-    const n = g[(i + (e.key === 'ArrowRight' ? 1 : g.length - 1)) % g.length]; n.click(); e.preventDefault();
-    const id = n.id || (n.dataset.n && `[data-n="${n.dataset.n}"]`) || (n.dataset.c && `[data-c="${n.dataset.c}"]`) || (n.dataset.o && `[data-o="${n.dataset.o}"]`) || (n.dataset.t && `[data-t="${n.dataset.t}"]`);
-    setTimeout(() => (id && (document.getElementById(id) || $(`[role=${n.getAttribute('role')}]${id}`)))?.focus(), 0);
+    if (r) { const page = (location.hash.split('/')[1] || '').split('?')[0]; location.hash = `#${r.dataset.role}/${['accueil', 'messages'].includes(page) ? page : 'accueil'}`; }
   });
   document.addEventListener('change', e => {
     const t = e.target;
@@ -654,39 +665,48 @@
     if (t.id === 'fichier' && t.files.length) deposer(t.files[0]);
   });
   document.addEventListener('input', e => {
-    const t = e.target, k = t.dataset.pub;
-    if (!k) return;
+    const t = e.target, k = t.dataset.pub; if (!k) return;
     state.pub[k] = t.value;
-    if (k === 'montant') { $('#p-montant-l').textContent = t.value + ' €'; $('#ventilation').innerHTML = ventilation(); }
-    if (k === 'metier' || k === 'lieu') { const ok = ['sante', 'massage'].includes(state.pub.metier) && (state.pub.metier !== 'sante' || state.pub.lieu === 'À l’institut'); const c = $('#conforme'); c.classList.toggle('non', !ok); c.innerHTML = ok ? ic('circle-check') + 'Niveau conforme : 3e année de kinésithérapie, séance encadrée par l’institut.' : ic('triangle-alert') + (['sante', 'massage'].includes(state.pub.metier) ? 'En santé, la séance doit avoir lieu à l’institut, sous supervision.' : 'Votre filière ne couvre pas ce métier : l’annonce sera refusée.'); }
+    if (k === 'montant') { $('#p-montant-l').textContent = t.value + ' €'; $('#ventilation').innerHTML = ventilation(); }
+    if (k === 'metier' || k === 'lieu') { const ok = lieuOk(state.pub), c = $('#conforme'); c.classList.toggle('non', !ok); c.innerHTML = ic(ok ? 'circle-check' : 'triangle-alert') + msgConforme(state.pub); }
     $('#apercu').innerHTML = apercu();
   });
   document.addEventListener('submit', e => {
     const f = e.target.dataset.form; if (!f) return;
     e.preventDefault();
-    if (f === 'recherche' || f === 'filtre-q') { state.filtre.q = e.target.q.value; if (f === 'filtre-q') { $('#resultats').innerHTML = resultats(); } else location.hash = '#client/explorer?q=' + encodeURIComponent(state.filtre.q); }
-    if (f === 'paiement') { const p = new URLSearchParams(location.hash.split('?')[1]); const id = 'r' + Date.now(), quand = p.get('quand') || 'Ven. 11 déc., 10:00'; state.resas.splice(1, 0, { id, sid: p.get('id'), jour: quand.slice(0, 3).toUpperCase(), num: (quand.match(/\d+/) || ['11'])[0], quand, statut: 'reserve', mot: e.target.mot.value }); if (parId(p.get('id')).nom === 'Clara Lefèvre') state.demandes.unshift({ id: 'd' + id, resa: id, ini: 'LM', nom: 'Léa Martin', service: parId(p.get('id')).titre, quand, note: e.target.mot.value || 'Pas de précision.' }); location.hash = `#client/confirmee?r=${id}`; }
-    if (f === 'avis') { const n = $$('[data-action=note].on').length; if (!n) { toast('Choisissez une note avant de publier'); return; } const r = state.resas.find(x => x.id === e.target.dataset.id); if (r) Object.assign(r, { avis: n, texte: e.target.avis.value, photo: state.consent }); toast('Avis publié, merci !'); location.hash = '#client/reservations?o=passees'; }
+    if (f === 'filtre-q') { state.filtre.q = e.target.q.value; $('#resultats').innerHTML = resultats(); }
+    if (f === 'emettre') {
+      const s = parId(e.target.dataset.id), j = +e.target.dataset.j, h = e.target.dataset.h, id = 'b' + numero, num = String(numero++).padStart(4, '0');
+      state.billets.splice(1, 0, { id, num, sid: s.id, jour: JOURS[j][2].split(' ').slice(0, 2).join(' '), date: JOURS[j][2], heure: h, statut: 'emis', mot: e.target.mot.value });
+      const fc = state.messages.client.find(x => x.nom === s.nom); if (fc) { fc.fil.push(['sys', `Billet N° ${num} émis pour ${JOURS[j][2].toLowerCase()}, ${h}`]); fc.sujet = `Billet N° ${num} · ${s.titre.toLowerCase()}`; }
+      if (s.nom === CLARA) state.demandes.unshift({ id: 'd' + id, billet: id, num, ini: 'LM', nom: 'Léa Martin', service: s.titre, date: JOURS[j][2], heure: h, prix: s.prix, note: e.target.mot.value || 'Pas de précision.' });
+      location.hash = `#client/emis?b=${id}`;
+    }
+    if (f === 'signer') { const n = $$('[data-action=note].on').length; if (!n) { toast('Choisissez une note avant de signer'); return; } const b = billetDe(e.target.dataset.id); Object.assign(b, { avis: n, texte: e.target.avis.value, photo: state.consentTmp, qualites: $$('[data-action=bascule][aria-pressed=true]').map(x => x.textContent) }); toast('Talon signé : votre avis rejoint son portfolio'); location.hash = '#client/talons'; }
     if (f === 'message') { envoyer(e.target.msg.value); e.target.msg.value = ''; }
     if (f === 'publier') {
-      const pub = state.pub, err = !pub.titre.trim() ? 'Donnez un titre à votre annonce.' : !['sante', 'massage'].includes(pub.metier) ? 'Votre filière ne couvre pas ce métier.' : pub.metier === 'sante' && !['À l’institut'].includes(pub.lieu) ? 'En santé, la séance doit avoir lieu à l’institut, sous supervision.' : !pub.creneaux.length ? 'Choisissez au moins un créneau.' : '';
+      const pub = state.pub, err = !pub.titre.trim() ? 'Donnez un titre à votre billet.' : !lieuOk(pub) ? msgConforme(pub) : !pub.creneaux.length ? 'Cochez au moins un créneau.' : '';
       const z = $('#erreur-pub'); if (err) { z.textContent = err; z.hidden = false; z.focus(); return; }
-      S.unshift({ ...parId('s1'), id: 'p' + Date.now(), titre: esc(pub.titre.trim()), duree: pub.duree, lieu: pub.lieu, prix: pub.type === 'grat' ? +pub.montant : 0, metier: pub.metier, avis: 0, note: 5, prochain: pub.creneaux[0].replace(' ', '. ') });
-      toast('Annonce publiée, visible dans Explorer'); location.hash = '#etudiant/agenda';
+      S.unshift({ ...parId('s1'), id: 'p' + Date.now(), titre: esc(pub.titre.trim()), duree: pub.duree, lieu: pub.lieu, prix: pub.type === 'grat' ? +pub.montant : 0, metier: pub.metier, alt: '', avis: 0, note: 5, creneaux: [...pub.creneaux], prochain: pub.creneaux[0].replace(' ', '. ') });
+      state.enVente = [...pub.creneaux];
+      toast(`${pub.creneaux.length} billets mis en vente au guichet`); location.hash = '#etudiant/agenda';
     }
   });
-  // Glisser-déposer du justificatif
-  document.addEventListener('dragover', e => { const d = e.target.closest?.('#depot'); if (d) { e.preventDefault(); d.classList.add('survol'); } });
-  document.addEventListener('drop', e => { const d = e.target.closest?.('#depot'); if (d) { e.preventDefault(); if (e.dataTransfer.files.length) deposer(e.dataTransfer.files[0]); } });
-  function deposer(f) {
-    const ok = /\.(pdf|jpe?g|png)$/i.test(f.name) && f.size <= 10e6;
-    if (!ok) { const z = $('#erreur-depot'); z.textContent = `« ${f.name} » n’est pas accepté : PDF, JPG ou PNG de 10 Mo maximum.`; z.hidden = false; return; }
-    state.verif.fichier = { nom: f.name, taille: Math.max(1, Math.round(f.size / 1024)) + ' Ko' }; toast('Justificatif envoyé, contrôle sous 48 h'); render();
-  }
+  document.addEventListener('dragover', e => { const d = e.target.closest && e.target.closest('#depot'); if (d) { e.preventDefault(); d.classList.add('survol'); } });
+  document.addEventListener('drop', e => { const d = e.target.closest && e.target.closest('#depot'); if (d) { e.preventDefault(); if (e.dataTransfer.files.length) deposer(e.dataTransfer.files[0]); } });
+  $('.evitement').addEventListener('click', e => { e.preventDefault(); vue.focus(); });
+  document.addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    const b = e.target.closest('[role=tab],[role=radio]'); if (!b) return;
+    const g = [...b.parentElement.querySelectorAll('[role=tab],[role=radio]')], i = g.indexOf(b);
+    const n = g[(i + (e.key === 'ArrowRight' ? 1 : g.length - 1)) % g.length]; e.preventDefault();
+    const sel = ['n', 'c', 't'].map(k => n.dataset[k] !== undefined ? `[data-${k}="${n.dataset[k]}"]` : '').join('');
+    n.click(); setTimeout(() => { const x = $(`[role=${n.getAttribute('role')}]${sel}`); if (x) x.focus(); }, 0);
+  });
 
-  // Compte à rebours de la séance du jour (fictif : 25 min après l'ouverture de la démo)
+  // Compte à rebours de la séance du soir (fictif : 25 min après l'ouverture de la démo)
   const fin = Date.now() + 25 * 60000;
-  setInterval(() => { const m = Math.max(0, Math.round((fin - Date.now()) / 60000)); $$('[data-rebours]').forEach(el => { el.textContent = m ? `dans ${m} min` : 'maintenant'; }); }, 15000);
+  setInterval(() => { const m = Math.max(0, Math.round((fin - Date.now()) / 60000)); $$('.billet.grand .b-haut span:last-child').forEach(el => { if (/·/.test(el.textContent) && !/Spécimen/.test(el.textContent)) el.textContent = el.textContent.replace(/^[^·]+/, m ? `Dans ${m} min ` : 'Maintenant '); }); }, 30000);
 
   window.addEventListener('hashchange', render);
   render();

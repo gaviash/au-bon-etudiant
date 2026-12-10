@@ -393,6 +393,11 @@ h2.sec:first-child{margin-top:0}
   .barre-mobile .role button{min-height:40px}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px));width:min(calc(100vw - 32px),440px)}
   .barre-mobile .qui::after{content:" · démo";font-weight:500}
+}
+@media (max-width:360px){
+  .barre-mobile .qui{font-size:0}
+  .barre-mobile .qui::after{content:"Démo";font-size:12px}
+  .barre-mobile .role{width:auto;flex:1}
   .vue .cta-mobile{display:inline-flex}
   .barre-mobile .role button{padding:7px 6px;font-size:13px}
   .onglets-bas{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--ligne);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
@@ -434,3 +439,206 @@ h2.sec:first-child{margin-top:0}
 .vue h1:focus{outline:none}
 .cta-mobile{display:none;margin-top:14px}
 .citation{font-family:var(--serif);font-style:italic;font-size:16px;color:var(--encre)}
+
+/* =========================================================
+   Le billet à deux talons : fil conducteur de l'app
+   ========================================================= */
+.liens a[aria-current="page"]{-webkit-mask:radial-gradient(circle 7px at 100% 50%,transparent 97%,#000);mask:radial-gradient(circle 7px at 100% 50%,transparent 97%,#000)}
+.etiquette{font-size:13px;font-weight:700;color:var(--encre-2)}
+.tete h1 em{font-weight:700}
+h2.sec small{font-size:14px;font-weight:500;color:var(--encre-2)}
+
+.billet{--fb:var(--rouge);--fg:var(--blanc);--fg2:var(--brume);position:relative;display:grid;grid-template-columns:minmax(0,1fr) 210px;color:var(--fg);filter:drop-shadow(0 22px 26px rgba(42,7,16,.25))}
+.billet .corps,.billet .talon{position:relative;overflow:hidden;background:var(--fb);transition:transform .9s var(--sortie),background-color .6s}
+.billet .corps{border-radius:22px 0 0 22px;padding:24px 28px;
+  -webkit-mask:radial-gradient(circle 13px at 100% 0,transparent 97%,#000) top right/100% 51% no-repeat,radial-gradient(circle 13px at 100% 100%,transparent 97%,#000) bottom right/100% 51% no-repeat;
+          mask:radial-gradient(circle 13px at 100% 0,transparent 97%,#000) top right/100% 51% no-repeat,radial-gradient(circle 13px at 100% 100%,transparent 97%,#000) bottom right/100% 51% no-repeat}
+.billet .talon{border-radius:0 22px 22px 0;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+  -webkit-mask:radial-gradient(circle 13px at 0 0,transparent 97%,#000) top left/100% 51% no-repeat,radial-gradient(circle 13px at 0 100%,transparent 97%,#000) bottom left/100% 51% no-repeat;
+          mask:radial-gradient(circle 13px at 0 0,transparent 97%,#000) top left/100% 51% no-repeat,radial-gradient(circle 13px at 0 100%,transparent 97%,#000) bottom left/100% 51% no-repeat}
+.billet .talon::before{content:"";position:absolute;left:0;top:16px;bottom:16px;border-left:2px dashed color-mix(in srgb,var(--fg) 55%,transparent)}
+.billet .guilloche{position:absolute;inset:-10%;width:120%;height:120%;stroke:var(--fg);stroke-opacity:.13;stroke-width:.8;fill:none;pointer-events:none}
+.billet .corps>*:not(.guilloche),.billet .talon>*:not(.guilloche){position:relative}
+.b-haut{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;font-weight:600;color:var(--fg2)}
+.b-haut .logo{font-size:16px;color:var(--fg)}
+.billet h3{font-family:var(--serif);font-style:italic;font-weight:700;font-size:clamp(24px,2.6vw,32px);line-height:1.02;margin:14px 0 16px;text-wrap:balance}
+.billet.grand h3{font-size:clamp(30px,3.4vw,42px)}
+.b-champs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px;margin:0;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--fg) 30%,transparent)}
+.b-champs div{min-width:0}
+.b-champs dt{font-size:12px;font-weight:600;color:var(--fg2)}
+.b-champs dd{margin:0;font-size:16px;font-weight:700;overflow-wrap:anywhere}
+.b-etat{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;padding:0;list-style:none}
+.b-etat li{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--fg) 45%,transparent);color:var(--fg2)}
+.b-etat li.fait{background:var(--fg);color:var(--fb);box-shadow:none}
+.t-qui{display:block;font-size:12px;font-weight:600;color:var(--fg2)}
+.t-num{font-size:21px;letter-spacing:.04em}
+.composteur{display:grid;place-items:center;align-content:center;gap:2px;width:104px;height:104px;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--fg) 60%,transparent);align-self:center;text-align:center;font-size:11px;font-weight:600;color:var(--fg2);padding:10px;transition:border-color .4s,background-color .4s}
+.composteur img{width:50px;opacity:.9}
+.composteur.fait{border-style:solid;border-color:var(--fg);background:color-mix(in srgb,var(--fg) 14%,transparent);color:var(--fg);animation:tamponne .6s var(--sortie)}
+@keyframes tamponne{0%{transform:scale(1.25) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+.t-action{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:0;border-radius:12px;background:var(--fg);color:var(--fb);font-weight:700}
+.tampon{position:absolute;right:28px;bottom:22px;rotate:-7deg;max-width:170px;text-align:center;line-height:1.2;border:2px solid currentColor;border-radius:10px;padding:6px 12px;font-weight:800;letter-spacing:.06em;font-size:13px;text-transform:uppercase;background:rgba(255,255,255,.88);pointer-events:none}
+.tampon.pose{animation:tamponne .5s var(--sortie) both}
+.a-reunir .billet .tampon.pose{right:24px}
+.tete.compacte{margin-bottom:18px}
+.specimen-m{display:none}
+.tampon.ambre{color:var(--ambre)}.tampon.sang{color:var(--sang)}.tampon.vert{color:var(--vert)}
+.billet+.billet,.pile .billet+.billet{margin-top:14px}
+
+/* Variantes */
+.billet.attente{--fb:#EDE2E5;--fg:var(--encre);--fg2:var(--encre-2);filter:none}
+.billet.attente .b-haut .logo{color:var(--sang)}
+.billet.reuni{--fb:#F4ECEE;--fg:var(--encre);--fg2:var(--encre-2);filter:none}
+.billet.avenir{--fb:var(--sang)}
+.billet.specimen{--fb:var(--blanc);--fg:var(--encre);--fg2:var(--encre-2);filter:drop-shadow(0 14px 20px rgba(42,7,16,.14))}
+.billet.specimen .corps,.billet.specimen .talon{box-shadow:inset 0 0 0 1.5px #D9C6CB}
+.billet.specimen .b-haut .logo{color:var(--rouge)}
+.billet.specimen{grid-template-columns:minmax(0,1fr) 150px}
+.billet.specimen .b-champs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.billet.specimen .composteur{width:88px;height:88px}
+.vide-champ{color:var(--rouge);font-weight:600}
+.collant .billet:not(.specimen){grid-template-columns:minmax(0,1fr) 150px}
+.collant .billet .b-champs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.billet.souche-c .t-qui::after{content:" · gardée"}
+
+/* À réunir : les deux talons séparés, puis réunis */
+.billet.separe{--fb:var(--sang)}
+.billet.separe .corps{transform:translateX(-12px) rotate(-.8deg)}
+.billet.separe .talon{transform:translateX(12px) rotate(1.3deg)}
+.a-reunir.reuni .billet.separe{--fb:var(--rouge)}
+.a-reunir.reuni .billet.separe .corps,.a-reunir.reuni .billet.separe .talon{transform:none}
+.consigne{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding:18px 20px;border-radius:var(--r-l);background:var(--blanc);border:1px solid var(--ligne);transition:background-color .4s,border-color .4s}
+.consigne p{max-width:56ch;color:var(--encre-2)}
+.consigne b{color:var(--encre)}
+.consigne .actions{display:flex;flex-wrap:wrap;gap:8px}
+.a-reunir.reuni .consigne{background:#F1F8F4;border-color:#BFDCCB}
+.sous-billet{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px}
+
+/* Collection de talons */
+.talons{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory}
+.talons>*{scroll-snap-align:start}
+.t-mini{flex:none;width:176px;min-height:196px;border-radius:16px;background:var(--blanc);border:1px solid var(--ligne);padding:18px 16px 14px;display:flex;flex-direction:column;gap:6px;position:relative;text-decoration:none;transition:transform .4s var(--sortie),box-shadow .4s var(--sortie)}
+.t-mini:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:var(--ombre-douce)}
+.t-mini::before{content:"";position:absolute;left:12px;right:12px;top:0;border-top:2px dashed var(--brume)}
+.t-mini .t-n{font-size:12px;font-weight:700;color:var(--sang);letter-spacing:.04em}
+.t-mini b{font-family:var(--serif);font-style:italic;font-weight:700;font-size:20px;line-height:1.1}
+.t-mini .t-q{font-size:13px;color:var(--encre-2)}
+.t-mini .etoiles{margin-top:auto}
+.t-pile{flex:none;width:176px;border-radius:16px;background:var(--encre);color:var(--blanc);padding:18px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.t-pile b{font-family:var(--serif);font-style:italic;font-size:48px;line-height:1}
+.t-pile span{font-size:13px;color:#E7C2CA}
+.collection{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px}
+.collection .t-mini{width:auto}
+.bilan-talons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.bilan-talons div{padding:16px;border-radius:var(--r-m);background:var(--blanc);border:1px solid var(--ligne);display:grid}
+.bilan-talons b{font-family:var(--serif);font-style:italic;font-size:40px;line-height:1;color:var(--rouge)}
+.bilan-talons span{font-size:13px;color:var(--encre-2)}
+
+/* Le guichet : billets en vente */
+.guichet{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.vente{display:grid;grid-template-columns:minmax(0,1fr) 92px;border-radius:18px;overflow:hidden;background:var(--blanc);border:1px solid var(--ligne);text-decoration:none;color:inherit;transition:transform .4s var(--sortie),box-shadow .4s var(--sortie)}
+a.vente:hover{transform:translateY(-2px);box-shadow:var(--ombre-douce)}
+.v-corps{padding:16px;display:grid;gap:10px;align-content:start;min-width:0}
+.v-qui{display:flex;gap:12px;align-items:center}
+.v-qui>span:last-child{display:grid;min-width:0}
+.v-qui b{font-size:16px;line-height:1.25}
+.v-qui>span:last-child>span{font-size:13px;color:var(--encre-2)}
+.v-meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--encre-2)}
+.v-meta span{display:inline-flex;align-items:center;gap:5px}
+.v-meta .i{width:15px;height:15px}
+.v-meta .enc{color:var(--sang);font-weight:600}
+.v-souche{position:relative;border-left:2px dashed var(--brume);display:grid;place-items:center;align-content:center;gap:2px;text-align:center;padding:12px 6px;background:var(--voile);color:var(--sang)}
+.v-souche::before,.v-souche::after{content:"";position:absolute;left:-9px;width:16px;height:16px;border-radius:50%;background:var(--fond)}
+.v-souche::before{top:-9px}.v-souche::after{bottom:-9px}
+.v-souche b{font-size:19px}
+.v-souche span{font-size:11px;font-weight:600}
+.v-souche .v-note{display:inline-flex;align-items:center;gap:3px;margin-top:6px;color:var(--encre)}
+.v-souche .v-note .i{width:13px;height:13px;fill:currentColor;color:var(--rouge)}
+.filtres-ligne{display:grid;gap:12px;margin:18px 0 22px}
+.filtres-ligne>*{min-width:0}
+.defile{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.defile .puce{flex:none}
+.options{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.options .interrupteur{gap:10px}
+.options .segment{min-width:260px}
+.resultats-tete{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px}
+
+/* Fiche : titre et spécimen */
+.titre-fiche{font-family:var(--serif);font-style:italic;font-weight:700;font-size:clamp(36px,4.4vw,54px);line-height:1;letter-spacing:-.02em;margin-top:12px}
+.chapeau-fiche{margin-top:14px;font-size:18px;max-width:60ch;color:var(--encre-2)}
+
+/* Émission : le billet sort de la fente */
+.emission{display:grid;justify-items:center;text-align:center;gap:16px;padding:24px 0 40px;max-width:760px;margin:0 auto}
+.fente{width:min(100%,560px);height:14px;border-radius:7px;background:var(--encre);box-shadow:inset 0 3px 6px rgba(0,0,0,.6)}
+.imprime{width:100%;margin-top:-10px;animation:imprime 1.4s var(--sortie) both}
+@keyframes imprime{from{clip-path:inset(0 0 100% 0);transform:translateY(-40px)}to{clip-path:inset(0 0 0 0);transform:none}}
+.emission h1{font-family:var(--serif);font-style:italic;font-weight:700;font-size:40px;line-height:1.05}
+.imprime{max-width:560px}
+.fente{position:relative;z-index:2}
+.emission p{max-width:52ch;color:var(--encre-2)}
+
+/* Signer son talon */
+.talon-signe{position:relative;overflow:hidden;display:grid;gap:8px;padding:22px 20px 20px;border-radius:20px;background:var(--blanc);border:1px solid var(--ligne);box-shadow:var(--ombre-douce)}
+.talon-signe::before{content:"";position:absolute;left:14px;right:14px;top:0;border-top:2px dashed var(--brume)}
+.talon-signe .guilloche{position:absolute;inset:-10%;width:120%;height:120%;stroke:var(--rouge);stroke-opacity:.07;stroke-width:.8;fill:none}
+.talon-signe>*:not(.guilloche){position:relative}
+.talon-signe .t-qui{color:var(--encre-2)}
+.talon-signe .t-num{color:var(--sang)}
+.talon-signe .t-titre{font-family:var(--serif);font-style:italic;font-size:24px;line-height:1.1}
+.talon-signe .t-q{font-size:13px;color:var(--encre-2)}
+.signature{justify-self:end;font-family:var(--serif);font-style:italic;font-size:28px;color:var(--sang);transform:rotate(-4deg);border-bottom:1.5px solid var(--sang);padding:0 8px}
+
+/* Carnet de Clara */
+.souches{display:grid;margin-top:8px}
+.souches li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ligne)}
+.souches li:last-child{border-bottom:0}
+.souches div{display:grid;min-width:0}
+.s-num{font-size:13px;font-weight:700;color:var(--sang);letter-spacing:.04em;padding:6px 10px;border-radius:8px;border:1.5px dashed var(--brume)}
+.lien-carte{text-decoration:none;display:flex;gap:12px;align-items:center}
+.lien-carte>span{display:grid;flex:1}
+.ligne-chiffres{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.ligne-chiffres .discret{padding-bottom:6px}
+.pile-talons{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.pile-talons i{height:30px;border-radius:5px;background:var(--fond);border:1.5px dashed #C9B3B9}
+.pile-talons i.on{background:var(--rouge);border:0}
+.real.signe{position:relative}
+.r-num{font-size:12px;font-weight:700;color:var(--sang);letter-spacing:.04em}
+.signature-mini{justify-self:end;font-family:var(--serif);font-style:italic;font-size:20px;color:var(--sang);transform:rotate(-4deg)}
+.real .citation{font-size:17px;line-height:1.3}
+.semaine-cadre{overflow-x:auto;border-radius:var(--r-l)}
+.semaine .creneau{border-radius:8px}
+.semaine .creneau.ok{box-shadow:inset -6px 0 0 -4px var(--sang)}
+.creneau.libre{background:var(--blanc);border:1.5px dashed #B79EA5;color:var(--encre-2)}
+.pile .billet{transition:transform .5s var(--sortie)}
+
+@media (max-width:1180px){
+  .billet{grid-template-columns:minmax(0,1fr) 170px}
+  .specimen-m{display:block;margin-top:16px}
+  .aside-fiche #specimen,.aside-fiche .etiquette,.aside-fiche #btn-reserver{display:none}
+}
+/* Billet vertical dès que son conteneur est étroit (téléphone, colonne latérale) */
+.vue,.collant{container-type:inline-size}
+@container (max-width:560px){
+  .billet,.collant .billet:not(.specimen),.billet.specimen{grid-template-columns:1fr}
+  .billet .corps{border-radius:22px 22px 0 0;padding:20px;
+    -webkit-mask:radial-gradient(circle 13px at 0 100%,transparent 97%,#000) bottom left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 100%,transparent 97%,#000) bottom right/51% 100% no-repeat;
+            mask:radial-gradient(circle 13px at 0 100%,transparent 97%,#000) bottom left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 100%,transparent 97%,#000) bottom right/51% 100% no-repeat}
+  .billet .talon{border-radius:0 0 22px 22px;flex-direction:row;flex-wrap:wrap;align-items:center;
+    -webkit-mask:radial-gradient(circle 13px at 0 0,transparent 97%,#000) top left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 0,transparent 97%,#000) top right/51% 100% no-repeat;
+            mask:radial-gradient(circle 13px at 0 0,transparent 97%,#000) top left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 0,transparent 97%,#000) top right/51% 100% no-repeat}
+  .billet .talon::before{left:16px;right:16px;top:0;bottom:auto;border-left:0;border-top:2px dashed color-mix(in srgb,var(--fg) 55%,transparent)}
+  .billet .talon .t-action{flex-basis:100%}
+  .composteur{width:88px;height:88px}
+  .b-champs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .billet.separe .corps{transform:translateY(-8px) rotate(-.8deg)}
+  .billet.separe .talon{transform:translateY(8px) rotate(.8deg)}
+  .tampon{right:16px;bottom:16px}
+}
+@media (max-width:760px){
+  .guichet{grid-template-columns:1fr}
+  .bilan-talons b{font-size:30px}
+  .options .segment{min-width:0;flex:1 0 100%}
+  .options .segment button{min-width:0}
+  .souches li{grid-template-columns:minmax(0,1fr)}
+  .s-num{justify-self:start}
+}
