@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Au Bon Étudiant · Les pros de demain, à prix d’étudiant</title>
+<meta name="description" content="Coiffure, massage, site web, conseil juridique : des étudiants vérifiés s’exercent sur vos vrais besoins, encadrés par leur école.">
+<meta name="theme-color" content="#B71936">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/eb-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<header class="hero sur-rouge" id="haut">
+  <nav class="nav cadre" aria-label="Navigation principale">
+    <a class="logo" href="#haut"><small>Au Bon</small>Étudiant</a>
+    <span class="badge-demo">Maquette · données fictives</span>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><svg class="i"><use href="#i-menu"/></svg><span class="sr">Menu</span></button>
+    <ul class="menu" id="menu">
+      <li><a href="#parcours">Comment ça marche</a></li>
+      <li><a href="#metiers">Les métiers</a></li>
+      <li><a href="#confiance">La confiance</a></li>
+      <li><a href="#etudiants">Pour les étudiants</a></li>
+      <li><a class="connexion" href="app.html#client/accueil">Se connecter</a></li>
+      <li><a class="bouton blanc" href="app.html#etudiant/verification">Créer un compte</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero-corps cadre" id="contenu" tabindex="-1">
+    <div class="hero-texte">
+      <h1>Les pros de demain,<br><em>à prix d’étudiant.</em></h1>
+      <p class="chapeau">Coiffure, massage, site web, conseil juridique&nbsp;: des étudiants vérifiés s’exercent sur vos vrais besoins, encadrés par leur école. Vous payez moins, ils progressent.</p>
+
+      <form class="recherche" action="app.html" id="recherche">
+        <div class="onglets" role="tablist" aria-label="Je viens pour">
+          <button type="button" role="tab" aria-selected="true" data-mode="client" id="onglet-client">J’ai besoin d’un service</button>
+          <button type="button" role="tab" aria-selected="false" data-mode="etudiant" id="onglet-etudiant">Je propose mes services</button>
+        </div>
+        <div class="champs">
+          <label class="champ"><span id="lib-service">Service</span>
+            <input id="q-service" name="service" list="liste-services" value="Massage sportif" autocomplete="off">
+          </label>
+          <label class="champ"><span>Où</span>
+            <input id="q-lieu" name="lieu" value="Paris 11e" autocomplete="off">
+          </label>
+          <button class="bouton rouge" type="submit"><span id="lib-go">Voir les étudiants</span><svg class="i"><use href="#i-arrow-right"/></svg></button>
+        </div>
+        <datalist id="liste-services">
+          <option value="Coupe et brushing"><option value="Massage sportif, 1 h"><option value="Site vitrine"><option value="Relecture de bail"><option value="Détartrage encadré"><option value="Séance photo portrait"><option value="Cours de maths, niveau lycée"><option value="Logo et carte de visite">
+        </datalist>
+      </form>
+
+      <ul class="garanties">
+        <li><svg class="i"><use href="#i-badge-check"/></svg>Statut étudiant vérifié</li>
+        <li><svg class="i"><use href="#i-shield-check"/></svg>Paiement bloqué jusqu’à la confirmation</li>
+        <li><svg class="i"><use href="#i-graduation-cap"/></svg>Encadrement selon le métier</li>
+      </ul>
+    </div>
+
+    <div class="constellation" aria-label="Quelques métiers réservables">
+      <img class="chien" src="assets/mascotte-blanc.png" alt="La mascotte&nbsp;: un labrador diplômé, coiffé d’une toque" width="551" height="614">
+      <a class="pastille" style="--x:0;--y:-1;--d:0s" href="app.html#client/explorer?metier=coiffure"><svg class="i"><use href="#i-scissors"/></svg>Coiffure</a>
+      <a class="pastille" style="--x:.71;--y:-.71;--d:-1.2s" href="app.html#client/explorer?metier=web"><svg class="i"><use href="#i-code-xml"/></svg>Développement web</a>
+      <a class="pastille" style="--x:1;--y:0;--d:-2.4s" href="app.html#client/explorer?metier=droit"><svg class="i"><use href="#i-scale"/></svg>Droit</a>
+      <a class="pastille" style="--x:.71;--y:.71;--d:-3.1s" href="app.html#client/explorer?metier=massage"><svg class="i"><use href="#i-hand-heart"/></svg>Massage</a>
+      <a class="pastille" style="--x:0;--y:1;--d:-.6s" href="app.html#client/explorer?metier=photo"><svg class="i"><use href="#i-camera"/></svg>Photo</a>
+      <a class="pastille" style="--x:-.71;--y:.71;--d:-1.8s" href="app.html#client/explorer?metier=sante"><svg class="i"><use href="#i-stethoscope"/></svg>Soins encadrés</a>
+      <a class="pastille" style="--x:-1;--y:0;--d:-2.9s" href="app.html#client/explorer?metier=langues"><svg class="i"><use href="#i-languages"/></svg>Cours de langue</a>
+      <a class="pastille" style="--x:-.71;--y:-.71;--d:-.3s" href="app.html#client/explorer?metier=graphisme"><svg class="i"><use href="#i-pen-tool"/></svg>Graphisme</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Parcours d'un service&nbsp;: une ligne continue relie les étapes -->
+  <section class="parcours cadre" id="parcours" aria-labelledby="t-parcours">
+    <div class="entete">
+      <h2 id="t-parcours">Un service, de la réservation <em>à la carte cadeau.</em></h2>
+      <p>Tout se règle dans l’app, et personne n’avance sans garantie&nbsp;: ni le client, ni l’étudiant.</p>
+    </div>
+    <p class="demo scenario">Scénario fictif&nbsp;: Léa réserve une séance de kiné encadrée auprès de Clara.</p>
+    <ol class="etapes">
+      <li class="etape">
+        <span class="n num">1</span>
+        <h3>Vous choisissez un étudiant vérifié</h3>
+        <p>Pièce d’identité, selfie et certificat de scolarité de l’année&nbsp;: chaque profil est contrôlé, et son niveau doit correspondre au service proposé.</p>
+        <div class="fragment profil-mini">
+          <span class="mono">CL</span>
+          <div><b>Clara L.</b><span>Kinésithérapie · 3e année</span></div>
+          <span class="tag vert"><svg class="i"><use href="#i-badge-check"/></svg>Vérifiée</span>
+        </div>
+      </li>
+      <li class="etape">
+        <span class="n num">2</span>
+        <h3>Vous réservez, en toute sécurité</h3>
+        <p>La caution est une simple empreinte bancaire, jamais débitée si vous venez. Si le service est payant, la gratification est réglée à la réservation et reste bloquée.</p>
+        <div class="fragment ligne-paiement">
+          <div><span>Gratification</span><b class="num">15,00 €</b></div>
+          <div><span>Caution (non débitée)</span><b class="num">20,00 €</b></div>
+          <p class="etat"><svg class="i"><use href="#i-lock"/></svg>Bloqué jusqu’à la confirmation</p>
+        </div>
+      </li>
+      <li class="etape">
+        <span class="n num">3</span>
+        <h3>La séance a lieu, encadrée</h3>
+        <p>À l’école, en clinique pédagogique ou chez l’étudiant selon le métier. Rappel la veille, itinéraire et messagerie dans l’app.</p>
+        <div class="fragment live-mini">
+          <span class="haut"><svg class="i"><use href="#i-bell"/></svg>Dans 25 min</span>
+          <b>Bilan et massage sportif</b>
+          <span class="barre"><i></i><i></i><i class="vide"></i><i class="vide"></i></span>
+        </div>
+      </li>
+      <li class="etape">
+        <span class="n num">4</span>
+        <h3>Vous confirmez tous les deux</h3>
+        <p>La gratification est libérée quand la séance est confirmée des deux côtés, ou 48 h après sans contestation. Un service gratuit rapporte des points à la place.</p>
+        <div class="fragment confirm-mini">
+          <span><svg class="i"><use href="#i-circle-check"/></svg>Vous</span>
+          <span><svg class="i"><use href="#i-circle-check"/></svg>Clara</span>
+          <b>15 € libérés pour Clara</b>
+        </div>
+      </li>
+      <li class="etape">
+        <span class="n num">5</span>
+        <h3>L’avis entre dans son portfolio</h3>
+        <p>Votre avis, et la photo si vous l’acceptez, rejoignent son portfolio vérifié. Sa gratification devient une carte cadeau.</p>
+        <div class="fragment avis-mini">
+          <span class="etoiles" aria-label="5 sur 5"><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg><svg class="i"><use href="#i-star"/></svg></span>
+          <p>« Bilan clair, exercices expliqués. Je reviens. »</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- Index des métiers -->
+  <section class="metiers" id="metiers" aria-labelledby="t-metiers">
+    <div class="cadre">
+      <div class="entete">
+        <h2 id="t-metiers">Tout ce qui s’apprend <em>peut se réserver.</em></h2>
+        <p>De la coupe au contrat, chaque filière forme des étudiants qui ont besoin de vrais cas. Les métiers de santé et de droit ne se pratiquent que sous la supervision d’un tuteur, d’un enseignant ou d’une clinique pédagogique.</p>
+      </div>
+      <div class="filtres" role="group" aria-label="Filtrer les métiers">
+        <button type="button" class="filtre" aria-pressed="true" data-famille="tous">Tous</button>
+        <button type="button" class="filtre" aria-pressed="false" data-famille="beaute">Beauté et bien-être</button>
+        <button type="button" class="filtre" aria-pressed="false" data-famille="sante">Santé encadrée</button>
+        <button type="button" class="filtre" aria-pressed="false" data-famille="numerique">Numérique et image</button>
+        <button type="button" class="filtre" aria-pressed="false" data-famille="conseil">Conseil et cours</button>
+        <button type="button" class="filtre" aria-pressed="false" data-famille="maison">Maison et loisirs</button>
+      </div>
+      <ul class="index-metiers" id="index-metiers"></ul>
+      <button type="button" class="bouton second tout-voir" id="tout-voir" aria-expanded="false">Voir les 16 métiers</button>
+      <p class="sr" role="status" id="nb-metiers"></p>
+      <p class="demo note">Exemples de démonstration&nbsp;: filières, écoles et montants fictifs.</p>
+    </div>
+  </section>
+
+  <!-- La confiance, rendue visible -->
+  <section class="confiance sur-rouge" id="confiance" aria-labelledby="t-confiance">
+    <div class="cadre">
+      <div class="entete">
+        <h2 id="t-confiance">La confiance <em>se voit avant de réserver.</em></h2>
+        <p>Rien n’est caché dans les conditions générales. Chaque garantie s’affiche là où elle compte.</p>
+      </div>
+      <div class="garde">
+        <article class="bloc grand">
+          <h3>Un vrai étudiant, à chaque fois</h3>
+          <p>Identité contrôlée par selfie, justificatif de l’année en cours redemandé à chaque rentrée, niveau d’études vérifié pour chaque service publié.</p>
+          <div class="carte-etu"><span class="mono">CL</span><div><b>Clara Lefèvre</b><span>Kinésithérapie · 3e année · IFMK Paris-Est (fictif)</span></div><span class="tag vert"><svg class="i"><use href="#i-badge-check"/></svg>Vérifiée</span></div>
+          <ol class="verif">
+            <li class="fait"><svg class="i"><use href="#i-id-card"/></svg><span>Pièce d’identité et selfie</span><b>Contrôlés</b></li>
+            <li class="fait"><svg class="i"><use href="#i-file-check"/></svg><span>Certificat de scolarité 2026-2027</span><b>Validé</b></li>
+            <li class="fait"><svg class="i"><use href="#i-school"/></svg><span>Niveau requis pour « Massage sportif »</span><b>3e année, conforme</b></li>
+          </ol>
+        </article>
+        <article class="bloc">
+          <h3>Paiement bloqué</h3>
+          <p>La gratification reste bloquée jusqu’à la double confirmation, ou 48 h après la séance si personne ne conteste.</p>
+          <div class="minuteur num"><span>Exemple&nbsp;: libération dans</span><b>47 h 12</b></div>
+        </article>
+        <article class="bloc">
+          <h3>Une caution contre les lapins</h3>
+          <p>Votre carte est enregistrée, jamais débitée, sauf absence sans prévenir. Une partie revient alors à l’étudiant qui vous attendait.</p>
+        </article>
+        <article class="bloc large">
+          <h3>Vos photos, votre accord</h3>
+          <p>Avant d’entrer dans un portfolio, chaque photo attend votre choix. Vous pouvez le retirer à tout moment&nbsp;: la photo disparaît.</p>
+          <div class="consentement" role="radiogroup" aria-label="Usage de la photo (simulation)">
+            <button type="button" role="radio" aria-checked="false">Usage privé</button>
+            <button type="button" role="radio" aria-checked="true">Visage flouté</button>
+            <button type="button" role="radio" aria-checked="false">Publication complète</button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Côté étudiants -->
+  <section class="etudiants cadre" id="etudiants" aria-labelledby="t-etudiants">
+    <div class="entete">
+      <h2 id="t-etudiants">Étudiants&nbsp;: votre savoir&#8209;faire <em>vous rapporte.</em></h2>
+      <p>Choisissez pour chaque annonce&nbsp;: service gratuit, qui rapporte des points, ou petite gratification payée par le client pour couvrir votre matériel. Dans les deux cas, ça finit en carte cadeau.</p>
+    </div>
+    <div class="deux-voies">
+      <div class="voie">
+        <h3>Service gratuit</h3>
+        <p>Chaque séance honorée rapporte des points. Au seuil, vous les échangez contre une carte cadeau.</p>
+        <div class="compteur" aria-label="1 240 points sur 1 500">
+          <div class="chiffres num"><span>1</span><span>2</span><span>4</span><span>0</span></div>
+          <span class="sur num">/ 1 500 pts</span>
+          <div class="jauge"><i style="width:82.6%"></i></div>
+          <p>Encore 2 séances avant votre carte de 20 €</p>
+        </div>
+        <ul class="historique">
+          <li><span>Massage sportif · Léa</span><b class="num">+150</b></li>
+          <li><span>Bilan postural · Marc</span><b class="num">+150</b></li>
+          <li><span>Massage sportif · Sofia</span><b class="num">+150</b></li>
+        </ul>
+      </div>
+      <div class="voie">
+        <h3>Petite gratification</h3>
+        <p>Le client paie à la réservation. Après la séance, nous gardons une commission et achetons votre carte cadeau avec le reste.</p>
+        <div class="carte-cadeau" aria-label="Carte cadeau Fnac-Darty de 20 euros, exemple">
+          <svg class="guilloche" viewBox="-260 -170 520 340" aria-hidden="true"></svg>
+          <div class="cc-haut"><span class="logo"><small>Au Bon</small>Étudiant</span><svg class="i"><use href="#i-gift"/></svg></div>
+          <div class="cc-bas"><b class="num">20 €</b><span>Exemple&nbsp;: carte Fnac-Darty</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="enseignes">
+      <p>Cartes d’enseignes achetées via un agrégateur, par exemple&nbsp;:</p>
+      <ul><li>Fnac-Darty</li><li>Decathlon</li><li>Carrefour</li><li>Amazon.fr</li><li>Fournisseurs de matériel pro</li></ul>
+    </div>
+
+    <div class="portfolio-bande">
+      <div class="pb-texte">
+        <h3>Un portfolio que les employeurs peuvent croire</h3>
+        <p>Une réalisation n’entre dans votre portfolio que si elle est rattachée à une séance honorée et à l’avis du client. Pas de capture retouchée, pas de faux avis.</p>
+        <a class="bouton rouge" href="app.html#etudiant/portfolio">Voir un portfolio <svg class="i"><use href="#i-arrow-right"/></svg></a>
+      </div>
+      <ul class="realisations">
+        <li><span class="vignette web"><i></i><i></i><i></i></span><b>Site vitrine, boulangerie Le Fournil</b><span class="tag vert"><svg class="i"><use href="#i-badge-check"/></svg>Séance du 12 nov.</span></li>
+        <li><span class="vignette doc"><i></i><i></i><i></i><i></i></span><b>Relecture d’un bail meublé</b><span class="tag vert"><svg class="i"><use href="#i-badge-check"/></svg>Séance du 3 déc.</span></li>
+        <li><span class="vignette logo-v"><em>Mo</em></span><b>Logo pour un food-truck</b><span class="tag vert"><svg class="i"><use href="#i-badge-check"/></svg>Séance du 28 nov.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Aperçu de l'app -->
+  <section class="apercu sur-rouge" aria-labelledby="t-apercu">
+    <div class="cadre apercu-grille">
+      <div class="apercu-texte">
+        <h2 id="t-apercu">Toute la séance <em>tient dans votre poche.</em></h2>
+        <p>Recherche par métier et par quartier, réservation en trois gestes, suivi en direct le jour J. Le site s’ajoutera à l’écran d’accueil du téléphone, en attendant une application dédiée.</p>
+        <div class="apercu-actions">
+          <a class="bouton blanc" href="app.html#client/accueil">Ouvrir la démo client</a>
+          <a class="bouton contour" href="app.html#etudiant/accueil">Ouvrir la démo étudiant</a>
+        </div>
+      </div>
+      <div class="telephones" aria-hidden="true">
+        <div class="tel t1">
+          <div class="ecran">
+            <div class="t-ecran-haut"><span>9:41</span><span>Au Bon Étudiant</span></div>
+            <p class="t-titre">Bonjour Léa</p>
+            <div class="t-live"><span>Dans 25 min</span><b>Massage sportif avec Clara</b><em>Paris 11e · encadré</em><span class="barre"><i></i><i></i><i class="vide"></i><i class="vide"></i></span></div>
+            <p class="t-sous">Près de chez vous</p>
+            <div class="t-carte"><span class="mono">YB</span><div><b>Site vitrine</b><em>Yanis, BUT Info · 40 €</em></div></div>
+            <div class="t-carte"><span class="mono">AK</span><div><b>Relecture de bail</b><em>Aya, M2 Droit · 10 €</em></div></div>
+            <div class="t-carte"><span class="mono">IM</span><div><b>Coupe et brushing</b><em>Inès, BP Coiffure · gratuit</em></div></div>
+          </div>
+        </div>
+        <div class="tel t2">
+          <div class="ecran">
+            <div class="t-ecran-haut"><span>9:41</span><span>Portefeuille</span></div>
+            <p class="t-titre">1 240 pts</p>
+            <div class="t-jauge"><i></i></div>
+            <p class="t-sous">Encore 2 séances</p>
+            <div class="t-cc"><svg class="guilloche" viewBox="-260 -170 520 340"></svg><b>20 €</b><span>Fnac-Darty</span></div>
+            <div class="t-ligne"><span>Massage sportif · Léa</span><b>+150</b></div>
+            <div class="t-ligne"><span>Bilan postural · Marc</span><b>+150</b></div>
+            <div class="t-ligne"><span>Massage sportif · Sofia</span><b>+150</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Questions -->
+  <section class="faq cadre" aria-labelledby="t-faq">
+    <h2 id="t-faq">Questions <em>qu’on nous pose.</em></h2>
+    <div class="questions">
+      <details open><summary>C’est vraiment moins cher&#8239;?</summary><p>Oui. L’étudiant choisit&nbsp;: service gratuit, ou petite gratification qui couvre son matériel. La gratification reste bien en dessous d’un tarif professionnel, parce que l’étudiant est là pour apprendre.</p></details>
+      <details><summary>Qui garantit la qualité&#8239;?</summary><p>L’étudiant n’est autorisé à publier que les services qui correspondent à son niveau d’études. Pour la santé et le droit, la séance a lieu dans un cadre encadré par son école. Les avis viennent uniquement de séances honorées.</p></details>
+      <details><summary>Que se passe-t-il si l’étudiant annule&#8239;?</summary><p>Vous êtes prévenu tout de suite et rien ne vous est prélevé. Un étudiant qui annule au dernier moment voit sa note baisser et peut être suspendu.</p></details>
+      <details><summary>Et si je ne viens pas&#8239;?</summary><p>Prévenez dans l’app avant la séance et rien ne se passe. Une absence sans prévenir, non contestée sous 48 h, déclenche la caution&nbsp;: une partie dédommage l’étudiant.</p></details>
+      <details><summary>Pourquoi des cartes cadeaux plutôt que de l’argent&#8239;?</summary><p>Parce que l’étudiant s’entraîne, il ne travaille pas pour un salaire. La carte cadeau l’aide à financer son matériel et ses dépenses. Le cadre juridique exact de ce circuit est en cours de validation.</p></details>
+      <details><summary>Où sont mes données&#8239;?</summary><p>Le projet prévoit un hébergement dans l’Union européenne. Les pièces d’identité seront supprimées après le contrôle&nbsp;: seul le résultat sera conservé.</p></details>
+    </div>
+  </section>
+
+  <section class="final sur-rouge" aria-labelledby="t-final">
+    <div class="cadre final-grille">
+      <img src="assets/mascotte-blanc.png" alt="" width="551" height="614" loading="lazy">
+      <div>
+        <h2 id="t-final">Le bon étudiant <em>est déjà près de chez vous.</em></h2>
+        <div class="apercu-actions">
+          <a class="bouton blanc" href="app.html#client/explorer">Trouver un service</a>
+          <a class="bouton contour" href="app.html#etudiant/verification">Proposer mes services</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pied cadre">
+  <a class="logo" href="#haut"><small>Au Bon</small>Étudiant</a>
+  <p>Projet d’entrepreneuriat, L3 informatique, Sorbonne Université. Maquette de démonstration&nbsp;: étudiants, écoles, avis et montants sont fictifs.</p>
+  <ul><li><a href="#parcours">Comment ça marche</a></li><li><a href="#metiers">Les métiers</a></li><li><a href="#confiance">La confiance</a></li><li><a href="app.html#client/accueil">La démo</a></li></ul>
+</footer>
+
+<script src="js/icons.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
