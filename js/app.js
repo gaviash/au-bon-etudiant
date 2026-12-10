@@ -112,8 +112,8 @@
   const billetDe = id => state.billets.find(b => b.id === id);
 
   const NAV = {
-    client: [['accueil', 'ticket', 'Mes billets', () => state.billets.filter(b => b.statut === 'areunir').length || ''], ['guichet', 'store', 'Le guichet'], ['talons', 'layers', 'Mes talons'], ['messages', 'message-square', 'Messages', () => 1]],
-    etudiant: [['accueil', 'notebook-tabs', 'Mon carnet', () => state.demandes.length || ''], ['agenda', 'calendar', 'Agenda'], ['vente', 'plus', 'Mettre en vente'], ['portfolio', 'image', 'Talons signés'], ['portefeuille', 'wallet', 'Portefeuille'], ['messages', 'message-square', 'Messages', () => 2], ['verification', 'badge-check', 'Mon statut']]
+    client: [['accueil', 'ticket', 'Mes billets', () => state.billets.filter(b => b.statut === 'areunir').length || ''], ['guichet', 'store', 'Le guichet'], ['talons', 'layers', 'Mes talons'], ['compte', 'user', 'Mon compte'], ['messages', 'message-square', 'Messages', () => 1]],
+    etudiant: [['accueil', 'notebook-tabs', 'Mon carnet', () => state.demandes.length || ''], ['agenda', 'calendar', 'Agenda'], ['vente', 'plus', 'Mettre en vente'], ['portfolio', 'image', 'Talons signés'], ['portefeuille', 'wallet', 'Portefeuille'], ['messages', 'message-square', 'Messages', () => 2], ['verification', 'badge-check', 'Mon statut'], ['compte', 'user', 'Mon compte']]
   };
   const BAS = { client: ['accueil', 'guichet', 'talons', 'messages'], etudiant: ['accueil', 'agenda', 'vente', 'portefeuille', 'messages'] };
   const COURT = { accueil: 'Billets', guichet: 'Guichet', talons: 'Talons', messages: 'Messages', agenda: 'Agenda', vente: 'Vendre', portefeuille: 'Points' };
@@ -548,11 +548,38 @@
       <aside class="collant carte grille" style="gap:12px"><h3>Pourquoi ces contrôles ?</h3><p class="discret">Un client n’accepte de confier son dos, son bail ou son site qu’à un vrai étudiant en formation. Votre statut s’imprime sur chaque billet.</p><div class="garanti">${ic('lock')}<span>Le projet prévoit un hébergement dans l’Union européenne ; seul le résultat du contrôle est conservé.</span></div></aside>
     </div>`;
 
+  // ---------- Mon compte (les deux rôles) ----------
+  const carteMembre = (role) => { const [ini, nom, sous] = MOI[role]; return billet({ cls: 'membre', titre: nom, haut: role === 'client' ? 'Carte de membre' : 'Carte d’émettrice', num: role === 'client' ? 'M-2291' : 'E-0187', talonQui: role === 'client' ? 'Membre depuis' : 'Émettrice depuis', label: 'Carte de membre',
+    champs: role === 'client' ? [['Quartier', 'Paris 11e'], ['Talons', `${state.billets.filter(b => b.statut === 'reuni').length} gardés`], ['Caution', 'Visa ··4242'], ['Statut', 'Vérifiée']] : [['Filière', 'Kiné, 3e année'], ['École', 'IFMK Paris-Est'], ['Tuteur', 'M. Garnier'], ['Statut', 'Vérifiée']],
+    talon: `<b class="depuis">${role === 'client' ? 'mars 2026' : 'sept. 2026'}</b>` + composteur(sous) }); };
+  const reglage = (id, titre, sous, on) => `<label class="interrupteur reglage"><span><b>${titre}</b><span class="discret">${sous}</span></span><input type="checkbox" id="${id}" data-action="reglage" ${on ? 'checked' : ''}></label>`;
+  const vueCompte = role => `
+    <div class="tete"><div><h1>Mon <em>compte</em></h1><p>Vos informations, vos réglages et vos données. Tout est fictif dans cette démo.</p></div></div>
+    <div class="cote">
+      <div class="grille" style="gap:20px">
+        <section class="carte grille" style="gap:6px"><h3>Notifications</h3>
+          ${role === 'client' ? reglage('n1', 'Rappel la veille', 'Heure, lieu et consignes de la séance', true) + reglage('n2', 'Talon à rendre', 'Quand l’étudiant a rendu le sien', true) + reglage('n3', 'Nouveaux billets près de chez moi', 'Une fois par semaine, pas plus', false)
+            : reglage('n1', 'Billet demandé', 'Dès qu’un client demande un de vos créneaux', true) + reglage('n2', 'Client arrivé', 'Quand le client composte son billet', true) + reglage('n3', 'Rappel de renouvellement', 'Un mois avant la rentrée', true)}
+        </section>
+        <section class="carte grille" style="gap:12px"><h3>${role === 'client' ? 'Paiement et caution' : 'Rétribution'}</h3>
+          ${role === 'client' ? `<div class="fichier">${ic('credit-card')}<div><b>Visa se terminant par 4242</b><span class="discret">Carte de démonstration · sert aux gratifications et aux empreintes de caution</span></div><button class="bouton petit second" type="button" data-action="toast" data-t="Démo : changement de carte non disponible">Changer</button></div>`
+            : `<div class="fichier">${ic('gift')}<div><b>Cartes cadeaux d’enseignes</b><span class="discret">Vos talons rendus et vos gratifications nettes y sont convertis</span></div><a class="bouton petit second" href="#etudiant/portefeuille">Portefeuille</a></div>`}
+        </section>
+        <section class="carte grille" style="gap:12px"><h3>Photos et données</h3>
+          ${role === 'client' ? reglage('p1', 'Photos privées par défaut', 'Chaque photo attend votre accord avant de quitter la séance', true) : reglage('p1', 'Demander l’accord à chaque photo', 'Obligatoire : aucune photo n’entre au portfolio sans accord', true)}
+          <div class="actions"><button class="bouton petit second" type="button" data-action="toast" data-t="Démo : export de vos données préparé">${ic('file-check')}Télécharger mes données</button><button class="bouton petit second danger" type="button" data-action="toast" data-t="Démo : la suppression demande une confirmation par e-mail">Supprimer mon compte</button></div>
+        </section>
+      </div>
+      <aside class="collant grille prioritaire" style="gap:14px">${carteMembre(role)}<a class="bouton second plein" href="connexion.html" data-action="deconnexion">${ic('log-out')}Se déconnecter</a></aside>
+    </div>`;
+  V['client/compte'] = () => vueCompte('client');
+  V['etudiant/compte'] = () => vueCompte('etudiant');
+
   // ---------- Routeur ----------
   const vue = $('#vue');
   const ALIAS = { explorer: 'guichet', reservations: 'accueil', annonce: 'vente' };
   function render() {
-    const [chemin, qs] = (location.hash.slice(1) || 'client/accueil').split('?');
+    const [chemin, qs] = (location.hash.slice(1) || (document.body.dataset.role || 'client') + '/accueil').split('?');
     let [role, page] = chemin.split('/');
     if (!Object.hasOwn(NAV, role)) { role = 'client'; page = 'accueil'; }
     page = ALIAS[page] || page;
@@ -564,7 +591,7 @@
     $('#liens').innerHTML = NAV[role].map(([k, i, l, n]) => { const c = n && n(); return `<a href="#${role}/${k}" ${k === actif ? 'aria-current="page"' : ''}>${ic(i)}${l}${c ? `<span class="compte num">${c}</span>` : ''}</a>`; }).join('');
     $('#onglets-bas').innerHTML = BAS[role].map(k => { const [, i] = NAV[role].find(x => x[0] === k); return `<a href="#${role}/${k}" ${k === actif ? 'aria-current="page"' : ''}>${ic(i)}${(role === 'etudiant' && COURT_ETU[k]) || COURT[k]}</a>`; }).join('');
     const [ini, nom, sous] = MOI[role];
-    $('#moi').innerHTML = `<span class="mono">${ini}</span><div><b>${nom}</b><span>${sous}</span></div>`;
+    $('#moi').innerHTML = `<a class="moi-lien" href="#${role}/compte"><span class="mono">${ini}</span><div><b>${nom}</b><span>${sous}</span></div></a>`;
     $('.barre-mobile .qui').textContent = nom.split(' ')[0];
     const focus = document.activeElement && document.activeElement.id;
     vue.innerHTML = V[cle](new URLSearchParams(qs || ''));
@@ -575,6 +602,7 @@
     $('#annonce-vue').textContent = document.title;
     if (cle !== render.derniere) window.scrollTo({ top: 0 });
     render.derniere = cle;
+    sauver();
   }
 
   function guilloches() {
@@ -653,14 +681,16 @@
       state.points -= state.seuil; state.journal.unshift(['gift', `Carte ${b.dataset.e} 20 €`, 'aujourd’hui · 10 talons échangés', '−1 500 pts', 'moins']); toast(`Carte ${b.dataset.e} de 20 € ajoutée`); render();
     },
     code: b => { const c = state.cartes[+b.dataset.i]; c.vu = !c.vu; render(); },
-    toast: b => toast(b.dataset.t)
+    toast: b => toast(b.dataset.t),
+    reglage: b => toast(b.checked ? 'Réglage activé' : 'Réglage désactivé'),
+    deconnexion: () => { window.ABE_RESET(); }
   };
 
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-action]');
     if (b && A[b.dataset.action] && b.type !== 'checkbox' && !b.disabled) A[b.dataset.action](b);
     const r = e.target.closest('.role button');
-    if (r) { const page = (location.hash.split('/')[1] || '').split('?')[0]; location.hash = `#${r.dataset.role}/${['accueil', 'messages'].includes(page) ? page : 'accueil'}`; }
+    if (r) { const page = (location.hash.split('/')[1] || '').split('?')[0], cible = `#${r.dataset.role}/${['accueil', 'messages', 'compte'].includes(page) ? page : 'accueil'}`; sauver(); if (document.body.dataset.role && document.body.dataset.role !== r.dataset.role) location.href = `${r.dataset.role}.html${cible}`; else location.hash = cible; }
   });
   document.addEventListener('change', e => {
     const t = e.target;
@@ -714,6 +744,14 @@
   const fin = Date.now() + 25 * 60000;
   setInterval(() => { const m = Math.max(0, Math.round((fin - Date.now()) / 60000)); $$('.billet.grand .b-haut span:last-child').forEach(el => { if (/·/.test(el.textContent) && !/Spécimen/.test(el.textContent)) el.textContent = el.textContent.replace(/^[^·]+/, m ? `Dans ${m} min ` : 'Maintenant '); }); }, 30000);
 
+  // Démo rejouable : l'état survit au rechargement et au passage d'une page à l'autre (même onglet)
+  const CLE = 'abe-demo-v1';
+  function sauver() { if (window.ABE_NOSAVE) return; try { sessionStorage.setItem(CLE, JSON.stringify({ state, publies: S.filter(s => s.id.startsWith('p')), pris: [...pris], numero })); } catch (e) {} }
+  try { const d = JSON.parse(sessionStorage.getItem(CLE) || 'null'); if (d) { Object.assign(state, d.state); S.unshift(...d.publies); d.pris.forEach(x => pris.add(x)); numero = d.numero; } } catch (e) {}
+  window.ABE_RESET = () => { window.ABE_NOSAVE = true; try { sessionStorage.removeItem(CLE); } catch (e) {} };
+  addEventListener('pagehide', sauver);
+  document.addEventListener('click', () => setTimeout(sauver, 0));
+  document.addEventListener('submit', () => setTimeout(sauver, 0));
   window.addEventListener('hashchange', render);
   render();
 })();

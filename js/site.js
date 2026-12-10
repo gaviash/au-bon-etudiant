@@ -39,7 +39,7 @@
   $('#recherche').addEventListener('submit', e => {
     e.preventDefault();
     const p = new URLSearchParams({ q: $('#q-service').value.trim(), lieu: $('#q-lieu').value.trim() });
-    location.href = 'app.html#' + modes[mode].route + '?' + p;
+    location.href = modes[mode].route.split('/')[0] + '.html#' + modes[mode].route + '?' + p;
   });
 
   // Index des métiers (données de démonstration)
@@ -64,7 +64,7 @@
   const liste = $('#index-metiers');
   liste.innerHTML = metiers.map(([fam, ic, nom, ex, fil, prix, slug, enc], i) => `
     <li class="metier${i > 5 ? ' replie' : ''}" data-famille="${fam}">
-      <a href="app.html#client/explorer?metier=${slug}">
+      <a href="client.html#client/guichet?metier=${slug}">
         <span class="ico"><svg class="i"><use href="#i-${ic}"/></svg></span>
         <span><span class="nom">${nom}${enc ? '<span class="encadre">Encadré</span>' : ''}</span><span class="ex">${ex} · ${fil}</span></span>
         <span class="prix"><b class="num">${prix}</b>par séance</span>

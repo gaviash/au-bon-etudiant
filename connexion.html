@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Au Bon Étudiant · Connexion</title>
+<meta name="theme-color" content="#B71936">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css">
+<style>
+/* Connexion : à gauche le champ rouge et le billet d'accueil, à droite le formulaire. */
+body{background:var(--fond);min-height:100vh;min-height:100dvh}
+.page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh;min-height:100dvh}
+.champ-rouge{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:32px;padding:32px max(24px,env(safe-area-inset-left,0px)) 40px 48px}
+.champ-rouge .logo{font-size:26px;color:var(--blanc)}
+.champ-rouge h1{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(36px,4.4vw,60px);line-height:1;letter-spacing:-.02em;max-width:12ch}
+.champ-rouge h1 em{font-weight:700}
+.accueil-billet{display:grid;grid-template-columns:minmax(0,1fr) 120px;max-width:480px;filter:drop-shadow(0 24px 28px rgba(20,3,8,.4));transform:rotate(-3deg)}
+.accueil-billet .c,.accueil-billet .t{background:var(--blanc);color:var(--encre)}
+.accueil-billet .c{border-radius:18px 0 0 18px;padding:20px 22px;display:grid;gap:6px}
+.accueil-billet .c span{font-size:12px;font-weight:600;color:var(--encre-2)}
+.accueil-billet .c b{font-family:var(--serif);font-style:italic;font-size:26px;line-height:1.05;color:var(--rouge)}
+.accueil-billet .t{position:relative;border-radius:0 18px 18px 0;border-left:2px dashed var(--brume);display:grid;place-items:center;align-content:center;gap:4px;padding:12px;text-align:center;font-size:11px;font-weight:600;color:var(--encre-2)}
+.accueil-billet .t img{width:56px}
+.accueil-billet .t b{font-size:18px;color:var(--sang);letter-spacing:.04em}
+.chien-fond{position:absolute;right:-40px;bottom:-30px;width:300px;opacity:.16;pointer-events:none}
+.cote-form{display:grid;place-items:center;padding:40px max(20px,env(safe-area-inset-right,0px)) 80px 20px}
+.boite{width:min(440px,100%);display:grid;gap:20px}
+.onglets{display:flex;gap:3px;padding:4px;border-radius:14px;background:var(--blanc);box-shadow:inset 0 0 0 1px var(--ligne)}
+.onglets button{flex:1;border:0;background:none;min-height:44px;border-radius:11px;font-weight:600;color:var(--encre-2);cursor:pointer}
+.onglets button[aria-selected="true"]{background:var(--rouge);color:var(--blanc)}
+.boite h2{font-family:var(--serif);font-style:italic;font-weight:700;font-size:34px;line-height:1.05}
+.boite>p{color:var(--encre-2)}
+form{display:grid;gap:16px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+legend,.champ>span{font-size:13px;font-weight:600;color:var(--encre-2);margin-bottom:6px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.roles label{display:grid;gap:4px;padding:14px;border-radius:14px;background:var(--blanc);box-shadow:inset 0 0 0 1px #B79EA5;cursor:pointer;transition:box-shadow .2s,background-color .2s}
+.roles label b{font-size:15px}
+.roles label span{font-size:13px;color:var(--encre-2)}
+.roles input{position:absolute;opacity:0;pointer-events:none}
+.roles label:has(input:checked){box-shadow:inset 0 0 0 2px var(--rouge);background:var(--voile)}
+.roles label:has(input:focus-visible){outline:2px solid var(--sang);outline-offset:2px}
+.champ{display:grid}
+.champ input{border:1px solid #B79EA5;border-radius:12px;padding:13px 14px;font-size:16px;background:var(--blanc);outline:none}
+.champ input:focus{border-color:var(--rouge);box-shadow:0 0 0 3px var(--voile)}
+.champ input[aria-invalid="true"]{border-color:var(--ambre)}
+.erreur{font-size:14px;font-weight:600;color:var(--ambre)}
+.bouton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border:0;border-radius:14px;background:var(--rouge);color:var(--blanc);font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;transition:background-color .2s}
+.bouton:hover{background:var(--sang)}
+.bouton.second{background:var(--blanc);color:var(--encre);box-shadow:inset 0 0 0 1px #B79EA5}
+.note{font-size:13px;color:var(--encre-2)}
+.envoye{display:grid;gap:14px;padding:22px;border-radius:20px;background:var(--blanc);border:1px solid var(--ligne)}
+.envoye .rond{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#E4F2EA;color:var(--vert)}
+.envoye h3{font-family:var(--serif);font-style:italic;font-size:28px;line-height:1.1}
+.envoye p{color:var(--encre-2)}
+.retour{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--encre-2);text-decoration:none}
+.retour:hover{color:var(--encre)}
+.retour .i{width:16px;height:16px}
+@media (max-width:860px){
+  .page{grid-template-columns:1fr}
+  .champ-rouge{padding:22px 20px 30px;gap:20px}
+  .champ-rouge h1{font-size:34px}
+  .accueil-billet{max-width:360px}
+  .chien-fond{width:180px}
+  .cote-form{padding-top:28px;place-items:start center}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <section class="champ-rouge sur-rouge">
+    <a class="logo" href="index.html"><small>Au Bon</small>Étudiant</a>
+    <div>
+      <h1>Votre premier billet <em>vous attend.</em></h1>
+    </div>
+    <div class="accueil-billet" aria-hidden="true">
+      <div class="c"><span>Billet de bienvenue</span><b>Des pros de demain, à prix d’étudiant</b><span>Tous métiers · Paris · statut vérifié</span></div>
+      <div class="t"><img src="assets/mascotte-rouge.png" alt="" width="551" height="614"><span>N°</span><b>0001</b></div>
+    </div>
+    <img class="chien-fond" src="assets/mascotte-blanc.png" alt="" width="551" height="614">
+  </section>
+
+  <main class="cote-form">
+    <div class="boite">
+      <a class="retour" href="index.html"><svg class="i"><use href="#i-arrow-left"/></svg>Retour au site</a>
+      <div class="onglets" role="tablist" aria-label="Connexion ou inscription">
+        <button type="button" role="tab" id="t-connexion" aria-selected="true" aria-controls="formulaire">Me connecter</button>
+        <button type="button" role="tab" id="t-inscription" aria-selected="false" aria-controls="formulaire" tabindex="-1">Créer un compte</button>
+      </div>
+      <h2 id="titre">Bon retour parmi nous.</h2>
+      <p id="sous-titre">Pas de mot de passe : on vous envoie un lien de connexion par e-mail.</p>
+      <form id="formulaire" novalidate>
+        <fieldset>
+          <legend>Je viens pour</legend>
+          <div class="roles">
+            <label><input type="radio" name="role" value="client" checked><b>Un service</b><span>Je réserve des billets</span></label>
+            <label><input type="radio" name="role" value="etudiant"><b>Mes services</b><span>Je vends des billets</span></label>
+          </div>
+        </fieldset>
+        <label class="champ" id="champ-prenom" hidden><span>Prénom</span><input id="prenom" name="prenom" autocomplete="given-name" value="Léa"></label>
+        <label class="champ"><span>Adresse e-mail</span><input id="email" name="email" type="email" autocomplete="email" inputmode="email" value="lea.martin@exemple.fr" aria-describedby="erreur-email"></label>
+        <p class="erreur" id="erreur-email" role="alert" hidden></p>
+        <button class="bouton" type="submit" id="envoyer">Recevoir mon lien de connexion</button>
+        <p class="note">Démo : aucun e-mail n’est envoyé, rien n’est enregistré.</p>
+      </form>
+      <div class="envoye" id="envoye" hidden tabindex="-1">
+        <span class="rond"><svg class="i"><use href="#i-send"/></svg></span>
+        <h3>Lien envoyé.</h3>
+        <p id="envoye-txt"></p>
+        <a class="bouton" id="ouvrir" href="client.html">Ouvrir le lien (démo)</a>
+        <button class="bouton second" type="button" id="recommencer">Changer d’adresse</button>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="js/icons.js"></script>
+<script>
+(function () {
+  const $ = s => document.querySelector(s);
+  const tabs = [$('#t-connexion'), $('#t-inscription')];
+  let inscription = false;
+  function mode(ins) {
+    inscription = ins;
+    tabs.forEach((t, i) => { const on = (i === 1) === ins; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+    $('#champ-prenom').hidden = !ins;
+    $('#titre').textContent = ins ? 'Bienvenue au guichet.' : 'Bon retour parmi nous.';
+    $('#sous-titre').textContent = ins ? 'Deux minutes pour créer votre compte. Étudiant·e, vous vérifierez ensuite votre statut.' : 'Pas de mot de passe : on vous envoie un lien de connexion par e-mail.';
+    $('#envoyer').textContent = ins ? 'Créer mon compte' : 'Recevoir mon lien de connexion';
+  }
+  tabs.forEach((t, i) => t.addEventListener('click', () => mode(i === 1)));
+  document.querySelector('[role=tablist]').addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const n = tabs[inscription ? 0 : 1]; n.focus(); mode(!inscription); e.preventDefault(); } });
+  if (location.hash === '#inscription') mode(true);
+  $('#formulaire').addEventListener('submit', e => {
+    e.preventDefault();
+    const email = $('#email'), err = $('#erreur-email');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim())) { err.textContent = 'Cette adresse ne semble pas valide : vérifiez le @ et le domaine.'; err.hidden = false; email.setAttribute('aria-invalid', 'true'); email.focus(); return; }
+    err.hidden = true; email.removeAttribute('aria-invalid');
+    const role = document.querySelector('input[name=role]:checked').value;
+    $('#ouvrir').href = role === 'etudiant' ? (inscription ? 'etudiant.html#etudiant/verification' : 'etudiant.html#etudiant/accueil') : 'client.html#client/accueil';
+    $('#envoye-txt').textContent = `Un lien de connexion a été envoyé à ${email.value.trim()}. Il est valable 15 minutes.` + (role === 'etudiant' && inscription ? ' Vous pourrez ensuite déposer votre justificatif de scolarité.' : '');
+    $('#formulaire').hidden = true; $('#envoye').hidden = false; $('#envoye').focus();
+  });
+  $('#recommencer').addEventListener('click', () => { $('#envoye').hidden = true; $('#formulaire').hidden = false; $('#email').focus(); });
+})();
+</script>
+<script src="js/demo.js"></script>
+</body>
+</html>
