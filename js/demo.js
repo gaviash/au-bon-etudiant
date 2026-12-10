@@ -26,12 +26,24 @@
   menu.id = 'demo-menu'; menu.className = 'demo-menu'; menu.hidden = true; menu.setAttribute('aria-label', 'Points de vue de la démo');
   menu.innerHTML = '<p>Points de vue de la maquette</p>' + vues.map(([f, t, s]) => `<a href="${f}.html"${f === ici ? ' aria-current="page"' : ''}>${t}<span>${s}</span></a>`).join('') +
     '<hr><button type="button" id="demo-reset">Réinitialiser la démo<span>Remet billets, talons et points à l’état de départ</span></button>';
-  document.body.append(btn, menu);
-  const fermer = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
-  btn.addEventListener('click', () => { const o = menu.hidden; menu.hidden = !o; btn.setAttribute('aria-expanded', String(o)); if (o) menu.querySelector('a,button').focus(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { fermer(); btn.focus(); } });
-  menu.addEventListener('focusout', e => { if (!menu.contains(e.relatedTarget) && e.relatedTarget !== btn) fermer(); });
-  document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && e.target !== btn && !btn.contains(e.target)) fermer(); });
+  const internes = [...document.querySelectorAll('[data-demo]')];
+  document.body.append(menu);
+  if (!internes.length) document.body.append(btn);
+  const declencheurs = internes.length ? internes : [btn];
+  declencheurs.forEach(d => { d.setAttribute('aria-expanded', 'false'); d.setAttribute('aria-controls', 'demo-menu'); });
+  let courant = declencheurs[0];
+  function place(d) { // le menu s'ouvre sous le déclencheur interne, ou au-dessus du bouton flottant
+    if (d === btn) { menu.style.top = ''; menu.style.left = ''; return; }
+    const r = d.getBoundingClientRect(), w = Math.min(300, innerWidth - 28);
+    menu.style.top = Math.round(r.bottom + 8) + 'px'; menu.style.bottom = 'auto';
+    menu.style.left = Math.round(Math.max(14, Math.min(r.left, innerWidth - w - 14))) + 'px'; menu.style.right = 'auto';
+  }
+  const fermer = () => { menu.hidden = true; declencheurs.forEach(d => d.setAttribute('aria-expanded', 'false')); };
+  declencheurs.forEach(d => d.addEventListener('click', e => { e.stopPropagation(); const o = menu.hidden || courant !== d; courant = d; fermer(); if (o) { place(d); menu.hidden = false; d.setAttribute('aria-expanded', 'true'); menu.querySelector('a,button').focus(); } }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { fermer(); courant.focus(); } });
+  menu.addEventListener('focusout', e => { if (e.relatedTarget && !menu.contains(e.relatedTarget) && !declencheurs.includes(e.relatedTarget)) fermer(); });
+  document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) fermer(); });
+  addEventListener('resize', () => { if (!menu.hidden) place(courant); });
   menu.querySelector('#demo-reset').addEventListener('click', () => {
     if (window.ABE_RESET) window.ABE_RESET(); else { try { sessionStorage.removeItem('abe-demo-v1'); } catch (e) {} }
     location.href = location.pathname;

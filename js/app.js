@@ -224,7 +224,7 @@
   };
 
   V['client/guichet'] = p => {
-    if (p.get('metier') !== null) { state.filtre.metier = p.get('metier') || ''; if (p.get('q') === null) state.filtre.q = ''; }
+    if (p.get('metier') !== null) { state.filtre.metier = p.get('metier') || ''; if (p.get('q') === null) Object.assign(state.filtre, { q: '', gratuit: false, encadre: false }); }
     if (p.get('q') !== null) { state.filtre.q = p.get('q') || ''; if (p.get('metier') === null) Object.assign(state.filtre, { metier: '', gratuit: false, encadre: false }); }
     if (p.get('lieu')) state.lieu = /paris/i.test(p.get('lieu')) ? p.get('lieu') : 'Paris (démo disponible à Paris seulement)';
     return `
@@ -594,7 +594,7 @@
     $('#onglets-bas').innerHTML = BAS[role].map(k => { const [, i] = NAV[role].find(x => x[0] === k); return `<a href="#${role}/${k}" ${k === actif ? 'aria-current="page"' : ''}>${ic(i)}${(role === 'etudiant' && COURT_ETU[k]) || COURT[k]}</a>`; }).join('');
     const [ini, nom, sous] = MOI[role];
     $('#moi').innerHTML = `<a class="moi-lien" href="#${role}/compte"><span class="mono">${ini}</span><div><b>${nom}</b><span>${sous}</span></div></a>`;
-    const q = $('.barre-mobile .qui'); q.textContent = nom.split(' ')[0]; q.href = `#${role}/compte`; if (page === 'compte') q.setAttribute('aria-current', 'page'); else q.removeAttribute('aria-current');
+    const q = $('.barre-mobile .qui'); q.innerHTML = ic('user') + `<span>${nom.split(' ')[0]}</span>`; q.setAttribute('aria-label', `Mon compte (${nom.split(' ')[0]})`); q.href = `#${role}/compte`; if (page === 'compte') q.setAttribute('aria-current', 'page'); else q.removeAttribute('aria-current');
     const focus = document.activeElement && document.activeElement.id;
     vue.innerHTML = V[cle](new URLSearchParams(qs || ''));
     if (cle !== render.derniere) { vue.classList.remove('entre'); void vue.offsetWidth; vue.classList.add('entre'); const h = $('h1', vue); if (h && render.derniere) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }

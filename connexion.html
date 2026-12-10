@@ -57,6 +57,9 @@ legend,.champ>span{font-size:13px;font-weight:600;color:var(--encre-2);margin-bo
 @media (max-width:860px){.accueil-billet,.chien-fond{display:none}.champ-rouge h1{font-size:30px}}
 .retour{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--encre-2);text-decoration:none}
 .retour:hover{color:var(--encre)}
+.haut-form{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lien-demo{border:0;background:none;font:600 13px/1 var(--sans);color:var(--encre-2);min-height:36px;padding:0 12px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--ligne);cursor:pointer}
+.lien-demo:hover,.lien-demo[aria-expanded="true"]{color:var(--encre);background:var(--blanc)}
 .retour .i{width:16px;height:16px}
 @media (max-width:860px){
   .page{grid-template-columns:1fr}
@@ -84,7 +87,7 @@ legend,.champ>span{font-size:13px;font-weight:600;color:var(--encre-2);margin-bo
 
   <main class="cote-form">
     <div class="boite">
-      <a class="retour" href="index.html"><svg class="i"><use href="#i-arrow-left"/></svg>Retour au site</a>
+      <div class="haut-form"><a class="retour" href="index.html"><svg class="i"><use href="#i-arrow-left"/></svg>Retour au site</a><button type="button" class="lien-demo" data-demo aria-haspopup="true">Démo</button></div>
       <div class="onglets" role="tablist" aria-label="Connexion ou inscription">
         <button type="button" role="tab" id="t-connexion" aria-selected="true" aria-controls="formulaire">Me connecter</button>
         <button type="button" role="tab" id="t-inscription" aria-selected="false" aria-controls="formulaire" tabindex="-1">Créer un compte</button>
