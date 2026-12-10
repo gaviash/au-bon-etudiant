@@ -474,16 +474,12 @@ h2.sec small{font-size:14px;font-weight:500;color:var(--encre-2)}
 .b-champs div{min-width:0}
 .b-champs dt{font-size:12px;font-weight:600;color:var(--fg2)}
 .b-champs dd{margin:0;font-size:16px;font-weight:700;overflow-wrap:anywhere}
-.b-etat{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;padding:0;list-style:none}
-.b-etat li{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--fg) 45%,transparent);color:var(--fg2)}
-.b-etat li.fait{background:var(--fg);color:var(--fb);box-shadow:none}
 .t-qui{display:block;font-size:12px;font-weight:600;color:var(--fg2)}
 .t-num{font-size:21px;letter-spacing:.04em}
 .composteur{display:grid;place-items:center;align-content:center;gap:2px;width:104px;height:104px;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--fg) 60%,transparent);align-self:center;text-align:center;font-size:11px;font-weight:600;color:var(--fg2);padding:10px;transition:border-color .4s,background-color .4s}
 .composteur img{width:50px;opacity:.9}
 .composteur.fait{border-style:solid;border-color:var(--fg);background:color-mix(in srgb,var(--fg) 14%,transparent);color:var(--fg);animation:tamponne .6s var(--sortie)}
 @keyframes tamponne{0%{transform:scale(1.25) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
-.t-action{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:0;border-radius:12px;background:var(--fg);color:var(--fb);font-weight:700}
 .tampon{position:absolute;right:28px;bottom:22px;rotate:-7deg;max-width:170px;text-align:center;line-height:1.2;border:2px solid currentColor;border-radius:10px;padding:6px 12px;font-weight:800;letter-spacing:.06em;font-size:13px;text-transform:uppercase;background:rgba(255,255,255,.88);pointer-events:none}
 .tampon.pose{animation:tamponne .5s var(--sortie) both}
 .a-reunir .billet .tampon.pose{right:24px}
@@ -635,7 +631,6 @@ a.vente:hover{transform:translateY(-2px);box-shadow:var(--ombre-douce)}
     -webkit-mask:radial-gradient(circle 13px at 0 0,transparent 97%,#000) top left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 0,transparent 97%,#000) top right/51% 100% no-repeat;
             mask:radial-gradient(circle 13px at 0 0,transparent 97%,#000) top left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 0,transparent 97%,#000) top right/51% 100% no-repeat}
   .billet .talon::before{left:16px;right:16px;top:0;bottom:auto;border-left:0;border-top:2px dashed color-mix(in srgb,var(--fg) 55%,transparent)}
-  .billet .talon .t-action{flex-basis:100%}
   .composteur{width:88px;height:88px}
   .b-champs{grid-template-columns:repeat(2,minmax(0,1fr))}
   .billet.separe .corps{transform:translateY(-8px) rotate(-.8deg)}
@@ -672,7 +667,7 @@ a.vente:hover{transform:translateY(-2px);box-shadow:var(--ombre-douce)}
 .apercu-photo-m{display:none}
 @media (max-width:1180px){.apercu-photo-m{display:block;max-width:320px}.talon-signe #apercu-photo{display:none}}
 @container (max-width:560px){
-  .billet.separe .b-champs div:nth-child(n+3),.billet.separe .b-etat{display:none}
+  .billet.separe .b-champs div:nth-child(n+3){display:none}
   .tampon{position:static;display:inline-block;rotate:0deg;margin:12px 0 0;max-width:none}
   .billet{grid-template-areas:none}
 }
@@ -703,6 +698,12 @@ a.vente:hover{transform:translateY(-2px);box-shadow:var(--ombre-douce)}
   .a-reunir .billet .composteur{width:64px;height:64px;padding:6px;font-size:0}
   .a-reunir .billet .composteur img{width:38px}
   .a-reunir .consigne{flex-direction:column;align-items:stretch;gap:10px;margin-top:14px;padding:14px 16px}
-  .a-reunir .consigne .actions{order:-1}
   .a-reunir .consigne .actions .bouton:first-child{flex:1}
 }
+
+/* Allègement : lien d'action secondaire et appel final */
+.lien-btn{min-height:44px;padding:0 8px;border:0;background:none;color:var(--encre-2);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lien-btn:hover{color:var(--encre)}
+.fin-cta{margin-top:32px}
+ul.souches.carte{margin-top:0;padding-block:4px}
+.ligne-visa{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:600}

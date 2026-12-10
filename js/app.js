@@ -112,31 +112,28 @@
   const billetDe = id => state.billets.find(b => b.id === id);
 
   const NAV = {
-    client: [['accueil', 'ticket', 'Mes billets', () => state.billets.filter(b => b.statut === 'areunir').length || ''], ['guichet', 'store', 'Le guichet'], ['talons', 'layers', 'Mes talons'], ['compte', 'user', 'Mon compte'], ['messages', 'message-square', 'Messages', () => 1]],
+    client: [['accueil', 'ticket', 'Mes billets', () => state.billets.filter(b => b.statut === 'areunir').length || ''], ['guichet', 'search', 'Réserver'], ['talons', 'layers', 'Mes talons'], ['compte', 'user', 'Mon compte'], ['messages', 'message-square', 'Messages', () => 1]],
     etudiant: [['accueil', 'notebook-tabs', 'Mon carnet', () => state.demandes.length || ''], ['agenda', 'calendar', 'Agenda'], ['vente', 'plus', 'Mettre en vente'], ['portfolio', 'image', 'Talons signés'], ['portefeuille', 'wallet', 'Portefeuille'], ['messages', 'message-square', 'Messages', () => 2], ['verification', 'badge-check', 'Mon statut'], ['compte', 'user', 'Mon compte']]
   };
   const BAS = { client: ['accueil', 'guichet', 'talons', 'messages'], etudiant: ['accueil', 'agenda', 'vente', 'portefeuille', 'messages'] };
-  const COURT = { accueil: 'Billets', guichet: 'Guichet', talons: 'Talons', messages: 'Messages', agenda: 'Agenda', vente: 'Vendre', portefeuille: 'Points' };
+  const COURT = { accueil: 'Billets', guichet: 'Réserver', talons: 'Talons', messages: 'Messages', agenda: 'Agenda', vente: 'Vendre', portefeuille: 'Points' };
   const COURT_ETU = { accueil: 'Carnet' };
   const MOI = { client: ['LM', 'Léa Martin', 'Paris 11e'], etudiant: ['CL', 'Clara Lefèvre', 'Kiné · 3e année'] };
   // Un étudiant qui vient de s'inscrire (« Camille ») remplace Clara dans l'en-tête et le compte
   const moi = role => { const nv = role === 'etudiant' && state.verif.nouveau; return nv ? [esc(nv.slice(0, 2).toUpperCase()), esc(nv), 'Statut à vérifier'] : MOI[role]; };
 
   // ---------- Le billet ----------
-  const PALIERS = ['Émis', 'Confirmé', 'Composté', 'Talons réunis'];
-  const palier = st => ({ emis: 1, confirme: 2, areunir: 3, reuni: 4, annule: 0 }[st] || 0);
   const guilloche = '<svg class="guilloche" viewBox="-260 -170 520 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>';
   const marque = '<span class="logo"><small>Au Bon</small>Étudiant</span>';
   const etoiles = n => `<span class="etoiles" aria-label="${n} sur 5">${ic('star').repeat(n)}</span>`;
 
-  // o : { cls, titre, haut, champs:[[libellé, valeur]], etat, talonQui, num, talon (html), tampon, label }
+  // o : { cls, titre, haut, champs:[[libellé, valeur]], talonQui, num, talon (html), tampon, label }
   const billet = o => `
     <article class="billet ${o.cls || ''}" ${o.id ? `id="${o.id}"` : ''} aria-label="${esc(o.label || 'Billet ' + o.titre)}">
       <div class="corps">${guilloche}
         <div class="b-haut">${marque}<span>${o.haut}</span></div>
         <h3>${o.titre}</h3>
         <dl class="b-champs">${o.champs.map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl>
-        ${o.etat !== undefined ? `<ol class="b-etat" aria-label="Étapes du billet">${PALIERS.map((p, i) => `<li class="${i < o.etat ? 'fait' : ''}" ${i === o.etat - 1 ? 'aria-current="step"' : ''}>${p}</li>`).join('')}</ol>` : ''}
       </div>
       <div class="talon">${guilloche}
         <div><span class="t-qui">${o.talonQui}</span><b class="t-num num">N° ${o.num}</b></div>
@@ -145,20 +142,17 @@
       ${o.tampon ? `<span class="tampon ${o.tampon[0]}">${o.tampon[1]}</span>` : ''}
     </article>`;
 
-  const composteur = (txt, fait, rouge) => `<div class="composteur${fait ? ' fait' : ''}"><img src="assets/mascotte-${rouge ? 'rouge' : 'blanc'}.png" alt="" width="551" height="614"><span>${txt}</span></div>`;
+  const composteur = (txt, fait, rouge) => `<div class="composteur${fait ? ' fait' : ''}"><img src="assets/mascotte-${rouge ? 'rouge' : 'blanc'}.png" alt="" width="551" height="614">${txt ? `<span>${txt}</span>` : ''}</div>`;
 
-  // Billet de Léa, rendu selon son statut
+  // Billet de Léa, rendu selon son statut : deux champs, un tampon d'état
   function billetClient(b, grand) {
     const s = parId(b.sid);
-    const champs = [['Étudiant·e', `${s.court} ${s.nom.split(' ')[1][0]}.`], ['Filière', s.filiere.split(',')[0]], ['Heure', `<span class="num">${b.heure}</span>`], ['Lieu', s.lieu]];
-    if (grand) champs.push(['Tarif', s.prix ? `${eur(s.prix)} payés` : 'Gratuit'], ['Caution', '20 € · empreinte'], ['Cadre', s.encadre ? s.encadre.split(',')[0] : 'Niveau vérifié'], ['Date', b.date]);
-    const o = { id: 'billet-' + b.id, titre: s.titre, haut: `${b.jour} · ${b.heure}`, champs, etat: b.statut === 'confirme' && grand && state.composte ? 3 : palier(b.statut), num: b.num, talonQui: 'Talon de Léa', label: `Billet N° ${b.num}, ${s.titre}` };
-    if (b.statut === 'confirme' && !grand) { o.cls = 'avenir'; o.talon = composteur('À composter le jour J'); }
-    if (b.statut === 'confirme' && grand) { o.cls = 'grand'; o.talon = composteur(state.composte ? 'Composté à 18:27' : 'À composter à l’arrivée', state.composte) + `<button class="t-action" type="button" data-action="toast" data-t="14 rue Oberkampf, Paris 11e (adresse fictive)">${ic('map-pin')}Voir le lieu</button>`; }
-    if (b.statut === 'areunir') { o.cls = 'separe'; o.talonQui = `Talon ${de(s.court)}`; o.talon = composteur(b.compost || 'Composté'); }
-    if (b.statut === 'emis') { o.cls = 'attente'; o.tampon = ['ambre', `Confirmation attendue · ${s.court}`]; }
+    const o = { id: 'billet-' + b.id, titre: s.titre, haut: `${b.jour} · ${b.heure}`, champs: [['Avec', `${s.court} ${s.nom.split(' ')[1][0]}.`], ['Lieu', s.lieu]], num: b.num, talonQui: 'Talon de Léa', label: `Billet N° ${b.num}, ${s.titre}` };
+    if (b.statut === 'confirme') { o.cls = grand ? 'grand' : 'avenir'; o.talon = composteur(grand && state.composte ? 'Arrivée à 18:27' : '', grand && state.composte); }
+    if (b.statut === 'areunir') { o.cls = 'separe'; o.talonQui = `Talon ${de(s.court)}`; o.talon = composteur(''); }
+    if (b.statut === 'emis') { o.cls = 'attente'; o.tampon = ['ambre', `En attente ${de(s.court)}`]; }
     if (b.statut === 'annule') { o.cls = 'attente'; o.tampon = ['sang', 'Annulé']; }
-    if (b.statut === 'reuni') { o.cls = 'reuni'; o.tampon = ['vert', 'Talons réunis']; }
+    if (b.statut === 'reuni') { o.cls = 'reuni'; o.tampon = ['vert', 'Séance validée']; }
     return billet(o);
   }
 
@@ -168,7 +162,7 @@
       <span class="t-n num">N° ${b.num}</span>
       <b>${s.titre}</b>
       <span class="t-q">${s.court} · ${s.filiere.split(',')[0]} · ${b.jour}</span>
-      ${b.avis ? etoiles(b.avis) : '<span class="t-q">Talon à signer</span>'}
+      ${b.avis ? etoiles(b.avis) : '<span class="t-q">Avis à laisser</span>'}
     </a>`; };
 
   // Billet en vente au guichet
@@ -202,27 +196,21 @@
   V['client/accueil'] = () => {
     const ce = state.billets.find(b => b.statut === 'confirme');
     const ar = state.billets.filter(b => b.statut === 'areunir');
-    const at = state.billets.filter(b => b.statut === 'emis' || (b.statut === 'confirme' && b !== ce));
-    const reunis = state.billets.filter(b => b.statut === 'reuni');
+    const at = state.billets.filter(b => ['emis', 'annule'].includes(b.statut) || (b.statut === 'confirme' && b !== ce));
     const arHtml = ar.map(b => { const s = parId(b.sid); return `
-    <h2 class="sec">À réunir <small>la séance d’${b.jour === 'Hier' ? 'hier' : b.jour}</small></h2>
+    <h2 class="sec">À valider <small>${b.jour === 'Hier' ? 'hier' : b.jour}, avec ${s.court}</small></h2>
     <section class="a-reunir" id="reunir-${b.id}">${billetClient(b, false)}
-      <div class="consigne"><p><b>${s.court} a rendu son talon.</b> Rendez le vôtre si la séance a bien eu lieu : ${s.prix ? `${eur(net(s.prix))} lui sont versés en carte cadeau` : `${s.court} reçoit 150 points`}. Sans réponse, les talons se réunissent seuls dans 22&nbsp;h.</p>
-      <div class="actions">${b.litige ? `<span class="tag ambre">${ic('triangle-alert')}Signalement en cours : rien n’est versé</span>` : `<button class="bouton" type="button" data-action="reunir" data-id="${b.id}">${ic('check')}Rendre mon talon</button><button class="bouton second" type="button" data-action="signaler" data-id="${b.id}">Signaler un problème</button>`}</div></div>
+      <div class="consigne">${b.litige ? `<span class="tag ambre">${ic('triangle-alert')}Problème signalé : rien n’est versé</span>` : `<p>La séance a eu lieu ? ${s.court} reçoit ${s.prix ? `${eur(net(s.prix))} en carte cadeau` : '150 points'}.</p>
+      <div class="actions"><button class="bouton" type="button" data-action="reunir" data-id="${b.id}">${ic('check')}Valider la séance</button><button class="lien-btn" type="button" data-action="signaler" data-id="${b.id}">Un problème ?</button></div>`}</div>
     </section>`; }).join('');
+    const etat = b => b.statut === 'emis' ? `<span class="tag ambre">${ic('hourglass')}En attente</span>` : b.statut === 'annule' ? `<span class="tag">${ic('circle-x')}Annulé</span>` : `<span class="tag rouge">${ic('check')}Confirmé</span>`;
     return `
-    <div class="tete compacte"><div><h1>Vos billets, <em>Léa.</em></h1><p>Un billet par séance, coupé en deux talons : un pour vous, un pour l’étudiant.</p></div></div>
+    <div class="tete compacte"><div><h1>Vos billets, <em>Léa.</em></h1></div></div>
     ${arHtml}
     ${ce ? `<h2 class="sec">Ce soir <small>avec ${parId(ce.sid).court}</small></h2><section aria-label="Ce soir">${billetClient(ce, true)}
-      <div class="sous-billet"><a class="bouton petit second" href="#client/messages?fil=${ce.sid}">${ic('message-square')}Écrire à ${parId(ce.sid).court}</a>${state.composte ? '<span class="tag vert">' + ic('circle-check') + 'Billet composté, bonne séance</span>' : `<button class="bouton petit" type="button" data-action="composter">${ic('ticket')}Composter mon billet</button>`}<span class="discret">Le jour J, on composte en arrivant : l’étudiante sait que vous êtes là.</span></div></section>` : ''}
-    ${at.length ? `<h2 class="sec">À venir <small>billets émis et confirmés</small></h2><div class="pile">${at.map(b => billetClient(b, false)).join('')}</div>` : ''}
-    <h2 class="sec">Mes talons <a href="#client/talons">Toute la collection</a></h2>
-    <div class="talons">
-      <div class="t-pile"><b class="num">${reunis.length}</b><span>talons gardés cette année. Chacun a fait avancer un étudiant vers son diplôme.</span></div>
-      ${reunis.slice(0, 4).map(talonMini).join('')}
-    </div>
-    <h2 class="sec">Au guichet près de chez vous <a href="#client/guichet">Tout le guichet</a></h2>
-    <div class="guichet">${['s4', 's7', 's8'].map(id => vente(parId(id))).join('')}</div>`;
+      <div class="sous-billet">${state.composte ? `<span class="tag vert">${ic('circle-check')}${parId(ce.sid).court} sait que vous êtes là</span>` : `<button class="bouton" type="button" data-action="composter">${ic('map-pin')}Je suis arrivée</button>`}<a class="bouton second" href="#client/messages?fil=${ce.sid}">${ic('message-square')}Écrire à ${parId(ce.sid).court}</a></div></section>` : ''}
+    ${at.length ? `<h2 class="sec">À venir</h2><ul class="souches carte">${at.map(b => { const s = parId(b.sid); return `<li><div><b>${s.titre}</b><span class="discret">${s.court} · ${b.date}, ${b.heure}</span></div>${etat(b)}</li>`; }).join('')}</ul>` : ''}
+    <p class="fin-cta"><a class="bouton plein ${ce || ar.length ? 'second' : ''}" href="#client/guichet">${ic('search')}Réserver un service</a></p>`;
   };
 
   V['client/guichet'] = p => {
@@ -275,7 +263,7 @@
         </div>
         <div class="carte fiche-etu"><span class="mono xl">${s.ini}</span><div><b>${s.nom}</b><span class="discret">${s.filiere} · ${s.ecole} (fictif)</span><span class="puces"><span class="tag vert">${ic('badge-check')}Statut vérifié</span><span class="tag">${ic('star')}${s.note.toFixed(1).replace('.', ',')} · ${s.avis} talons signés</span></span></div></div>
         <div>
-          <h2 class="sec">Choisir votre billet</h2>
+          <h2 class="sec">Choisir un créneau</h2>
           <div class="jours" role="group" aria-label="Jour">${JOURS.map(([j, n], i) => { const H = heuresDe(s); return `<button type="button" class="jour" data-action="jour" data-i="${i}" aria-pressed="${i === premier}" ${H[i].length ? '' : `disabled aria-label="${j} ${n} : complet"`}><span>${H[i].length ? j : 'Complet'}</span><b class="num">${n}</b></button>`; }).join('')}</div>
           <div class="heures" role="group" aria-label="Heure" id="heures">${heures(premier)}</div>
           <div class="specimen-m" id="specimen-m">${specimen(s)}</div>
@@ -297,18 +285,18 @@
         </div>
       </div>
       <aside class="collant grille aside-fiche" style="gap:14px">
-        <p class="etiquette">Votre billet, avant émission</p>
+        <p class="etiquette">Votre billet</p>
         <div id="specimen">${specimen(s)}</div>
         <button class="bouton plein" type="button" data-action="reserver" id="btn-reserver" disabled>Choisir une heure</button>
-        <div class="garanti">${ic('shield-check')}<span>${s.prix ? `${eur(s.prix)} payés à l’émission, conservés jusqu’à ce que vos deux talons soient réunis.` : 'Billet gratuit.'} Caution de 20&nbsp;€ par empreinte bancaire, prélevée seulement en cas d’absence sans prévenir.</span></div>
+        <div class="garanti">${ic('shield-check')}<span>${s.prix ? `${eur(s.prix)}, versés à ${s.court} après la séance.` : 'Gratuit.'} Caution de 20&nbsp;€, prélevée seulement si vous ne venez pas.</span></div>
       </aside>
     </div>`;
   };
   const heuresDe = s => (s.creneaux ? JOURS.map(([j]) => s.creneaux.filter(c => c.startsWith(j.slice(0, 3))).map(c => c.split(' ')[1])) : HEURES).map((l, i) => l.filter(h => !pris.has(`${s.id}|${i}|${h}`)));
   const heures = i => heuresDe(parId(state.choix.sid))[i].map(h => `<button type="button" class="heure" data-action="heure" data-h="${h}" aria-pressed="false">${h}</button>`).join('');
   const specimen = s => billet({ cls: 'specimen', titre: s.titre, haut: 'Spécimen', num: '····', talonQui: 'Votre talon', label: 'Spécimen de votre billet',
-    champs: [['Étudiant·e', `${s.court} ${s.nom.split(' ')[1][0]}.`], ['Date', JOURS[state.choix.jour][2]], ['Heure', state.choix.heure ? `<span class="num">${state.choix.heure}</span>` : '<span class="vide-champ">à choisir</span>'], ['Tarif', s.prix ? eur(s.prix) : 'Gratuit']],
-    talon: composteur('Émis à la réservation', false, true) });
+    champs: [['Avec', `${s.court} ${s.nom.split(' ')[1][0]}.`], ['Date', JOURS[state.choix.jour][2]], ['Heure', state.choix.heure ? `<span class="num">${state.choix.heure}</span>` : '<span class="vide-champ">à choisir</span>'], ['Tarif', s.prix ? eur(s.prix) : 'Gratuit']],
+    talon: composteur('', false, true) });
 
   V['client/emettre'] = p => {
     if (!existe(p.get('id'))) return V['client/service'](p);
@@ -316,19 +304,18 @@
     if (!Number.isInteger(j) || !(heuresDe(s)[j] || []).includes(h)) return `<div class="vide">${ic('calendar-clock')}<b>Ce créneau est indisponible</b><p>Il a peut-être été pris entre-temps.</p><a class="bouton petit" href="#client/service?id=${s.id}">Choisir un autre créneau</a></div>`;
     return `
     <a class="fil" href="#client/service?id=${s.id}">${ic('arrow-left')}Changer de créneau</a>
-    <div class="tete"><div><h1>Émettre <em>votre billet</em></h1><p>${s.titre} avec ${s.court} · ${JOURS[j][2]}, ${h}</p></div></div>
+    <div class="tete"><div><h1>Confirmer <em>la réservation</em></h1><p>${s.titre} avec ${s.court} · ${JOURS[j][2]}, ${h}</p></div></div>
     <form class="cote" data-form="emettre" data-id="${s.id}" data-j="${j}" data-h="${h}">
       <div class="grille" style="gap:20px">
-        <div class="carte grille" style="gap:14px">
-          <h3>Paiement et caution</h3>
-          <div class="fichier">${ic('credit-card')}<div><b>Visa se terminant par 4242</b><span class="discret">Carte de démonstration</span></div><span class="tag vert">${ic('check')}Enregistrée</span></div>
-          <div class="garanti">${ic('lock')}<span>${s.prix ? `<b>${eur(s.prix)} payés maintenant, conservés par Au Bon Étudiant.</b> ${s.court} en reçoit ${eur(net(s.prix))} en carte cadeau (après 15&nbsp;% de commission, fictive) quand vos deux talons sont réunis, ou 48&nbsp;h après la séance sans contestation.` : '<b>Billet gratuit.</b>'} La caution de 20&nbsp;€ est une empreinte : rien n’est prélevé si vous venez.</span></div>
+        <div class="carte grille" style="gap:12px">
+          <h3>Paiement</h3>
+          <p class="ligne-visa">${ic('credit-card')}Visa ··4242<span class="tag vert">${ic('check')}Enregistrée</span></p>
+          <div class="garanti">${ic('lock')}<span>${s.prix ? `<b>${eur(s.prix)} payés maintenant</b>, versés à ${s.court} en carte cadeau après la séance.` : '<b>Gratuit.</b>'} Caution de 20&nbsp;€ : rien n’est prélevé si vous venez.</span></div>
         </div>
-        <div class="carte"><label class="champ"><span>Un mot pour ${s.court} (facultatif)</span><textarea id="mot" name="mot" placeholder="Ce qu’il faut savoir avant la séance">${s.metier === 'sante' ? 'Je cours 3 fois par semaine, petite gêne au mollet droit.' : ''}</textarea></label></div>
-        <label class="carte interrupteur" style="padding:18px 24px"><span>J’accepte les conditions : annulation gratuite jusqu’à 24&nbsp;h avant, caution en cas d’absence sans prévenir.</span><input type="checkbox" id="cgv" required></label>
-        <button class="bouton plein" type="submit">${ic('ticket')}Émettre mon billet</button>
+        <label class="carte interrupteur" style="padding:18px 24px"><span>J’accepte les conditions (annulation gratuite jusqu’à 24&nbsp;h avant)</span><input type="checkbox" id="cgv" required></label>
+        <button class="bouton plein" type="submit">${ic('ticket')}Réserver</button>
       </div>
-      <aside class="collant">${billet({ cls: 'specimen', titre: s.titre, haut: `${JOURS[j][2]} · ${h}`, num: '····', talonQui: 'Votre talon', champs: [['Étudiant·e', `${s.court} ${s.nom.split(' ')[1][0]}.`], ['Lieu', s.lieu], ['Tarif', s.prix ? eur(s.prix) : 'Gratuit'], ['Caution', '20 € · empreinte']], talon: composteur('Émis à la réservation', false, true) })}</aside>
+      <aside class="collant">${billet({ cls: 'specimen', titre: s.titre, haut: `${JOURS[j][2]} · ${h}`, num: '····', talonQui: 'Votre talon', champs: [['Avec', `${s.court} ${s.nom.split(' ')[1][0]}.`], ['Tarif', s.prix ? eur(s.prix) : 'Gratuit']], talon: composteur('', false, true) })}</aside>
     </form>`;
   };
 
@@ -337,16 +324,15 @@
     if (!b) return `<div class="vide">${ic('ticket')}<b>Aucun billet émis</b><p>Choisissez un billet au guichet.</p><a class="bouton petit" href="#client/guichet">Aller au guichet</a></div>`;
     const s = parId(b.sid);
     return `<div class="emission"><div class="fente" aria-hidden="true"></div><div class="imprime">${billetClient(b, false)}</div>
-      <h1>Billet N° ${b.num} ${{ confirme: 'confirmé', annule: 'annulé' }[b.statut] || 'émis'}.</h1><p>${b.statut === 'annule' ? `${s.court} ne peut pas vous recevoir ${b.date.toLowerCase()}, ${b.heure}. Rien ne vous est débité.` : b.statut === 'confirme' ? `${s.court} a confirmé votre billet pour ${b.date.toLowerCase()}, ${b.heure}.` : `${s.court} reçoit votre demande pour ${b.date.toLowerCase()}, ${b.heure}. Dès qu’elle confirme, votre billet passe au rouge.`}${s.prix && b.statut !== 'annule' ? ` Vos ${eur(s.prix)} restent conservés jusqu’à la réunion des talons.` : ''}</p>
-      <div class="puces" style="justify-content:center"><a class="bouton" href="#client/accueil">Voir mes billets</a><a class="bouton second" href="#client/messages?fil=${s.id}">Écrire à ${s.court}</a></div></div>`;
+      <h1>${{ confirme: 'Réservation confirmée.', annule: 'Réservation annulée.' }[b.statut] || 'Demande envoyée.'}</h1><p>${b.statut === 'annule' ? `${s.court} n’est pas disponible. Rien ne vous est débité.` : b.statut === 'confirme' ? `Rendez-vous ${b.date.toLowerCase()}, ${b.heure}, avec ${s.court}.` : `${s.court} doit confirmer ${b.date.toLowerCase()}, ${b.heure}.`}</p>
+      ${b.statut === 'annule' ? `<a class="bouton" href="#client/guichet">${ic('search')}Réserver un autre créneau</a>` : `<a class="bouton" href="#client/accueil">${ic('ticket')}Voir mes billets</a>`}</div>`;
   };
 
   V['client/talons'] = () => {
     const reunis = state.billets.filter(b => b.statut === 'reuni');
     const annules = state.billets.filter(b => b.statut === 'annule');
     return `
-    <div class="tete"><div><h1>Mes <em>talons</em></h1><p>Chaque talon gardé est une séance honorée. Signez-le pour laisser votre avis : il rejoint le portfolio de l’étudiant.</p></div></div>
-    <div class="bilan-talons"><div><b class="num">${reunis.length}</b><span>talons réunis</span></div><div><b class="num">${reunis.filter(b => b.avis).length}</b><span>talons signés</span></div><div><b class="num">${new Set(reunis.map(b => b.sid)).size}</b><span>étudiants aidés</span></div></div>
+    <div class="tete"><div><h1>Mes <em>talons</em></h1><p>${reunis.length} séances validées. Touchez un talon pour laisser un avis.</p></div></div>
     <div class="collection">${reunis.map(talonMini).join('')}</div>
     ${annules.length ? `<h2 class="sec">Billets annulés</h2>${annules.map(b => billetClient(b, false)).join('')}` : ''}
     <p class="demo-note">Talons de démonstration.</p>`;
@@ -354,11 +340,11 @@
 
   V['client/talon'] = p => {
     const b = billetDe(p.get('id'));
-    if (!b || b.statut !== 'reuni') return `<div class="vide">${ic('calendar-clock')}<b>Ce talon n’est pas encore à signer</b><p>On signe son talon une fois la séance passée et les deux talons réunis.</p><a class="bouton petit" href="#client/accueil">Mes billets</a></div>`;
+    if (!b || b.statut !== 'reuni') return `<div class="vide">${ic('calendar-clock')}<b>Pas encore d’avis à laisser</b><p>Vous pourrez noter la séance une fois validée.</p><a class="bouton petit" href="#client/accueil">Mes billets</a></div>`;
     const s = parId(b.sid); state.consentTmp = b.photo || 'prive';
     return `
     <a class="fil" href="#client/talons">${ic('arrow-left')}Mes talons</a>
-    <div class="tete"><div><h1>Signer <em>votre talon</em></h1><p>${s.titre} avec ${s.court} · ${b.date}. Votre signature devient un avis vérifié dans son portfolio.</p></div></div>
+    <div class="tete"><div><h1>Votre <em>avis</em></h1><p>${s.titre} avec ${s.court} · ${b.date}</p></div></div>
     <form class="cote" data-form="signer" data-id="${b.id}">
       <div class="grille" style="gap:20px">
         <div class="carte grille" style="gap:14px"><h3>Votre note</h3><div class="note-choix" role="radiogroup" aria-label="Note sur 5">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${b.avis === n}" aria-label="${n} sur 5" data-action="note" data-n="${n}" class="${b.avis >= n ? 'on' : ''}">${ic('star')}</button>`).join('')}</div>
@@ -366,15 +352,15 @@
         <div class="carte"><label class="champ"><span>Votre avis, en quelques mots</span><textarea id="avis-txt" name="avis">${esc(b.texte || '')}</textarea></label></div>
         <div class="carte grille" style="gap:14px">
           <h3>La photo de la séance</h3>
-          <p class="discret">${s.court} a pris une photo du résultat. Choisissez ce qu’elle peut en faire ; vous pourrez changer d’avis à tout moment.</p>
+          <p class="discret">${s.court} a pris une photo. Qui peut la voir ?</p>
           <div class="apercu-photo-m" id="apercu-photo-m">${apercuPhoto()}</div>
           <div class="segment" role="radiogroup" aria-label="Usage de la photo">${[['prive', 'Usage privé'], ['floute', 'Visage flouté'], ['public', 'Publication complète']].map(([k, l]) => `<button type="button" role="radio" data-action="consent" data-c="${k}" aria-checked="${state.consentTmp === k}">${l}</button>`).join('')}</div>
         </div>
-        <button class="bouton plein" type="submit">${ic('pen-tool')}Signer mon talon</button>
+        <button class="bouton plein" type="submit">${ic('star')}Publier mon avis</button>
       </div>
       <aside class="collant grille prioritaire" style="gap:12px">
         <div class="talon-signe">${guilloche}<span class="t-qui">Talon de Léa</span><b class="t-num num">N° ${b.num}</b><b class="t-titre">${s.titre}</b><span class="t-q">${s.court} · ${b.date}</span><div id="apercu-photo">${apercuPhoto()}</div><span class="signature">Léa M.</span></div>
-        <p class="discret">Photo et avis disparaissent du portfolio si vous retirez votre accord.</p>
+        <p class="discret">Vous pouvez retirer votre accord à tout moment.</p>
       </aside>
     </form>`;
   };
@@ -389,7 +375,7 @@
       if (i >= 0) state.conv = i; }
     const c = convs[state.conv] || convs[0];
     return `
-    <div class="tete"><div><h1><em>Messages</em></h1><p>Chaque échange est rattaché à son billet : il sert de preuve en cas de litige.</p></div></div>
+    <div class="tete"><div><h1><em>Messages</em></h1></div></div>
     <div class="messagerie">
       <div class="convs">${convs.map((x, i) => `<button type="button" class="conv" data-action="conv" data-i="${i}" aria-current="${x === c}"><span class="mono">${x.ini}</span><div><b>${x.nom}</b><span>${esc(x.fil[x.fil.length - 1][1])}</span></div></button>`).join('')}</div>
       <section class="fil-msg" aria-label="Conversation avec ${c.nom}">
@@ -403,9 +389,8 @@
 
   // ---------- Vues étudiant ----------
   const soucheCarte = c => billet({ cls: 'souche-c' + (c.statut === 'confirme' ? ' grand' : ''), titre: c.service, haut: `${c.date} · ${c.heure}`, num: c.num, talonQui: 'Souche de Clara', label: `Souche N° ${c.num}`,
-    champs: [['Client·e', c.nom], ['Heure', `<span class="num">${c.heure}</span>`], ['Lieu', 'Institut, salle 3'], ['Tuteur', 'M. Garnier']],
-    etat: palier(state.composte && c.statut === 'confirme' ? 'areunir' : c.statut),
-    talon: composteur(state.composte ? 'Léa a composté à 18:27' : 'Léa composte en arrivant', state.composte) });
+    champs: [['Avec', c.nom], ['Lieu', 'Institut, salle 3']],
+    talon: composteur(state.composte ? 'Arrivée à 18:27' : '', state.composte) });
 
   V['etudiant/accueil'] = () => {
     const ce = state.souches.find(c => c.statut === 'confirme');
@@ -558,7 +543,7 @@
     talon: `<b class="depuis">${role === 'client' ? 'mars 2026' : 'sept. 2026'}</b>` + composteur(sous) }); };
   const reglage = (id, titre, sous, on, fixe) => { const v = (state.reglages || {})[state.role + id]; return `<label class="interrupteur reglage"><span><b>${titre}</b><span class="discret">${sous}</span></span><input type="checkbox" id="${id}" data-action="reglage" ${(v === undefined ? on : v) || fixe ? 'checked' : ''} ${fixe ? 'disabled' : ''}></label>`; };
   const vueCompte = role => `
-    <div class="tete"><div><h1>Mon <em>compte</em></h1><p>Vos informations, vos réglages et vos données. Tout est fictif dans cette démo.</p></div></div>
+    <div class="tete"><div><h1>Mon <em>compte</em></h1></div></div>
     <div class="cote">
       <div class="grille" style="gap:20px">
         <section class="carte grille" style="gap:6px"><h3>Notifications</h3>
@@ -625,7 +610,7 @@
   }
   const majChoix = () => {
     const ok = !!state.choix.heure;
-    ['#btn-reserver', '#btn-reserver-m'].forEach(sel => { const b = $(sel); if (b) { b.disabled = !ok; b.textContent = ok ? 'Émettre ce billet' : 'Choisir une heure'; } });
+    ['#btn-reserver', '#btn-reserver-m'].forEach(sel => { const b = $(sel); if (b) { b.disabled = !ok; b.textContent = ok ? 'Réserver ce créneau' : 'Choisir une heure'; } });
     ['#specimen', '#specimen-m'].forEach(sel => { const sp = $(sel); if (sp) sp.innerHTML = specimen(parId(state.choix.sid)); }); guilloches();
   };
   function envoyer(t) {
@@ -652,15 +637,15 @@
     jour: b => { state.choix.jour = +b.dataset.i; state.choix.heure = ''; state.choix.sid = state.choix.sid || 's1'; $$('[data-action=jour]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#heures').innerHTML = heures(+b.dataset.i); majChoix(); },
     heure: b => { state.choix.heure = b.dataset.h; $$('[data-action=heure]').forEach(x => x.setAttribute('aria-pressed', x === b)); majChoix(); },
     reserver: () => { location.hash = `#client/emettre?id=${state.choix.sid}&j=${state.choix.jour}&h=${encodeURIComponent(state.choix.heure)}`; },
-    composter: () => { state.composte = true; state.messages.etudiant[0].fil.push(['sys', 'Léa a composté son billet à 18:27']); toast('Billet composté : Clara sait que vous êtes là'); render(); },
+    composter: () => { state.composte = true; state.messages.etudiant[0].fil.push(['sys', 'Léa est arrivée à 18:27']); toast('Clara sait que vous êtes arrivée'); render(); },
     reunir: b => {
       const bi = billetDe(b.dataset.id), s = parId(bi.sid), zone = $('#reunir-' + bi.id);
       if (bi.litige || bi.statut !== 'areunir') return;
       bi.statut = 'reuni'; b.disabled = true; zone.classList.add('reuni');
       const lent = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-      setTimeout(() => { zone.querySelector('.billet').insertAdjacentHTML('beforeend', '<span class="tampon vert pose">Talons réunis</span>'); zone.querySelector('.consigne').innerHTML = `<p><b>Talons réunis.</b> La séance est validée : ${s.prix ? `${s.court} reçoit ${eur(net(s.prix))} en carte cadeau` : `${s.court} reçoit ses 150 points`} et peut ajouter cette réalisation à son portfolio. Votre talon rejoint votre collection.</p><a class="bouton" href="#client/talon?id=${bi.id}">${ic('pen-tool')}Signer mon talon</a>`; zone.querySelectorAll('.b-etat li').forEach((li, k, l) => { li.classList.add('fait'); if (k === l.length - 1) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); }); toast('Talons réunis'); }, lent ? 900 : 0);
+      setTimeout(() => { zone.querySelector('.billet').insertAdjacentHTML('beforeend', '<span class="tampon vert pose">Séance validée</span>'); zone.querySelector('.consigne').innerHTML = `<p><b>Séance validée.</b> ${s.court} reçoit ${s.prix ? `${eur(net(s.prix))} en carte cadeau` : '150 points'}.</p><a class="bouton" href="#client/talon?id=${bi.id}">${ic('star')}Laisser un avis</a>`; toast('Séance validée'); }, lent ? 900 : 0);
     },
-    signaler: b => { const bi = billetDe(b.dataset.id); if (bi) bi.litige = true; toast('Signalement envoyé : l’équipe vous répond sous 24 h, rien n’est versé d’ici là'); render(); },
+    signaler: b => { const bi = billetDe(b.dataset.id); if (bi) bi.litige = true; toast('Signalement envoyé : réponse sous 24 h'); render(); },
     note: b => { const n = +b.dataset.n; $$('[data-action=note]').forEach((x, i) => { x.classList.toggle('on', i < n); x.setAttribute('aria-checked', i + 1 === n); }); },
     bascule: b => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'),
     consent: b => { state.consentTmp = b.dataset.c; $$('[data-action=consent]').forEach(x => x.setAttribute('aria-checked', x === b)); $('#apercu-photo').innerHTML = apercuPhoto(); $('#apercu-photo-m').innerHTML = apercuPhoto(); },
@@ -719,12 +704,12 @@
       if (!(heuresDe(s)[j] || []).includes(h)) { toast('Ce créneau vient d’être pris : choisissez-en un autre'); location.hash = `#client/service?id=${s.id}`; return; }
       pris.add(`${s.id}|${j}|${h}`);
       const id = 'b' + numero, num = String(numero++).padStart(4, '0');
-      state.billets.splice(1, 0, { id, num, sid: s.id, jour: JOURS[j][2].split(' ').slice(0, 2).join(' '), date: JOURS[j][2], heure: h, statut: 'emis', mot: e.target.mot.value });
+      state.billets.splice(1, 0, { id, num, sid: s.id, jour: JOURS[j][2].split(' ').slice(0, 2).join(' '), date: JOURS[j][2], heure: h, statut: 'emis' });
       const fc = state.messages.client.find(x => x.nom === s.nom); if (fc) { fc.fil.push(['sys', `Billet N° ${num} émis pour ${JOURS[j][2].toLowerCase()}, ${h}`]); fc.sujet = `Billet N° ${num} · ${s.titre.toLowerCase()}`; }
-      if (s.nom === CLARA) state.demandes.unshift({ id: 'd' + id, billet: id, num, ini: 'LM', nom: 'Léa Martin', service: s.titre, date: JOURS[j][2], heure: h, prix: s.prix, note: e.target.mot.value || 'Pas de précision.' });
+      if (s.nom === CLARA) state.demandes.unshift({ id: 'd' + id, billet: id, num, ini: 'LM', nom: 'Léa Martin', service: s.titre, date: JOURS[j][2], heure: h, prix: s.prix, note: '' });
       location.hash = `#client/emis?b=${id}`;
     }
-    if (f === 'signer') { const n = $$('[data-action=note].on').length; if (!n) { toast('Choisissez une note avant de signer'); return; } const b = billetDe(e.target.dataset.id); Object.assign(b, { avis: n, texte: e.target.avis.value, photo: state.consentTmp, qualites: $$('[data-action=bascule][aria-pressed=true]').map(x => x.textContent) }); toast('Avis enregistré sur votre talon'); location.hash = '#client/talons'; }
+    if (f === 'signer') { const n = $$('[data-action=note].on').length; if (!n) { toast('Choisissez une note avant de signer'); return; } const b = billetDe(e.target.dataset.id); Object.assign(b, { avis: n, texte: e.target.avis.value, photo: state.consentTmp, qualites: $$('[data-action=bascule][aria-pressed=true]').map(x => x.textContent) }); toast('Avis publié'); location.hash = '#client/talons'; }
     if (f === 'message') { envoyer(e.target.msg.value); e.target.msg.value = ''; }
     if (f === 'publier') {
       const pub = state.pub, err = !pub.titre.trim() ? 'Donnez un titre à votre billet.' : !lieuOk(pub) ? msgConforme(pub) : !pub.creneaux.length ? 'Cochez au moins un créneau.' : '';
