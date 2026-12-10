@@ -225,8 +225,8 @@
 
   V['client/guichet'] = p => {
     if (p.get('metier') !== null) { state.filtre.metier = p.get('metier') || ''; if (p.get('q') === null) state.filtre.q = ''; }
-    if (p.get('q') !== null) state.filtre.q = p.get('q') || '';
-    if (p.get('lieu')) state.lieu = p.get('lieu');
+    if (p.get('q') !== null) { state.filtre.q = p.get('q') || ''; if (p.get('metier') === null) Object.assign(state.filtre, { metier: '', gratuit: false, encadre: false }); }
+    if (p.get('lieu')) state.lieu = /paris/i.test(p.get('lieu')) ? p.get('lieu') : 'Paris (démo disponible à Paris seulement)';
     return `
     <div class="tete"><div><h1>Le <em>guichet</em></h1><p>${S.length} offres de billets autour de ${esc(state.lieu)} cette semaine. Données de démonstration.</p></div></div>
     <form class="recherche-app" data-form="filtre-q">${ic('search')}<input id="r-guichet" name="q" value="${esc(state.filtre.q)}" placeholder="Une coupe, un site, un bail à relire…" aria-label="Rechercher un billet"><button class="bouton petit" type="submit">Chercher</button></form>
@@ -335,7 +335,7 @@
     if (!b) return `<div class="vide">${ic('ticket')}<b>Aucun billet émis</b><p>Choisissez un billet au guichet.</p><a class="bouton petit" href="#client/guichet">Aller au guichet</a></div>`;
     const s = parId(b.sid);
     return `<div class="emission"><div class="fente" aria-hidden="true"></div><div class="imprime">${billetClient(b, false)}</div>
-      <h1>Billet N° ${b.num} émis.</h1><p>${s.court} reçoit votre demande pour ${b.date.toLowerCase()}, ${b.heure}. Dès qu’elle confirme, votre billet passe au rouge.${s.prix ? ` Vos ${eur(s.prix)} restent conservés jusqu’à la réunion des talons.` : ''}</p>
+      <h1>Billet N° ${b.num} ${b.statut === 'confirme' ? 'confirmé' : 'émis'}.</h1><p>${b.statut === 'confirme' ? `${s.court} a confirmé votre billet pour ${b.date.toLowerCase()}, ${b.heure}.` : `${s.court} reçoit votre demande pour ${b.date.toLowerCase()}, ${b.heure}. Dès qu’elle confirme, votre billet passe au rouge.`}${s.prix ? ` Vos ${eur(s.prix)} restent conservés jusqu’à la réunion des talons.` : ''}</p>
       <div class="puces" style="justify-content:center"><a class="bouton" href="#client/accueil">Voir mes billets</a><a class="bouton second" href="#client/messages?fil=${s.id}">Écrire à ${s.court}</a></div></div>`;
   };
 
@@ -360,11 +360,12 @@
     <form class="cote" data-form="signer" data-id="${b.id}">
       <div class="grille" style="gap:20px">
         <div class="carte grille" style="gap:14px"><h3>Votre note</h3><div class="note-choix" role="radiogroup" aria-label="Note sur 5">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${b.avis === n}" aria-label="${n} sur 5" data-action="note" data-n="${n}" class="${b.avis >= n ? 'on' : ''}">${ic('star')}</button>`).join('')}</div>
-          <div class="puces">${['Ponctuel·le', 'À l’écoute', 'Travail soigné', 'Bons conseils', 'Je reviendrai'].map((t, i) => `<button type="button" class="puce" data-action="bascule" aria-pressed="${i < 2}">${t}</button>`).join('')}</div></div>
+          <div class="puces">${['Ponctuel·le', 'À l’écoute', 'Travail soigné', 'Bons conseils', 'Je reviendrai'].map((t, i) => `<button type="button" class="puce" data-action="bascule" aria-pressed="${b.qualites ? b.qualites.includes(t) : i < 2}">${t}</button>`).join('')}</div></div>
         <div class="carte"><label class="champ"><span>Votre avis, en quelques mots</span><textarea id="avis-txt" name="avis">${esc(b.texte || '')}</textarea></label></div>
         <div class="carte grille" style="gap:14px">
           <h3>La photo de la séance</h3>
           <p class="discret">${s.court} a pris une photo du résultat. Choisissez ce qu’elle peut en faire ; vous pourrez changer d’avis à tout moment.</p>
+          <div class="apercu-photo-m" id="apercu-photo-m">${apercuPhoto()}</div>
           <div class="segment" role="radiogroup" aria-label="Usage de la photo">${[['prive', 'Usage privé'], ['floute', 'Visage flouté'], ['public', 'Publication complète']].map(([k, l]) => `<button type="button" role="radio" data-action="consent" data-c="${k}" aria-checked="${state.consentTmp === k}">${l}</button>`).join('')}</div>
         </div>
         <button class="bouton plein" type="submit">${ic('pen-tool')}Signer mon talon</button>
@@ -435,20 +436,20 @@
     : `<div class="vide" style="margin-top:14px">${ic('circle-check')}<b>Tout est à jour</b><p>Les nouvelles demandes de billet s’afficheront ici.</p></div>`;
 
   V['etudiant/agenda'] = () => {
-    const jours = [['Lun.', 7], ['Mar.', 8], ['Mer.', 9], ['Jeu.', 10], ['Ven.', 11], ['Sam.', 12]];
+    const jours = [['Jeu.', 10], ['Ven.', 11], ['Sam.', 12], ['Lun.', 14], ['Mar.', 15], ['Mer.', 16], ['Jeu.', 17]];
     const ev = {};
-    (state.enVente || ['Mer 16:00', 'Sam 10:00']).forEach(c => { const [j, h] = c.split(' '); const i = jours.findIndex(x => x[0].startsWith(j)); if (i >= 0) ev[`${i}-${parseInt(h, 10)}`] = ['libre', 'En vente', `1 billet · ${h}`]; });
+    (state.enVente || ['Mer 16:00', 'Sam 10:00']).forEach(c => { const [j, h] = c.split(' '); const k = JOURS.findIndex(x => x[0].startsWith(j)); const i = k < 0 ? -1 : jours.findIndex(x => x[1] === +JOURS[k][1]); if (i >= 0) ev[`${i}-${parseInt(h, 10)}`] = ['libre', 'En vente', `1 billet · ${h}`]; });
     const place = (date, heure, type, titre, qui) => { const m = String(date).match(/(\d+)/); const j = jours.findIndex(x => m && x[1] === +m[1]); if (j >= 0) ev[`${j}-${parseInt(heure, 10)}`] = [type, titre, `${qui} · ${heure}`]; };
     state.souches.forEach(c => place(c.date, c.heure, 'ok', c.service.split(' ').slice(0, 2).join(' '), c.nom.split(' ')[0]));
     state.demandes.forEach(d => place(d.date, d.heure, 'attente', 'Demandé', d.nom.split(' ')[0]));
-    let g = '<div></div>' + jours.map(([j, n], i) => `<div class="jh${i === 3 ? ' auj' : ''}">${j}<b class="num">${n}</b></div>`).join('');
+    let g = '<div></div>' + jours.map(([j, n], i) => `<div class="jh${i === 0 ? ' auj' : ''}">${j}<b class="num">${n}</b></div>`).join('');
     for (let h = 9; h <= 19; h++) {
       g += `<div class="h num">${h}:00</div>`;
       jours.forEach((_, i) => { const e = ev[`${i}-${h}`]; g += `<div class="c">${e ? `<span class="creneau ${e[0]}"><b>${e[1]}</b>${e[2]}</span>` : ''}</div>`; });
     }
     return `
-    <div class="tete"><div><h1>Agenda <em>du 7 au 12 décembre</em></h1><p>Billets vendus, billets demandés et billets encore en vente.</p></div><a class="bouton second" href="#etudiant/vente">${ic('plus')}Mettre des billets en vente</a></div>
-    <div class="semaine-cadre"><div class="semaine" role="table" aria-label="Semaine du 7 décembre">${g}</div></div>
+    <div class="tete"><div><h1>Agenda <em>du 10 au 17 décembre</em></h1><p>Billets vendus, billets demandés et billets encore en vente.</p></div><a class="bouton second" href="#etudiant/vente">${ic('plus')}Mettre des billets en vente</a></div>
+    <div class="semaine-cadre"><div class="semaine" role="table" aria-label="Du 10 au 17 décembre">${g}</div></div>
     <div class="legende"><span><i style="background:var(--rouge)"></i>Billet confirmé</span><span><i style="background:#FBF0DC;box-shadow:inset 0 0 0 1px #EBCF9A"></i>Billet demandé</span><span><i style="border:1px dashed #B79EA5"></i>Billet en vente</span></div>
     ${state.demandes.length ? `<section class="carte" style="margin-top:24px"><h3>Billets demandés</h3><div id="demandes">${demandesHtml()}</div></section>` : ''}`;
   };
@@ -483,7 +484,7 @@
         </div>
         <div class="carte grille" style="gap:14px">
           <h3>Vos billets de la semaine <small class="discret" id="nb-billets">${pub.creneaux.length} billets</small></h3>
-          <div class="creneaux-pub" role="group" aria-label="Créneaux">${['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'].map(j => `<div class="grille" style="gap:6px"><span class="jt">${j}.</span>${['10:00', '14:00', '18:00'].map(h => `<button type="button" data-action="creneau" data-c="${j} ${h}" aria-pressed="${pub.creneaux.includes(j + ' ' + h)}">${h}</button>`).join('')}</div>`).join('')}</div>
+          <div class="creneaux-pub" role="group" aria-label="Créneaux">${JOURS.map(([jj, n]) => jj.slice(0, 3)).map((j, k) => `<div class="grille" style="gap:6px"><span class="jt">${j}. ${JOURS[k][1]}</span>${['10:00', '14:00', '18:00'].map(h => `<button type="button" data-action="creneau" data-c="${j} ${h}" aria-pressed="${pub.creneaux.includes(j + ' ' + h)}">${h}</button>`).join('')}</div>`).join('')}</div>
         </div>
         <p class="erreur" id="erreur-pub" role="alert" tabindex="-1" hidden></p>
         <button class="bouton plein" type="submit">${ic('store')}Mettre en vente</button>
@@ -498,7 +499,7 @@
   const apercu = () => { const p = state.pub; return vente({ ...parId('s1'), titre: esc(p.titre || 'Titre du billet'), lieu: p.lieu, prix: p.type === 'grat' ? +p.montant : 0, prochain: p.creneaux[0] ? p.creneaux[0].replace(' ', '. ') : 'à définir', encadre: p.metier === 'sante' ? 'oui' : '' }).replace('<a class="vente"', '<div class="vente"').replace(/<\/a>\s*$/, '</div>'); };
 
   V['etudiant/portfolio'] = () => `
-    <div class="tete"><div><h1>Mes talons <em>signés</em></h1><p>Chaque réalisation est rattachée à un billet réuni et signée par le client. C’est ce que voient les employeurs.</p></div><button class="bouton second" type="button" data-action="copier">${ic('paperclip')}Copier le lien public</button></div>
+    <div class="tete"><div><h1>Mes talons <em>signés</em></h1><p>Votre portfolio, vue privée : chaque réalisation est rattachée à un billet réuni et signée par le client. Les employeurs ne voient que les réalisations publiques.</p></div><button class="bouton second" type="button" data-action="copier">${ic('paperclip')}Copier le lien public</button></div>
     <div class="grille g3">
       ${[['plan', 'Programme d’étirements après bilan', 'Marc, 52 ans', '0388', 'public', 'Programme clair, je le fais tous les matins.'],
          ['flou', 'Massage sportif avant semi-marathon', 'Sofia, 29 ans', '0401', 'floute', 'Jambes légères le jour J. Merci !'],
@@ -534,25 +535,26 @@
     </div>`;
   };
 
-  V['etudiant/verification'] = () => `
-    <div class="tete"><div><h1>Autorisée <em>à émettre</em></h1><p>Pour vendre des billets, il faut un statut étudiant vérifié. Renouvellement de rentrée : votre statut reste actif pendant le contrôle (démo).</p></div></div>
+  V['etudiant/verification'] = p => { if (p.get('nouveau') && state.verif.nouveau !== p.get('nouveau').slice(0, 30)) state.verif = { fichier: null, nouveau: p.get('nouveau').slice(0, 30), identite: false }; const nv = state.verif.nouveau; return `
+    <div class="tete"><div><h1>${nv ? `Bienvenue, <em>${esc(nv)}.</em>` : 'Autorisée <em>à émettre</em>'}</h1><p>${nv ? 'Votre compte est créé. Pour vendre vos premiers billets, il reste à vérifier votre statut étudiant (démo).' : 'Pour vendre des billets, il faut un statut étudiant vérifié. Renouvellement de rentrée : votre statut reste actif pendant le contrôle (démo).'}</p></div></div>
     <div class="cote">
       <div class="etapes-verif">
-        <div class="ev fait"><span class="rond">${ic('check')}</span><div><b>Identité</b><span class="discret">Pièce d’identité et selfie comparés par notre prestataire. Le document est supprimé après le contrôle.</span></div><span class="tag vert">${ic('badge-check')}Contrôlée</span></div>
-        <div class="ev ${state.verif.fichier ? 'fait' : 'encours'}"><span class="rond">${state.verif.fichier ? ic('check') : '2'}</span><div><b>Justificatif de l’année 2026-2027</b><span class="discret">Certificat de scolarité, carte étudiante ou contrat d’apprentissage. Aucun fichier n’est envoyé : c’est une démo.</span>
+        ${nv && !state.verif.identite ? `<div class="ev encours"><span class="rond">1</span><div><b>Identité</b><span class="discret">Pièce d’identité et selfie comparés par notre prestataire. Le document est supprimé après le contrôle.</span><button class="bouton petit" type="button" data-action="identite" style="margin-top:10px;justify-self:start">${ic('id-card')}Lancer la vérification (démo)</button></div><span class="tag rouge">À faire</span></div>`
+          : `<div class="ev fait"><span class="rond">${ic('check')}</span><div><b>Identité</b><span class="discret">Pièce d’identité et selfie comparés par notre prestataire. Le document est supprimé après le contrôle.</span></div><span class="tag vert">${ic('badge-check')}Contrôlée</span></div>`}
+        <div class="ev ${state.verif.fichier ? 'fait' : nv && !state.verif.identite ? '' : 'encours'}"><span class="rond">${state.verif.fichier ? ic('check') : '2'}</span><div><b>Justificatif de l’année 2026-2027</b><span class="discret">Certificat de scolarité, carte étudiante ou contrat d’apprentissage. Aucun fichier n’est envoyé : c’est une démo.</span>
           ${state.verif.fichier ? `<div class="fichier" style="margin-top:10px">${ic('file-check')}<div><b>${esc(state.verif.fichier.nom)}</b><span class="discret">Déposé à l’instant · ${state.verif.fichier.taille}</span></div><span class="tag ambre">${ic('hourglass')}En contrôle</span></div>`
             : `<label class="depot" style="margin-top:12px" id="depot">${ic('upload')}<b>Déposez votre certificat ici</b><span class="discret">PDF, JPG ou PNG, 10 Mo maximum</span><input type="file" class="sr" id="fichier" accept=".pdf,.jpg,.jpeg,.png"></label><p class="erreur" id="erreur-depot" role="alert" hidden></p>`}</div>${state.verif.fichier ? '' : '<span class="tag rouge">À faire</span>'}</div>
-        <div class="ev"><span class="rond">3</span><div><b>Filière et niveau</b><span class="discret">Kinésithérapie, 3e année : détermine les billets que vous pouvez vendre.</span></div><span class="tag">Prérempli</span></div>
+        <div class="ev"><span class="rond">3</span><div><b>Filière et niveau</b><span class="discret">${nv ? 'À renseigner : détermine les billets que vous pouvez vendre.' : 'Kinésithérapie, 3e année : détermine les billets que vous pouvez vendre.'}</span></div><span class="tag">${nv ? 'À venir' : 'Prérempli'}</span></div>
         <div class="ev"><span class="rond">4</span><div><b>Validation par l’équipe</b><span class="discret">Nous relisons votre justificatif sous 48&nbsp;h. Il sera redemandé à la rentrée 2027.</span></div><span class="tag">Sous 48 h</span></div>
       </div>
       <aside class="collant carte grille" style="gap:12px"><h3>Pourquoi ces contrôles ?</h3><p class="discret">Un client n’accepte de confier son dos, son bail ou son site qu’à un vrai étudiant en formation. Votre statut s’imprime sur chaque billet.</p><div class="garanti">${ic('lock')}<span>Le projet prévoit un hébergement dans l’Union européenne ; seul le résultat du contrôle est conservé.</span></div></aside>
-    </div>`;
+    </div>`; };
 
   // ---------- Mon compte (les deux rôles) ----------
   const carteMembre = (role) => { const [ini, nom, sous] = MOI[role]; return billet({ cls: 'membre', titre: nom, haut: role === 'client' ? 'Carte de membre' : 'Carte d’émettrice', num: role === 'client' ? 'M-2291' : 'E-0187', talonQui: role === 'client' ? 'Membre depuis' : 'Émettrice depuis', label: 'Carte de membre',
     champs: role === 'client' ? [['Quartier', 'Paris 11e'], ['Talons', `${state.billets.filter(b => b.statut === 'reuni').length} gardés`], ['Caution', 'Visa ··4242'], ['Statut', 'Vérifiée']] : [['Filière', 'Kiné, 3e année'], ['École', 'IFMK Paris-Est'], ['Tuteur', 'M. Garnier'], ['Statut', 'Vérifiée']],
     talon: `<b class="depuis">${role === 'client' ? 'mars 2026' : 'sept. 2026'}</b>` + composteur(sous) }); };
-  const reglage = (id, titre, sous, on) => `<label class="interrupteur reglage"><span><b>${titre}</b><span class="discret">${sous}</span></span><input type="checkbox" id="${id}" data-action="reglage" ${on ? 'checked' : ''}></label>`;
+  const reglage = (id, titre, sous, on, fixe) => { const v = (state.reglages || {})[state.role + id]; return `<label class="interrupteur reglage"><span><b>${titre}</b><span class="discret">${sous}</span></span><input type="checkbox" id="${id}" data-action="reglage" ${(v === undefined ? on : v) || fixe ? 'checked' : ''} ${fixe ? 'disabled' : ''}></label>`; };
   const vueCompte = role => `
     <div class="tete"><div><h1>Mon <em>compte</em></h1><p>Vos informations, vos réglages et vos données. Tout est fictif dans cette démo.</p></div></div>
     <div class="cote">
@@ -566,11 +568,11 @@
             : `<div class="fichier">${ic('gift')}<div><b>Cartes cadeaux d’enseignes</b><span class="discret">Vos talons rendus et vos gratifications nettes y sont convertis</span></div><a class="bouton petit second" href="#etudiant/portefeuille">Portefeuille</a></div>`}
         </section>
         <section class="carte grille" style="gap:12px"><h3>Photos et données</h3>
-          ${role === 'client' ? reglage('p1', 'Photos privées par défaut', 'Chaque photo attend votre accord avant de quitter la séance', true) : reglage('p1', 'Demander l’accord à chaque photo', 'Obligatoire : aucune photo n’entre au portfolio sans accord', true)}
-          <div class="actions"><button class="bouton petit second" type="button" data-action="toast" data-t="Démo : export de vos données préparé">${ic('file-check')}Télécharger mes données</button><button class="bouton petit second danger" type="button" data-action="toast" data-t="Démo : la suppression demande une confirmation par e-mail">Supprimer mon compte</button></div>
+          ${role === 'client' ? reglage('p1', 'Photos privées par défaut', 'Chaque photo attend votre accord avant de quitter la séance', true) : reglage('p1', 'Accord du client à chaque photo', 'Règle de la plateforme : aucune photo n’entre au portfolio sans accord', true, true)}
+          <div class="actions"><button class="bouton petit second" type="button" data-action="exporter">${ic('file-check')}Télécharger mes données (démo)</button><button class="bouton petit second danger" type="button" data-action="toast" data-t="Démo : une vraie suppression demanderait une confirmation par e-mail">Simuler une demande de suppression</button></div>
         </section>
       </div>
-      <aside class="collant grille prioritaire" style="gap:14px">${carteMembre(role)}<a class="bouton second plein" href="connexion.html" data-action="deconnexion">${ic('log-out')}Se déconnecter</a></aside>
+      <aside class="collant grille prioritaire" style="gap:14px">${carteMembre(role)}<a class="bouton second plein" href="connexion.html">${ic('log-out')}Se déconnecter</a></aside>
     </div>`;
   V['client/compte'] = () => vueCompte('client');
   V['etudiant/compte'] = () => vueCompte('etudiant');
@@ -592,7 +594,7 @@
     $('#onglets-bas').innerHTML = BAS[role].map(k => { const [, i] = NAV[role].find(x => x[0] === k); return `<a href="#${role}/${k}" ${k === actif ? 'aria-current="page"' : ''}>${ic(i)}${(role === 'etudiant' && COURT_ETU[k]) || COURT[k]}</a>`; }).join('');
     const [ini, nom, sous] = MOI[role];
     $('#moi').innerHTML = `<a class="moi-lien" href="#${role}/compte"><span class="mono">${ini}</span><div><b>${nom}</b><span>${sous}</span></div></a>`;
-    $('.barre-mobile .qui').textContent = nom.split(' ')[0];
+    const q = $('.barre-mobile .qui'); q.textContent = nom.split(' ')[0]; q.href = `#${role}/compte`; if (page === 'compte') q.setAttribute('aria-current', 'page'); else q.removeAttribute('aria-current');
     const focus = document.activeElement && document.activeElement.id;
     vue.innerHTML = V[cle](new URLSearchParams(qs || ''));
     if (cle !== render.derniere) { vue.classList.remove('entre'); void vue.offsetWidth; vue.classList.add('entre'); const h = $('h1', vue); if (h && render.derniere) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
@@ -658,7 +660,7 @@
     signaler: b => { const bi = billetDe(b.dataset.id); if (bi) bi.litige = true; toast('Signalement envoyé : l’équipe vous répond sous 24 h, rien n’est versé d’ici là'); render(); },
     note: b => { const n = +b.dataset.n; $$('[data-action=note]').forEach((x, i) => { x.classList.toggle('on', i < n); x.setAttribute('aria-checked', i + 1 === n); }); },
     bascule: b => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'),
-    consent: b => { state.consentTmp = b.dataset.c; $$('[data-action=consent]').forEach(x => x.setAttribute('aria-checked', x === b)); $('#apercu-photo').innerHTML = apercuPhoto(); },
+    consent: b => { state.consentTmp = b.dataset.c; $$('[data-action=consent]').forEach(x => x.setAttribute('aria-checked', x === b)); $('#apercu-photo').innerHTML = apercuPhoto(); $('#apercu-photo-m').innerHTML = apercuPhoto(); },
     conv: b => { state.conv = +b.dataset.i; const h = `#${state.role}/messages`; if (location.hash !== h) location.hash = h; else render(); },
     rapide: b => envoyer(b.textContent),
     accepter: b => {
@@ -673,7 +675,7 @@
     refuser: b => { const d = state.demandes.find(x => x.id === b.dataset.id); state.demandes = state.demandes.filter(x => x !== d); const conv = state.messages.etudiant.find(x => x.nom === d.nom); if (conv) conv.fil.push(['sys', 'Demande refusée avec un message poli']); if (d.billet) { const bi = billetDe(d.billet); if (bi) bi.statut = 'annule'; } toast(`Demande de ${d.nom} refusée`); render(); },
     type: b => { state.pub.type = b.dataset.t; $$('[data-action=type]').forEach(x => x.setAttribute('aria-checked', x === b)); $('#bloc-grat').hidden = state.pub.type !== 'grat'; $('#apercu').innerHTML = apercu(); },
     creneau: b => { const c = b.dataset.c, l = state.pub.creneaux, i = l.indexOf(c); i < 0 ? l.push(c) : l.splice(i, 1); b.setAttribute('aria-pressed', i < 0); $('#nb-billets').textContent = l.length + ' billet' + (l.length > 1 ? 's' : ''); $('#apercu').innerHTML = apercu(); },
-    copier: () => { const url = 'aubonetudiant.fr/clara-lefevre (adresse fictive)'; (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast('Lien du portfolio copié'), () => toast('Lien : ' + url)); },
+    copier: () => { const url = 'https://aubonetudiant.fr/clara-lefevre'; (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast('Lien public copié (adresse de démonstration)'), () => toast('Lien public : ' + url)); },
     simuler: () => { state.points += 300; state.journal.unshift(['ticket', 'Deux talons rendus (démo)', 'aujourd’hui', '+300 pts', 'plus']); toast('+300 points : carnet complet'); render(); },
     enseigne: b => {
       if (state.points < state.seuil) return;
@@ -682,8 +684,9 @@
     },
     code: b => { const c = state.cartes[+b.dataset.i]; c.vu = !c.vu; render(); },
     toast: b => toast(b.dataset.t),
-    reglage: b => toast(b.checked ? 'Réglage activé' : 'Réglage désactivé'),
-    deconnexion: () => { window.ABE_RESET(); }
+    identite: () => { state.verif.identite = true; toast('Identité contrôlée (démo)'); render(); },
+    reglage: b => { state.reglages = { ...state.reglages, [state.role + b.id]: b.checked }; toast(b.checked ? 'Réglage activé' : 'Réglage désactivé'); },
+    exporter: () => { const blob = new Blob([JSON.stringify({ note: 'Export de démonstration, données fictives', compte: MOI[state.role][1], billets: state.billets, talons: state.billets.filter(x => x.statut === 'reuni').length }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'au-bon-etudiant-mes-donnees-demo.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast('Export de démonstration téléchargé'); },
   };
 
   document.addEventListener('click', e => {
@@ -718,7 +721,7 @@
       if (s.nom === CLARA) state.demandes.unshift({ id: 'd' + id, billet: id, num, ini: 'LM', nom: 'Léa Martin', service: s.titre, date: JOURS[j][2], heure: h, prix: s.prix, note: e.target.mot.value || 'Pas de précision.' });
       location.hash = `#client/emis?b=${id}`;
     }
-    if (f === 'signer') { const n = $$('[data-action=note].on').length; if (!n) { toast('Choisissez une note avant de signer'); return; } const b = billetDe(e.target.dataset.id); Object.assign(b, { avis: n, texte: e.target.avis.value, photo: state.consentTmp, qualites: $$('[data-action=bascule][aria-pressed=true]').map(x => x.textContent) }); toast('Talon signé : votre avis rejoint son portfolio'); location.hash = '#client/talons'; }
+    if (f === 'signer') { const n = $$('[data-action=note].on').length; if (!n) { toast('Choisissez une note avant de signer'); return; } const b = billetDe(e.target.dataset.id); Object.assign(b, { avis: n, texte: e.target.avis.value, photo: state.consentTmp, qualites: $$('[data-action=bascule][aria-pressed=true]').map(x => x.textContent) }); toast('Avis enregistré sur votre talon'); location.hash = '#client/talons'; }
     if (f === 'message') { envoyer(e.target.msg.value); e.target.msg.value = ''; }
     if (f === 'publier') {
       const pub = state.pub, err = !pub.titre.trim() ? 'Donnez un titre à votre billet.' : !lieuOk(pub) ? msgConforme(pub) : !pub.creneaux.length ? 'Cochez au moins un créneau.' : '';

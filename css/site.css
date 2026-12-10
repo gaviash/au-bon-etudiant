@@ -249,7 +249,7 @@ h1{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(46
 .t-carte{display:flex;gap:10px;align-items:center;background:var(--blanc);border-radius:14px;padding:10px}
 .t-carte .mono{width:36px;height:36px;font-size:15px}
 .t-carte div{display:grid}.t-carte em{font-style:normal;color:var(--encre-2);font-size:12px}
-.t-jauge{height:8px;border-radius:4px;background:var(--voile)}.t-jauge::after{content:"";display:block;height:100%;width:82%;background:var(--rouge);border-radius:4px}
+.t-jauge{height:8px;border-radius:4px;background:var(--voile)}.t-jauge::after{content:"";display:block;height:100%;width:80%;background:var(--rouge);border-radius:4px}
 .t-cc{position:relative;overflow:hidden;aspect-ratio:1.586;border-radius:16px;background:var(--rouge);color:var(--blanc);padding:14px;display:flex;flex-direction:column;justify-content:flex-end}
 .t-cc b,.t-cc span{position:relative}.t-cc b{font-size:30px;line-height:1}.t-cc span{color:var(--brume);font-size:12px}
 .t-ligne{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--ligne)}

@@ -21,7 +21,7 @@ body{background:var(--fond)}
 .enseigne:disabled{cursor:not-allowed;opacity:.55}
 .enseigne:disabled:hover{transform:none;box-shadow:inset 0 0 0 1px var(--ligne)}
 .code small{font-family:var(--sans);letter-spacing:0;font-size:12px;color:var(--encre-2)}
-.barre-mobile .qui{white-space:nowrap;margin-left:auto;font-weight:600;font-size:14px;color:var(--brume)}
+.barre-mobile .qui{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-decoration-color:rgba(255,255,255,.4);text-underline-offset:4px;white-space:nowrap;margin-left:auto;font-weight:600;font-size:14px;color:var(--brume)}
 .role{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;border-radius:14px;background:rgba(42,7,16,.28)}
 .role button{border:0;background:none;color:var(--brume);padding:9px 8px;border-radius:11px;font-weight:600;font-size:14px;transition:background-color .25s,color .25s}
 .role button[aria-pressed="true"]{background:var(--blanc);color:var(--rouge)}
@@ -659,3 +659,14 @@ a.vente:hover{transform:translateY(-2px);box-shadow:var(--ombre-douce)}
 .moi-lien{display:flex;align-items:center;gap:12px;flex:1;min-width:0;color:inherit;text-decoration:none}
 .moi-lien div{display:grid;min-width:0}
 .moi:has(.moi-lien:hover){background:rgba(42,7,16,.32)}
+
+/* Corrections de la revue de la version complète */
+.toast{pointer-events:none}
+.apercu-photo-m{display:none}
+@media (max-width:1180px){.apercu-photo-m{display:block;max-width:320px}.talon-signe #apercu-photo{display:none}}
+@container (max-width:560px){
+  .billet.separe .b-champs div:nth-child(n+3),.billet.separe .b-etat{display:none}
+  .tampon{position:static;display:inline-block;rotate:0deg;margin:12px 0 0;max-width:none}
+  .billet{grid-template-areas:none}
+}
+@media (max-width:640px){.semaine .c,.semaine .h{height:76px}}

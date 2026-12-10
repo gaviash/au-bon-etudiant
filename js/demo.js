@@ -13,6 +13,8 @@
   .demo-menu a span,.demo-menu button span{font-weight:500;font-size:12px;color:#E7C2CA}
   .demo-menu a:hover,.demo-menu a:focus-visible,.demo-menu button:hover,.demo-menu button:focus-visible{background:rgba(255,255,255,.1);outline:none}
   .demo-menu a[aria-current="page"]{background:#B71936}
+  .demo-menu a:focus-visible,.demo-menu button:focus-visible{box-shadow:0 0 0 2px #fff inset}
+  @media (max-width:980px){.demo-btn{padding:0 10px;min-height:32px;font-size:11px}}
   .demo-menu hr{border:0;border-top:1px solid rgba(255,255,255,.14);margin:6px 4px}
   @media (max-width:980px){body[data-role] .demo-btn{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body[data-role] .demo-menu{bottom:calc(128px + env(safe-area-inset-bottom,0px))}}
   @media (prefers-reduced-motion:reduce){.demo-btn{transition:none}}`;
@@ -28,6 +30,7 @@
   const fermer = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   btn.addEventListener('click', () => { const o = menu.hidden; menu.hidden = !o; btn.setAttribute('aria-expanded', String(o)); if (o) menu.querySelector('a,button').focus(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { fermer(); btn.focus(); } });
+  menu.addEventListener('focusout', e => { if (!menu.contains(e.relatedTarget) && e.relatedTarget !== btn) fermer(); });
   document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && e.target !== btn && !btn.contains(e.target)) fermer(); });
   menu.querySelector('#demo-reset').addEventListener('click', () => {
     if (window.ABE_RESET) window.ABE_RESET(); else { try { sessionStorage.removeItem('abe-demo-v1'); } catch (e) {} }

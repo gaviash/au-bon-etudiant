@@ -53,7 +53,8 @@ legend,.champ>span{font-size:13px;font-weight:600;color:var(--encre-2);margin-bo
 .envoye{display:grid;gap:14px;padding:22px;border-radius:20px;background:var(--blanc);border:1px solid var(--ligne)}
 .envoye .rond{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#E4F2EA;color:var(--vert)}
 .envoye h3{font-family:var(--serif);font-style:italic;font-size:28px;line-height:1.1}
-.envoye p{color:var(--encre-2)}
+.envoye p{color:var(--encre-2);overflow-wrap:anywhere}
+@media (max-width:860px){.accueil-billet,.chien-fond{display:none}.champ-rouge h1{font-size:30px}}
 .retour{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--encre-2);text-decoration:none}
 .retour:hover{color:var(--encre)}
 .retour .i{width:16px;height:16px}
@@ -106,7 +107,7 @@ legend,.champ>span{font-size:13px;font-weight:600;color:var(--encre-2);margin-bo
       </form>
       <div class="envoye" id="envoye" hidden tabindex="-1">
         <span class="rond"><svg class="i"><use href="#i-send"/></svg></span>
-        <h3>Lien envoyé.</h3>
+        <h3>Lien de démonstration prêt.</h3>
         <p id="envoye-txt"></p>
         <a class="bouton" id="ouvrir" href="client.html">Ouvrir le lien (démo)</a>
         <button class="bouton second" type="button" id="recommencer">Changer d’adresse</button>
@@ -122,6 +123,7 @@ legend,.champ>span{font-size:13px;font-weight:600;color:var(--encre-2);margin-bo
   let inscription = false;
   function mode(ins) {
     inscription = ins;
+    $('#envoye').hidden = true; $('#formulaire').hidden = false;
     tabs.forEach((t, i) => { const on = (i === 1) === ins; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
     $('#champ-prenom').hidden = !ins;
     $('#titre').textContent = ins ? 'Bienvenue au guichet.' : 'Bon retour parmi nous.';
@@ -137,8 +139,9 @@ legend,.champ>span{font-size:13px;font-weight:600;color:var(--encre-2);margin-bo
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim())) { err.textContent = 'Cette adresse ne semble pas valide : vérifiez le @ et le domaine.'; err.hidden = false; email.setAttribute('aria-invalid', 'true'); email.focus(); return; }
     err.hidden = true; email.removeAttribute('aria-invalid');
     const role = document.querySelector('input[name=role]:checked').value;
-    $('#ouvrir').href = role === 'etudiant' ? (inscription ? 'etudiant.html#etudiant/verification' : 'etudiant.html#etudiant/accueil') : 'client.html#client/accueil';
-    $('#envoye-txt').textContent = `Un lien de connexion a été envoyé à ${email.value.trim()}. Il est valable 15 minutes.` + (role === 'etudiant' && inscription ? ' Vous pourrez ensuite déposer votre justificatif de scolarité.' : '');
+    const prenom = encodeURIComponent(($('#prenom').value || 'Camille').trim());
+    $('#ouvrir').href = role === 'etudiant' ? (inscription ? 'etudiant.html#etudiant/verification?nouveau=' + prenom : 'etudiant.html#etudiant/accueil') : 'client.html#client/accueil';
+    $('#envoye-txt').textContent = `En vrai, un lien valable 15 minutes partirait à ${email.value.trim()}. Ici, rien n’est envoyé : ouvrez-le directement.` + (role === 'etudiant' && inscription ? ' Vous pourrez ensuite vérifier votre statut étudiant.' : '');
     $('#formulaire').hidden = true; $('#envoye').hidden = false; $('#envoye').focus();
   });
   $('#recommencer').addEventListener('click', () => { $('#envoye').hidden = true; $('#formulaire').hidden = false; $('#email').focus(); });
