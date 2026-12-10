@@ -253,8 +253,9 @@
     return `<p class="resultats-tete"><b>${l.length} offre${l.length > 1 ? 's' : ''}</b><span class="discret">Paris · cette semaine</span></p><div class="guichet">${l.map(vente).join('')}</div>`;
   }
 
-  const JOURS = [['Ven.', '11', 'Ven. 11 déc.'], ['Sam.', '12', 'Sam. 12 déc.'], ['Lun.', '14', 'Lun. 14 déc.'], ['Mar.', '15', 'Mar. 15 déc.'], ['Mer.', '16', 'Mer. 16 déc.']];
-  const HEURES = [['11:30', '14:00', '16:00'], ['09:30', '11:00'], ['18:00', '19:00'], [], ['17:00', '18:30']];
+  const JOURS = [['Ven.', '11', 'Ven. 11 déc.'], ['Sam.', '12', 'Sam. 12 déc.'], ['Lun.', '14', 'Lun. 14 déc.'], ['Mar.', '15', 'Mar. 15 déc.'], ['Mer.', '16', 'Mer. 16 déc.'], ['Jeu.', '17', 'Jeu. 17 déc.']];
+  const HEURES = [['11:30', '14:00', '16:00'], ['09:30', '11:00'], ['18:00', '19:00'], [], ['17:00', '18:30'], ['10:00', '17:00']];
+  const pris = new Set(); // créneaux déjà émis : « sid|jour|heure »
 
   V['client/service'] = p => {
     if (!existe(p.get('id'))) return `<div class="vide">${ic('ticket')}<b>Ce billet n’est plus en vente</b><p>L’étudiant l’a peut-être retiré.</p><a class="bouton petit" href="#client/guichet">Retour au guichet</a></div>`;
@@ -301,7 +302,7 @@
       </aside>
     </div>`;
   };
-  const heuresDe = s => s.creneaux ? JOURS.map(([j]) => s.creneaux.filter(c => c.startsWith(j.slice(0, 3))).map(c => c.split(' ')[1])) : HEURES;
+  const heuresDe = s => (s.creneaux ? JOURS.map(([j]) => s.creneaux.filter(c => c.startsWith(j.slice(0, 3))).map(c => c.split(' ')[1])) : HEURES).map((l, i) => l.filter(h => !pris.has(`${s.id}|${i}|${h}`)));
   const heures = i => heuresDe(parId(state.choix.sid))[i].map(h => `<button type="button" class="heure" data-action="heure" data-h="${h}" aria-pressed="false">${h}</button>`).join('');
   const specimen = s => billet({ cls: 'specimen', titre: s.titre, haut: 'Spécimen', num: '····', talonQui: 'Votre talon', label: 'Spécimen de votre billet',
     champs: [['Étudiant·e', `${s.court} ${s.nom.split(' ')[1][0]}.`], ['Date', JOURS[state.choix.jour][2]], ['Heure', state.choix.heure ? `<span class="num">${state.choix.heure}</span>` : '<span class="vide-champ">à choisir</span>'], ['Tarif', s.prix ? eur(s.prix) : 'Gratuit']],
@@ -319,7 +320,7 @@
         <div class="carte grille" style="gap:14px">
           <h3>Paiement et caution</h3>
           <div class="fichier">${ic('credit-card')}<div><b>Visa se terminant par 4242</b><span class="discret">Carte de démonstration</span></div><span class="tag vert">${ic('check')}Enregistrée</span></div>
-          <div class="garanti">${ic('lock')}<span>${s.prix ? `<b>${eur(s.prix)} payés maintenant, conservés par Au Bon Étudiant.</b> Ils sont versés à ${s.court} quand vos deux talons sont réunis, ou 48&nbsp;h après la séance sans contestation.` : '<b>Billet gratuit.</b>'} La caution de 20&nbsp;€ est une empreinte : rien n’est prélevé si vous venez.</span></div>
+          <div class="garanti">${ic('lock')}<span>${s.prix ? `<b>${eur(s.prix)} payés maintenant, conservés par Au Bon Étudiant.</b> ${s.court} en reçoit ${eur(net(s.prix))} en carte cadeau (après 15&nbsp;% de commission, fictive) quand vos deux talons sont réunis, ou 48&nbsp;h après la séance sans contestation.` : '<b>Billet gratuit.</b>'} La caution de 20&nbsp;€ est une empreinte : rien n’est prélevé si vous venez.</span></div>
         </div>
         <div class="carte"><label class="champ"><span>Un mot pour ${s.court} (facultatif)</span><textarea id="mot" name="mot" placeholder="Ce qu’il faut savoir avant la séance">${s.metier === 'sante' ? 'Je cours 3 fois par semaine, petite gêne au mollet droit.' : ''}</textarea></label></div>
         <label class="carte interrupteur" style="padding:18px 24px"><span>J’accepte les conditions : annulation gratuite jusqu’à 24&nbsp;h avant, caution en cas d’absence sans prévenir.</span><input type="checkbox" id="cgv" required></label>
@@ -380,7 +381,9 @@
   V['etudiant/messages'] = p => messagerie('etudiant', p);
   function messagerie(role, p) {
     const convs = state.messages[role];
-    if (p && p.get('fil')) { const f = p.get('fil'), s = S.find(x => x.id === f); const i = convs.findIndex(x => x.ini === f || (s && x.nom === s.nom)); if (i >= 0) state.conv = i; }
+    if (p && p.get('fil')) { const f = p.get('fil'), s = S.find(x => x.id === f); let i = convs.findIndex(x => x.ini === f || (s && x.nom === s.nom));
+      if (i < 0 && s && role === 'client') { const b = state.billets.find(x => x.sid === s.id); convs.push({ ini: s.ini, nom: s.nom, sujet: b ? `Billet N° ${b.num} · ${s.titre.toLowerCase()}` : s.titre, fil: [['sys', b ? `Conversation ouverte sur le billet N° ${b.num}` : 'Nouvelle conversation']] }); i = convs.length - 1; }
+      if (i >= 0) state.conv = i; }
     const c = convs[state.conv] || convs[0];
     return `
     <div class="tete"><div><h1><em>Messages</em></h1><p>Chaque échange est rattaché à son billet : il sert de preuve en cas de litige.</p></div></div>
@@ -622,7 +625,7 @@
       if (bi.litige || bi.statut !== 'areunir') return;
       bi.statut = 'reuni'; b.disabled = true; zone.classList.add('reuni');
       const lent = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-      setTimeout(() => { zone.querySelector('.billet').insertAdjacentHTML('beforeend', '<span class="tampon vert pose">Talons réunis</span>'); zone.querySelector('.consigne').innerHTML = `<p><b>Talons réunis.</b> La séance est validée : ${s.prix ? `${s.court} reçoit ${eur(net(s.prix))} en carte cadeau` : `${s.court} reçoit ses 150 points`} et peut ajouter cette réalisation à son portfolio. Votre talon rejoint votre collection.</p><a class="bouton" href="#client/talon?id=${bi.id}">${ic('pen-tool')}Signer mon talon</a>`; zone.querySelector('.b-etat li:last-child')?.classList.add('fait'); toast('Talons réunis'); }, lent ? 900 : 0);
+      setTimeout(() => { zone.querySelector('.billet').insertAdjacentHTML('beforeend', '<span class="tampon vert pose">Talons réunis</span>'); zone.querySelector('.consigne').innerHTML = `<p><b>Talons réunis.</b> La séance est validée : ${s.prix ? `${s.court} reçoit ${eur(net(s.prix))} en carte cadeau` : `${s.court} reçoit ses 150 points`} et peut ajouter cette réalisation à son portfolio. Votre talon rejoint votre collection.</p><a class="bouton" href="#client/talon?id=${bi.id}">${ic('pen-tool')}Signer mon talon</a>`; zone.querySelectorAll('.b-etat li').forEach((li, k, l) => { li.classList.add('fait'); if (k === l.length - 1) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); }); toast('Talons réunis'); }, lent ? 900 : 0);
     },
     signaler: b => { const bi = billetDe(b.dataset.id); if (bi) bi.litige = true; toast('Signalement envoyé : l’équipe vous répond sous 24 h, rien n’est versé d’ici là'); render(); },
     note: b => { const n = +b.dataset.n; $$('[data-action=note]').forEach((x, i) => { x.classList.toggle('on', i < n); x.setAttribute('aria-checked', i + 1 === n); }); },
@@ -676,7 +679,10 @@
     e.preventDefault();
     if (f === 'filtre-q') { state.filtre.q = e.target.q.value; $('#resultats').innerHTML = resultats(); }
     if (f === 'emettre') {
-      const s = parId(e.target.dataset.id), j = +e.target.dataset.j, h = e.target.dataset.h, id = 'b' + numero, num = String(numero++).padStart(4, '0');
+      const s = parId(e.target.dataset.id), j = +e.target.dataset.j, h = e.target.dataset.h;
+      if (!(heuresDe(s)[j] || []).includes(h)) { toast('Ce créneau vient d’être pris : choisissez-en un autre'); location.hash = `#client/service?id=${s.id}`; return; }
+      pris.add(`${s.id}|${j}|${h}`);
+      const id = 'b' + numero, num = String(numero++).padStart(4, '0');
       state.billets.splice(1, 0, { id, num, sid: s.id, jour: JOURS[j][2].split(' ').slice(0, 2).join(' '), date: JOURS[j][2], heure: h, statut: 'emis', mot: e.target.mot.value });
       const fc = state.messages.client.find(x => x.nom === s.nom); if (fc) { fc.fil.push(['sys', `Billet N° ${num} émis pour ${JOURS[j][2].toLowerCase()}, ${h}`]); fc.sujet = `Billet N° ${num} · ${s.titre.toLowerCase()}`; }
       if (s.nom === CLARA) state.demandes.unshift({ id: 'd' + id, billet: id, num, ini: 'LM', nom: 'Léa Martin', service: s.titre, date: JOURS[j][2], heure: h, prix: s.prix, note: e.target.mot.value || 'Pas de précision.' });

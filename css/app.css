@@ -393,11 +393,6 @@ h2.sec:first-child{margin-top:0}
   .barre-mobile .role button{min-height:40px}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px));width:min(calc(100vw - 32px),440px)}
   .barre-mobile .qui::after{content:" · démo";font-weight:500}
-}
-@media (max-width:360px){
-  .barre-mobile .qui{font-size:0}
-  .barre-mobile .qui::after{content:"Démo";font-size:12px}
-  .barre-mobile .role{width:auto;flex:1}
   .vue .cta-mobile{display:inline-flex}
   .barre-mobile .role button{padding:7px 6px;font-size:13px}
   .onglets-bas{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--ligne);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
@@ -416,6 +411,11 @@ h2.sec:first-child{margin-top:0}
   .messagerie{grid-template-columns:1fr}
   .convs{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--ligne)}
   .conv{flex:none;width:220px;border-bottom:0;border-right:1px solid var(--ligne)}
+}
+@media (max-width:360px){
+  .barre-mobile .qui{font-size:0}
+  .barre-mobile .qui::after{content:"Démo";font-size:12px}
+  .barre-mobile .role{width:auto;flex:1}
 }
 @media (max-width:640px){
   .g2,.g3,.faits,.resume{grid-template-columns:1fr}
@@ -614,6 +614,7 @@ a.vente:hover{transform:translateY(-2px);box-shadow:var(--ombre-douce)}
 @media (max-width:1180px){
   .billet{grid-template-columns:minmax(0,1fr) 170px}
   .specimen-m{display:block;margin-top:16px}
+  .vue .cta-mobile{display:inline-flex}
   .aside-fiche #specimen,.aside-fiche .etiquette,.aside-fiche #btn-reserver{display:none}
 }
 /* Billet vertical dès que son conteneur est étroit (téléphone, colonne latérale) */
@@ -632,7 +633,7 @@ a.vente:hover{transform:translateY(-2px);box-shadow:var(--ombre-douce)}
   .b-champs{grid-template-columns:repeat(2,minmax(0,1fr))}
   .billet.separe .corps{transform:translateY(-8px) rotate(-.8deg)}
   .billet.separe .talon{transform:translateY(8px) rotate(.8deg)}
-  .tampon{right:16px;bottom:16px}
+  .tampon{right:14px;top:14px;bottom:auto;max-width:150px;font-size:11px}
 }
 @media (max-width:760px){
   .guichet{grid-template-columns:1fr}
@@ -642,3 +643,8 @@ a.vente:hover{transform:translateY(-2px);box-shadow:var(--ombre-douce)}
   .souches li{grid-template-columns:minmax(0,1fr)}
   .s-num{justify-self:start}
 }
+
+.semaine .c,.semaine .h{height:62px}
+.creneau{font-size:11px;padding:5px 6px}
+.creneau b{font-size:12px}
+@media (max-width:640px){.semaine{grid-template-columns:40px repeat(6,minmax(84px,1fr))}}
