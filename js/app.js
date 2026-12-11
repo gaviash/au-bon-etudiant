@@ -175,9 +175,12 @@
     </a>`;
 
   const chiffres = n => `<div class="chiffres" aria-hidden="true">${String(Math.max(0, n)).padStart(4, '0').split('').map(c => `<span>${c}</span>`).join('')}</div>`;
-  const carteCadeau = (montant, sous, verrou) => `
+  // Logos officiels des enseignes (assets/enseignes/SOURCES.md) ; « Matériel pro » n'est pas une marque
+  const LOGOS = { 'Fnac-Darty': 'fnac-darty', Decathlon: 'decathlon', Carrefour: 'carrefour', 'Amazon.fr': 'amazon', Cultura: 'cultura', 'Leroy Merlin': 'leroy-merlin', Sephora: 'sephora' };
+  const logoE = n => LOGOS[n] ? `<img src="assets/enseignes/${LOGOS[n]}.svg" alt="${n}">` : '';
+  const carteCadeau = (montant, sous, verrou, enseigne) => `
     <div class="cc${verrou ? ' verrou' : ''}">${guilloche}
-      <div class="h">${marque}${ic(verrou ? 'lock' : 'gift')}</div>
+      <div class="h">${marque}${LOGOS[enseigne] ? `<span class="cc-logo">${logoE(enseigne)}</span>` : ic(verrou ? 'lock' : 'gift')}</div>
       <div class="b"><b class="num">${montant} €</b><span>${sous}</span></div>
     </div>`;
   const vignette = type => ({
@@ -500,12 +503,12 @@
         </div>
         <div>
           <h2 class="sec">Choisir une carte</h2>
-          <div class="catalogue">${[['Fnac-Darty', '#2B2B2B'], ['Decathlon', '#0E5CA8'], ['Carrefour', '#1A4C9C'], ['Amazon.fr', '#232F3E'], ['Cultura', '#7A2C83'], ['Matériel pro', '#7E0F24'], ['Leroy Merlin', '#32742A'], ['Sephora', '#111111']].map(([n, c]) => `<button type="button" class="enseigne" data-action="enseigne" data-e="${n}" ${reste > 0 ? 'disabled' : ''}><span class="pastille-e" style="background:${c}">${n}</span><span>Carte de 20 €</span></button>`).join('')}</div>
-          <p class="demo-note" style="margin-top:12px">Exemples d’enseignes, aucun partenariat réel.</p>
+          <div class="catalogue">${[['Fnac-Darty', '#2B2B2B'], ['Decathlon', '#0E5CA8'], ['Carrefour', '#1A4C9C'], ['Amazon.fr', '#232F3E'], ['Cultura', '#7A2C83'], ['Matériel pro', '#7E0F24'], ['Leroy Merlin', '#32742A'], ['Sephora', '#111111']].map(([n, c]) => `<button type="button" class="enseigne" data-action="enseigne" data-e="${n}" ${reste > 0 ? 'disabled' : ''}>${LOGOS[n] ? `<span class="pastille-e">${logoE(n)}</span>` : `<span class="pastille-e generique" style="background:${c}">${ic('wrench')}${n}</span>`}<span>Carte de 20 €</span></button>`).join('')}</div>
+          <p class="demo-note" style="margin-top:12px">Logos à titre d’illustration, aucun partenariat réel.</p>
         </div>
         <div class="carte"><h3>Historique</h3><ul class="mouvements">${state.journal.map(([i, t, d, v, c]) => `<li><span class="ic">${ic(i)}</span><div><b>${t}</b><span>${d}</span></div><span class="${c} num">${v}</span></li>`).join('')}</ul></div>
       </div>
-      <aside class="collant grille"><div class="carte grille" style="gap:14px"><h3>Mes cartes</h3>${state.cartes.map((c, i) => `${carteCadeau(c.montant, c.enseigne + ' · ' + c.quand)}<div class="code"><span>${c.vu ? c.code + ' <small>(code fictif)</small>' : '•••• •••• ••••'}</span><button class="bouton petit second" type="button" data-action="code" data-i="${i}">${ic(c.vu ? 'eye-off' : 'eye')}${c.vu ? 'Masquer' : 'Afficher le code'}</button></div>`).join('')}</div></aside>
+      <aside class="collant grille"><div class="carte grille" style="gap:14px"><h3>Mes cartes</h3>${state.cartes.map((c, i) => `${carteCadeau(c.montant, c.enseigne + ' · ' + c.quand, false, c.enseigne)}<div class="code"><span>${c.vu ? c.code + ' <small>(code fictif)</small>' : '•••• •••• ••••'}</span><button class="bouton petit second" type="button" data-action="code" data-i="${i}">${ic(c.vu ? 'eye-off' : 'eye')}${c.vu ? 'Masquer' : 'Afficher le code'}</button></div>`).join('')}</div></aside>
     </div>`;
   };
 

@@ -38,5 +38,5 @@ puis http://localhost:8765.
 - `css/tokens.css` (couleurs, polices), `css/site.css` (vitrine), `css/app.css` (application).
 - `js/site.js` (vitrine), `js/app.js` (application et données fictives), `js/demo.js` (menu Démo), `js/icons.js` (icônes Lucide, ISC).
 - `client.html` et `etudiant.html` sont la même application ; seule la vue de départ change (`data-role` sur `<body>`). Les deux fichiers sont des copies : toute modification de l’un doit être reportée sur l’autre.
-- `assets/` : polices EB Garamond et Hanken Grotesk (OFL), mascotte du logo, favicon.
+- `assets/` : polices EB Garamond et Hanken Grotesk (OFL), mascotte du logo, favicon, logos des enseignes de cartes cadeaux (`assets/enseignes/`, sources dans `SOURCES.md`, usage illustratif).
 - `prototypes/` : les trois pistes de fil conducteur étudiées (billet, ligne rouge, chien guide).
