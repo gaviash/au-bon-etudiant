@@ -180,7 +180,7 @@
   const logoE = n => LOGOS[n] ? `<img src="assets/enseignes/${LOGOS[n]}.svg" alt="${n}">` : '';
   const carteCadeau = (montant, sous, verrou, enseigne) => `
     <div class="cc${verrou ? ' verrou' : ''}">${guilloche}
-      <div class="h">${marque}${LOGOS[enseigne] ? `<span class="cc-logo">${logoE(enseigne)}</span>` : ic(verrou ? 'lock' : 'gift')}</div>
+      <div class="h">${marque}${LOGOS[enseigne] ? `<span class="cc-logo">${logoE(enseigne).replace(/alt="[^"]*"/, 'alt=""')}</span>` : ic(verrou ? 'lock' : 'gift')}</div>
       <div class="b"><b class="num">${montant} €</b><span>${sous}</span></div>
     </div>`;
   const vignette = type => ({
