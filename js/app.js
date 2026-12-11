@@ -503,7 +503,7 @@
         </div>
         <div>
           <h2 class="sec">Choisir une carte</h2>
-          <div class="catalogue">${[['Fnac-Darty', '#2B2B2B'], ['Decathlon', '#0E5CA8'], ['Carrefour', '#1A4C9C'], ['Amazon.fr', '#232F3E'], ['Cultura', '#7A2C83'], ['Matériel pro', '#7E0F24'], ['Leroy Merlin', '#32742A'], ['Sephora', '#111111']].map(([n, c]) => `<button type="button" class="enseigne" data-action="enseigne" data-e="${n}" ${reste > 0 ? 'disabled' : ''}>${LOGOS[n] ? `<span class="pastille-e">${logoE(n)}</span>` : `<span class="pastille-e generique" style="background:${c}">${ic('wrench')}${n}</span>`}<span>Carte de 20 €</span></button>`).join('')}</div>
+          <div class="catalogue">${[['Fnac-Darty', '#2B2B2B'], ['Decathlon', '#0E5CA8'], ['Carrefour', '#1A4C9C'], ['Amazon.fr', '#232F3E'], ['Cultura', '#7A2C83'], ['Matériel pro', '#7E0F24'], ['Leroy Merlin', '#32742A'], ['Sephora', '#111111']].map(([n, c]) => `<button type="button" class="enseigne" data-action="enseigne" data-e="${n}" ${reste > 0 ? 'disabled' : ''}>${LOGOS[n] ? `<span class="pastille-e">${logoE(n)}</span>` : `<span class="pastille-e generique" style="background:${c}">${n}</span>`}<span>Carte de 20 €</span></button>`).join('')}</div>
           <p class="demo-note" style="margin-top:12px">Logos à titre d’illustration, aucun partenariat réel.</p>
         </div>
         <div class="carte"><h3>Historique</h3><ul class="mouvements">${state.journal.map(([i, t, d, v, c]) => `<li><span class="ic">${ic(i)}</span><div><b>${t}</b><span>${d}</span></div><span class="${c} num">${v}</span></li>`).join('')}</ul></div>
